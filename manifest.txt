@@ -1,0 +1,8 @@
+tag=drumkit-drs-1
+sha256=8b36f339741d7f474a7e389c4d54291b89e34d817fefc77f6055ba639e8603f3
+size=444157980
+part=DRSKit.tar.xz.part-00
+part=DRSKit.tar.xz.part-01
+part=DRSKit.tar.xz.part-02
+part=DRSKit.tar.xz.part-03
+part=DRSKit.tar.xz.part-04
