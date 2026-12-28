@@ -1,0 +1,5 @@
+tag=growl-2
+kit=BassGrowl
+sha256=0410529c0be3e75f39109ffaa1cd5ca966ccd339f403ce7beecf254e73b04c09
+size=48633112
+part=BassGrowl.tar.xz.part-00
