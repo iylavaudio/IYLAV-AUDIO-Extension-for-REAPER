@@ -1,0 +1,5 @@
+tag=bass-1
+kit=Bass
+sha256=25e34479cadd595ffdf88b97ec14106c0af2a3ae0aeaa8efbb8e6aac142e63d5
+size=80675148
+part=Bass.tar.xz.part-00
