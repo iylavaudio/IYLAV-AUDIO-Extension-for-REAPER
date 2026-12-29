@@ -1,0 +1,3 @@
+# REAPER versions checked with IYLAV AUDIO Extension – one line each: <version> <ok|broken|checking> <date> <note>
+# Only versions marked "ok" are recommended for install. The Console reads this file from GitHub once a day.
+7.86 ok 2026-12-15 current baseline

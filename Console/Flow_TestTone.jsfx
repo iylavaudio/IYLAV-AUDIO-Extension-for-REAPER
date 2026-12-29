@@ -1,0 +1,103 @@
+desc:IYLAV – Test Tone (signal generator for IYLAV – Distortion Analyzer)
+//author: IYLAV AUDIO – Extension for REAPER
+//tags: generator test tone sine
+// First plug-in of a measured channel (the Console puts it there: track name > right-click > Measure > Test tone).
+// It replaces the channel's input with the test signal the Distortion Analyzer asks for (gmem, namespace MasterChannel:
+// 900201 mode, 900202 level dBFS); up to four channels A–D at once (slot set by the Console). Modes:
+//   0 SINE – one sine at the Analyzer's frequency (gmem 900203, 20 Hz – 20 kHz, default 1 kHz) · 1 the old fixed 100 Hz;
+//     peak = the level
+//   2 IMD SMPTE – 60 Hz + 7 kHz, 4 : 1 (SMPTE RP120 / IEC 60268-3), combined peak = the level
+//   3 IMD CCIF – 19 + 20 kHz, 1 : 1 (IEC 60268-3 difference frequency), combined peak = the level
+//   4 SILENCE – measurement runs: the noise floor (the channel's own signal is cut while the generator sits there)
+//   8 PINK NOISE (own filter: white noise through seven one-pole low-passes at 2.5 / 12 / 50 / 200 / 800 / 3200 /
+//     12000 Hz, gains fitted by us to −3 dB per octave, within ±1 dB 20 Hz – 20 kHz; RMS normalised at start-up for the
+//     sample rate) · 9 WHITE NOISE – both with the
+//     RMS of the sine of that peak level (level − 3 dB RMS), peaks limited to ±1
+//   5 DYNAMICS STATIC – 1 kHz, −60 dBFS for 0.75 s (a slow release settles), then −58 … 0 dBFS in 2 dB steps of 0.15 s
+//     (5.25 s cycle)
+//   7 SWEEP – exponential sine sweep 20 Hz – 20 kHz, 28672 samples, then 4096 samples of silence (a 32768-sample period
+//     locked to the sample clock), for LINEAR (frequency and phase response) and HARMONICS (Hammerstein: the harmonic
+//     orders against frequency) – the probe stores the period, the analyzer deconvolves it (periodic sweep, Farina's method)
+//   6 DYNAMICS ATTACK / RELEASE – 1 kHz, 1 s at −6 dBFS, 1 s at −30 dBFS (2 s cycle; +24 dB / −24 dB steps)
+// For the DYNAMICS modes it tells its own sample clock to the probe of the same channel (gmem 900500 + slot·8), so the
+// probe matches every output sample to the level that went in – sample-exact, no matter how REAPER schedules tracks.
+// 64-bit phase accumulators, no dither (far cleaner than anything it measures); 40 ms fade-in after a mode change.
+// Own code.
+
+slider1:0<0,3,1{A,B,C,D}>-Slot (set by the Console)
+slider64:0<0,1,1>-selftest
+
+options:gmem=MasterChannel
+
+in_pin:none
+out_pin:left output
+out_pin:right output
+
+@init
+slider64 = 1; sliderchange(slider64);
+flow_st_n = 0;
+ph1 = ph2 = 0;
+g = 0; cnt = 0; last_mode = -1;
+// pink noise filter (own fit, see above): pole coefficients for this sample rate, then its RMS for unit white noise
+function pk_step(w) (
+  pb0 += (1 - pa0) * (w - pb0); pb1 += (1 - pa1) * (w - pb1); pb2 += (1 - pa2) * (w - pb2); pb3 += (1 - pa3) * (w - pb3);
+  pb4 += (1 - pa4) * (w - pb4); pb5 += (1 - pa5) * (w - pb5); pb6 += (1 - pa6) * (w - pb6);
+  pk_y = (pb0 + 0.276894 * pb1 + 0.124602 * pb2 + 0.059378 * pb3 + 0.032287 * pb4 + 0.015181 * pb5 + 0.012799 * pb6) * pk_n;
+);
+function pk_init() local(i, n, acc, w) (
+  pa0 = exp(-2 * $pi * 2.5 / srate);  pa1 = exp(-2 * $pi * 12 / srate);   pa2 = exp(-2 * $pi * 50 / srate);
+  pa3 = exp(-2 * $pi * 200 / srate);  pa4 = exp(-2 * $pi * 800 / srate);  pa5 = exp(-2 * $pi * 3200 / srate);
+  pa6 = exp(-2 * $pi * 12000 / srate);
+  pb0 = pb1 = pb2 = pb3 = pb4 = pb5 = pb6 = 0; pk_n = 1; acc = 0; i = 0;
+  loop(262144, w = (rand(1) - 0.5) * 3.4641016; pk_step(w); i >= 131072 ? ( acc += pk_y * pk_y; ); i += 1; );
+  pk_n = 1 / sqrt(max(acc / 131072, 0.0000000001));
+);
+pk_init();
+
+@block
+slot = max(0, min(3, floor(slider1 + 0.5)));
+mode = floor(gmem[900201] + 0.5); lv = gmem[900202];
+lv < -60 || lv > 0 ? ( lv = -18; );
+A = 10 ^ (lv / 20);
+f1 = gmem[900203]; f1 < 20 || f1 > 20000 ? ( f1 = 1000; ); a1 = A; f2 = 0; a2 = 0;
+mode == 1 ? ( f1 = 100; );
+mode == 2 ? ( f1 = 60; a1 = A * 0.8; f2 = 7000; a2 = A * 0.2; );
+mode == 3 ? ( f1 = 19000; a1 = A * 0.5; f2 = 20000; a2 = A * 0.5; );
+(mode == 4 || mode == 8 || mode == 9) ? ( a1 = 0; );
+nz = A * 0.7071;                                 // noise RMS = the sine's RMS
+f1 >= srate * 0.45 ? ( a1 = 0; ); f2 >= srate * 0.45 ? ( a2 = 0; );
+d1 = 2 * $pi * f1 / srate; d2 = 2 * $pi * f2 / srate;
+mode != last_mode ? ( g = 0; last_mode = mode; );       // fade in after a mode change
+gb = 900500 + slot * 8;
+gmem[gb] = time_precise(); gmem[gb + 1] = cnt; gmem[gb + 2] = mode;
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );
+
+@sample
+g += (1 - g) * 0.0005;
+mode == 5 ? (                     // DYNAMICS STATIC: the level of this step
+  t = cnt / srate; tc = t - floor(t / 5.25) * 5.25;
+  a1 = 10 ^ ((-60 + 2 * (tc < 0.75 ? 0 : 1 + floor((tc - 0.75) / 0.15))) / 20);
+);
+mode == 7 ? (                     // SWEEP (same formula as the analyzer's reference)
+  sp_ = cnt & 32767;
+  sp_ < 28672 ? (
+    sw_t = sp_ / srate; sw_L = (28672 / srate) / log(1000);
+    sw_ph = 2 * $pi * 20 * sw_L * (exp(sw_t / sw_L) - 1);
+    sw_f = sp_ < 256 ? 0.5 - 0.5 * cos($pi * sp_ / 256) : (sp_ > 28416 ? 0.5 - 0.5 * cos($pi * (28672 - sp_) / 256) : 1);
+    a1 = 0; a2 = 0; ysw = A * sw_f * sin(sw_ph);
+  ) : ( a1 = 0; a2 = 0; ysw = 0; );
+);
+mode == 6 ? (                     // DYNAMICS ATTACK / RELEASE
+  t = cnt / srate; tc = t - floor(t / 2) * 2;
+  a1 = tc < 1 ? 0.501187 : 0.031623;
+);
+mode >= 8 ? (                     // PINK / WHITE NOISE
+  wn = (rand(1) - 0.5) * 3.4641016;               // uniform, RMS 1
+  mode == 8 ? ( pk_step(wn); wn = pk_y; );
+  ysw = max(-1, min(1, g * nz * wn));
+);
+y = (mode == 7 || mode >= 8) ? ysw : g * (a1 * sin(ph1) + a2 * sin(ph2));
+ph1 += d1; ph1 >= 2 * $pi ? ( ph1 -= 2 * $pi; );
+ph2 += d2; ph2 >= 2 * $pi ? ( ph2 -= 2 * $pi; );
+cnt += 1;
+spl0 = y; spl1 = y;

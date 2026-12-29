@@ -1,0 +1,28 @@
+desc:IYLAV – FFT in small steps (library)
+// flow_fft.jsfx-inc – an FFT / inverse FFT whose work is spread over many samples (1.101.436). REAPER's fft() does a whole
+// transform in one go: with a small audio buffer one block then has to do far more than the others, and that is what
+// makes drop-outs. Here a transform of n points is 16 transforms of n / 16 points (sft_sub, p = 0 … 15) and n / 16
+// joining steps (sft_join, k = 0 … n / 16 - 1); the caller does a few of them per sample.
+// Cooley – Tukey, decimation in time, textbook method. Part of IYLAV AUDIO – Extension for REAPER (licence: LICENSE.txt).
+//   x.sft_init(n, mem)   n = 256 … 32768 (a power of two); mem = a multiple of 65536 when n > 1024, uses 6 n + 64 words
+//   input:  x.a[2 * (x.q * p + i)] = value number 16 * i + p (real, imaginary next to it)
+//   output: x.b[2 * k], natural order, the same scale and sign as fft() / ifft()
+
+@init
+function sft_init(n_, mem) instance(n, q, a, b, tw, t) local(i) (
+  n = n_; q = n / 16; a = mem; b = mem + 2 * n; tw = b + 2 * n; t = tw + 2 * n;
+  i = 0; loop(n, tw[2 * i] = cos(2 * $pi * i / n); tw[2 * i + 1] = -sin(2 * $pi * i / n); i += 1; );
+);
+function sft_sub(p) instance(q, a) local(s) ( s = a + 2 * q * p; fft(s, q); fft_permute(s, q); );
+// inv = 0 forward, 1 inverse
+function sft_join(k, inv) instance(q, a, b, tw, t) local(p, s, w, c, d, u, v) (
+  s = a + 2 * k; w = tw; p = t;
+  loop(16,
+    c = w[0]; d = inv ? -w[1] : w[1]; u = s[0]; v = s[1];
+    p[0] = u * c - v * d; p[1] = u * d + v * c;
+    p += 2; s += 2 * q; w += 2 * k;
+  );
+  inv ? ( fft_ipermute(t, 16); ifft(t, 16); ) : ( fft(t, 16); fft_permute(t, 16); );
+  s = b + 2 * k; p = t;
+  loop(16, s[0] = p[0]; s[1] = p[1]; s += 2 * q; p += 2; );
+);

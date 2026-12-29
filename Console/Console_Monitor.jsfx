@@ -1,0 +1,248 @@
+desc:IYLAV – Console Monitor (band solo / mute, mono, side, L / R, polarity, dim)
+slider64:0<0,1,1>-selftest
+// A Console a MASTER MONITORING FX láncába teszi: csak azt hallod rajta keresztül, amit monitorozol,
+// a renderelt / exportált mixet NEM érinti.
+// 5 sáv, Linkwitz-Riley 24 dB/oktáv keresztváltók, fázishelyes összegzés (allpass kompenzáció).
+// Ha egyetlen sáv sincs szólózva vagy némítva, a szűrők ki vannak kerülve (teljesen átlátszó).
+// gmem (MasterChannel): 3800..3804 sávszintek (dBFS RMS), 3805 életjel
+options:gmem=MasterChannel
+import flow_look.jsfx-inc
+import flow_ui.jsfx-inc
+slider1:mon_on=1<0,1,1{Off,On}>-Monitor On
+slider2:xo1=120<30,500,1>-Crossover 1 Hz (SUB / LOW)
+slider3:xo2=500<100,2000,1>-Crossover 2 Hz (LOW / MID)
+slider4:xo3=2000<500,8000,1>-Crossover 3 Hz (MID / HI-MID)
+slider5:xo4=6000<2000,18000,10>-Crossover 4 Hz (HI-MID / HIGH)
+slider6:so1=0<0,1,1{-,Solo}>-Solo SUB
+slider7:so2=0<0,1,1{-,Solo}>-Solo LOW
+slider8:so3=0<0,1,1{-,Solo}>-Solo MID
+slider9:so4=0<0,1,1{-,Solo}>-Solo HI-MID
+slider10:so5=0<0,1,1{-,Solo}>-Solo HIGH
+slider11:mu1=0<0,1,1{-,Mute}>-Mute SUB
+slider12:mu2=0<0,1,1{-,Mute}>-Mute LOW
+slider13:mu3=0<0,1,1{-,Mute}>-Mute MID
+slider14:mu4=0<0,1,1{-,Mute}>-Mute HI-MID
+slider15:mu5=0<0,1,1{-,Mute}>-Mute HIGH
+slider16:mode=0<0,5,1{Stereo,Mono (Mid),Side,Left,Right,Swap L/R}>-Monitor Mode
+slider17:pol=0<0,3,1{Normal,Invert L,Invert R,Invert L+R}>-Polarity
+slider18:dim=0<0,1,1{Off,Dim}>-Dim
+slider19:out_db=0<-24,12,0.1>-(retired output level)
+// slider 19 has no control since 1.101.480: a value left from before
+// goes on working until the Console has asked about it, so nothing gets louder without a word
+slider20:dim_db=-20<-40,0,0.5>-Dim amount dB
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+slider64 = 1; sliderchange(slider64);         // IYLAV self-test: the code compiled and ran
+ext_tail_size = -1;
+function bq_set(t, f, q) instance(b0, b1, b2, a1, a2) local(w, c, al, a0)
+(
+  w = 2 * $pi * min(f, srate * 0.45) / srate; c = cos(w); al = sin(w) / (2 * q);
+  a0 = 1 + al;
+  t == 0 ? ( b0 = (1 - c) / 2; b1 = 1 - c; b2 = (1 - c) / 2; ) :
+  t == 1 ? ( b0 = (1 + c) / 2; b1 = -(1 + c); b2 = (1 + c) / 2; ) :
+           ( b0 = 1 - al; b1 = -2 * c; b2 = 1 + al; );
+  b0 /= a0; b1 /= a0; b2 /= a0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
+);
+function bq_run(x) instance(b0, b1, b2, a1, a2, z1, z2) local(y)
+(
+  y = b0 * x + z1;
+  z1 = b1 * x - a1 * y + z2;
+  z2 = b2 * x - a2 * y;
+  y;
+);
+function setup()
+(
+  xo2 = max(xo2, xo1 * 1.25); xo3 = max(xo3, xo2 * 1.25); xo4 = max(xo4, xo3 * 1.25);
+  lp1aL.bq_set(0, xo1, 0.70710678);
+  lp1bL.bq_set(0, xo1, 0.70710678);
+  hp1aL.bq_set(1, xo1, 0.70710678);
+  hp1bL.bq_set(1, xo1, 0.70710678);
+  lp2aL.bq_set(0, xo2, 0.70710678);
+  lp2bL.bq_set(0, xo2, 0.70710678);
+  hp2aL.bq_set(1, xo2, 0.70710678);
+  hp2bL.bq_set(1, xo2, 0.70710678);
+  lp3aL.bq_set(0, xo3, 0.70710678);
+  lp3bL.bq_set(0, xo3, 0.70710678);
+  hp3aL.bq_set(1, xo3, 0.70710678);
+  hp3bL.bq_set(1, xo3, 0.70710678);
+  lp4aL.bq_set(0, xo4, 0.70710678);
+  lp4bL.bq_set(0, xo4, 0.70710678);
+  hp4aL.bq_set(1, xo4, 0.70710678);
+  hp4bL.bq_set(1, xo4, 0.70710678);
+  ap12L.bq_set(2, xo2, 0.70710678);
+  ap13L.bq_set(2, xo3, 0.70710678);
+  ap14L.bq_set(2, xo4, 0.70710678);
+  ap23L.bq_set(2, xo3, 0.70710678);
+  ap24L.bq_set(2, xo4, 0.70710678);
+  ap34L.bq_set(2, xo4, 0.70710678);
+  lp1aR.bq_set(0, xo1, 0.70710678);
+  lp1bR.bq_set(0, xo1, 0.70710678);
+  hp1aR.bq_set(1, xo1, 0.70710678);
+  hp1bR.bq_set(1, xo1, 0.70710678);
+  lp2aR.bq_set(0, xo2, 0.70710678);
+  lp2bR.bq_set(0, xo2, 0.70710678);
+  hp2aR.bq_set(1, xo2, 0.70710678);
+  hp2bR.bq_set(1, xo2, 0.70710678);
+  lp3aR.bq_set(0, xo3, 0.70710678);
+  lp3bR.bq_set(0, xo3, 0.70710678);
+  hp3aR.bq_set(1, xo3, 0.70710678);
+  hp3bR.bq_set(1, xo3, 0.70710678);
+  lp4aR.bq_set(0, xo4, 0.70710678);
+  lp4bR.bq_set(0, xo4, 0.70710678);
+  hp4aR.bq_set(1, xo4, 0.70710678);
+  hp4bR.bq_set(1, xo4, 0.70710678);
+  ap12R.bq_set(2, xo2, 0.70710678);
+  ap13R.bq_set(2, xo3, 0.70710678);
+  ap14R.bq_set(2, xo4, 0.70710678);
+  ap23R.bq_set(2, xo3, 0.70710678);
+  ap24R.bq_set(2, xo4, 0.70710678);
+  ap34R.bq_set(2, xo4, 0.70710678);
+);
+setup();
+e1 = e2 = e3 = e4 = e5 = 0;
+cnt = 0;
+gsm = 0; dsm = 1;
+
+@slider
+setup();
+
+@block
+fui_changed ? ( fui_changed = 0; setup(); );   // a knob of the window was turned: REAPER does not run @slider then
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );   // IYLAV self-test: tell REAPER the code runs
+any_solo = so1 + so2 + so3 + so4 + so5 > 0;
+any_mute = mu1 + mu2 + mu3 + mu4 + mu5 > 0;
+active = mon_on > 0.5 && (any_solo || any_mute);
+g1 = (any_solo ? so1 : 1) * (1 - mu1);
+g2 = (any_solo ? so2 : 1) * (1 - mu2);
+g3 = (any_solo ? so3 : 1) * (1 - mu3);
+g4 = (any_solo ? so4 : 1) * (1 - mu4);
+g5 = (any_solo ? so5 : 1) * (1 - mu5);
+gt = mon_on > 0.5 ? 10 ^ ((out_db + (dim > 0.5 ? dim_db : 0)) / 20) : 1;
+coef = exp(-1 / (srate * 0.3));
+cnt += 1;
+gmem[3800] = 10 * log10(e1 + 0.000000000001); gmem[3801] = 10 * log10(e2 + 0.000000000001);
+gmem[3802] = 10 * log10(e3 + 0.000000000001); gmem[3803] = 10 * log10(e4 + 0.000000000001);
+gmem[3804] = 10 * log10(e5 + 0.000000000001); gmem[3805] = cnt;
+
+@sample
+xL = spl0; xR = spl1;
+  rest = xL;
+  b1L = lp1bL.bq_run(lp1aL.bq_run(rest));
+  rest = hp1bL.bq_run(hp1aL.bq_run(rest));
+  b1L = ap12L.bq_run(b1L);
+  b1L = ap13L.bq_run(b1L);
+  b1L = ap14L.bq_run(b1L);
+  b2L = lp2bL.bq_run(lp2aL.bq_run(rest));
+  rest = hp2bL.bq_run(hp2aL.bq_run(rest));
+  b2L = ap23L.bq_run(b2L);
+  b2L = ap24L.bq_run(b2L);
+  b3L = lp3bL.bq_run(lp3aL.bq_run(rest));
+  rest = hp3bL.bq_run(hp3aL.bq_run(rest));
+  b3L = ap34L.bq_run(b3L);
+  b4L = lp4bL.bq_run(lp4aL.bq_run(rest));
+  rest = hp4bL.bq_run(hp4aL.bq_run(rest));
+  b5L = rest;
+  rest = xR;
+  b1R = lp1bR.bq_run(lp1aR.bq_run(rest));
+  rest = hp1bR.bq_run(hp1aR.bq_run(rest));
+  b1R = ap12R.bq_run(b1R);
+  b1R = ap13R.bq_run(b1R);
+  b1R = ap14R.bq_run(b1R);
+  b2R = lp2bR.bq_run(lp2aR.bq_run(rest));
+  rest = hp2bR.bq_run(hp2aR.bq_run(rest));
+  b2R = ap23R.bq_run(b2R);
+  b2R = ap24R.bq_run(b2R);
+  b3R = lp3bR.bq_run(lp3aR.bq_run(rest));
+  rest = hp3bR.bq_run(hp3aR.bq_run(rest));
+  b3R = ap34R.bq_run(b3R);
+  b4R = lp4bR.bq_run(lp4aR.bq_run(rest));
+  rest = hp4bR.bq_run(hp4aR.bq_run(rest));
+  b5R = rest;
+e1 = coef * e1 + (1 - coef) * 0.5 * (b1L * b1L + b1R * b1R);
+e2 = coef * e2 + (1 - coef) * 0.5 * (b2L * b2L + b2R * b2R);
+e3 = coef * e3 + (1 - coef) * 0.5 * (b3L * b3L + b3R * b3R);
+e4 = coef * e4 + (1 - coef) * 0.5 * (b4L * b4L + b4R * b4R);
+e5 = coef * e5 + (1 - coef) * 0.5 * (b5L * b5L + b5R * b5R);
+active ? (
+  xL = g1 * b1L + g2 * b2L + g3 * b3L + g4 * b4L + g5 * b5L;
+  xR = g1 * b1R + g2 * b2R + g3 * b3R + g4 * b4R + g5 * b5R;
+);
+mon_on > 0.5 ? (
+  (pol == 1 || pol == 3) ? xL = -xL;
+  (pol == 2 || pol == 3) ? xR = -xR;
+  mode == 1 ? ( m = 0.5 * (xL + xR); xL = xR = m; ) :
+  mode == 2 ? ( m = 0.5 * (xL - xR); xL = m; xR = m; ) :
+  mode == 3 ? ( xR = xL; ) :
+  mode == 4 ? ( xL = xR; ) :
+  mode == 5 ? ( m = xL; xL = xR; xR = m; );
+);
+// kattanásmentes szintváltás
+gsm = gsm * 0.999 + gt * 0.001;
+abs(gt - gsm) < 0.00001 ? ( gsm = gt; );      // arrives exactly: with everything off the signal goes through bit for bit
+spl0 = xL * gsm; spl1 = xR * gsm;
+
+@gfx 640 496
+// IYLAV's face
+function mg_set(i, v) ( slider(i) = v; slider_automate(slider(i)); sliderchange(slider(i)); );
+function mg_over(x, y, w, h) ( fui_mx >= x && fui_mx <= x + w && fui_my >= y && fui_my <= y + h; );
+// a key that switches a slider 0 / 1; lit only while the monitor is on (nothing works when it is off)
+function mg_tog(x, y, w, h, i, c, s) ( flook_key(fui_S * x, fui_S * y, fui_S * w, fui_S * h, slider(i) > 0.5 && mon_on > 0.5, c, s);
+  mg_over(x, y, w, h) && fui_click ? ( mg_set(i, slider(i) > 0.5 ? 0 : 1); fui_click = 0; ); mg_over(x, y, w, h); );
+function mg_hz(d, f) ( f >= 1000 ? sprintf(d, f % 1000 < 50 ? "%.0fk" : "%.1fk", f / 1000) : sprintf(d, "%d", f); d; );
+function mg_band(b, nm, e, f0, f1) local(x, k)
+(
+  x = 28 + (b - 1) * 118;
+  flook_text(); gfx_setfont(2, "Flow Panel", fui_S * 16, 'b'); fui_ctext(x + 56, 66, nm);
+  flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 13);
+  fui_ctext(x + 56, 85, sprintf(#mg_r, "%s – %s Hz", mg_hz(#mg_a, f0), mg_hz(#mg_b, f1)));
+  flook_wellbox(fui_S * (x + 12), fui_S * 108, fui_S * 88, fui_S * 14);
+  fui_meter(x + 14, 110, 84, 10, 10 * log10(max(e, 0.000000000001)), -60, 0);
+  fui_tip(mg_over(x, 62, 112, 62), 40 + b, "The level of this band in the sound you hear from the project (-60 … 0 dB).", "Ennek a sávnak a szintje a projekt hangjában (-60 … 0 dB).");
+  k = 0; loop(2,
+    mg_over(x + 4 + k * 54, 132, 50, 26) && fui_rclick ? ( i = 0; loop(5, mg_set((k ? 11 : 6) + i, i == b - 1 ? 1 : 0); i += 1; ); fui_rclick = 0; );
+    k += 1; );
+  fui_tip(mg_tog(x + 4, 132, 50, 26, 5 + b, 3, "SOLO"), 5 + b, "SOLO: hear only this band. Right-click = this band alone.", "SOLO: csak ezt a sávot hallod. Jobb klikk = egyedül ez a sáv.");
+  fui_tip(mg_tog(x + 58, 132, 50, 26, 10 + b, 2, "MUTE"), 10 + b, "MUTE: hear everything without this band. Right-click = only this band muted.", "MUTE: minden szól, ez a sáv nem. Jobb klikk = csak ez a sáv néma.");
+);
+function mg_mode(x, y, v, s) ( flook_key(fui_S * x, fui_S * y, fui_S * 76, fui_S * 26, mode == v && mon_on > 0.5, 1, s);
+  mg_over(x, y, 76, 26) && fui_click ? ( mg_set(16, v); mon_on < 0.5 ? mg_set(1, 1); fui_click = 0; ); mg_over(x, y, 76, 26); );
+function mg_pol(x, y, bit, s) local(on) ( on = (pol & bit) != 0;
+  flook_key(fui_S * x, fui_S * y, fui_S * 76, fui_S * 26, on && mon_on > 0.5, 2, s);
+  mg_over(x, y, 76, 26) && fui_click ? ( mg_set(17, on ? pol - bit : pol + bit); fui_click = 0; ); mg_over(x, y, 76, 26); );
+
+fui_begin(640, 496);
+fui_title("Console Monitor", "only what you hear, never the rendered mix");
+fui_card(14, 40, 612, 130, "BANDS");
+mg_band(1, "SUB", e1, 20, xo1); mg_band(2, "LOW", e2, xo1, xo2); mg_band(3, "MID", e3, xo2, xo3); mg_band(4, "HI-MID", e4, xo3, xo4); mg_band(5, "HIGH", e5, xo4, 20000);
+fui_button(546, 44, 68, 20, 0, "CLEAR") ? ( mg_i = 6; loop(10, mg_set(mg_i, 0); mg_i += 1; ); );
+fui_tip(mg_over(546, 44, 68, 20), 50, "CLEAR: no band is soloed or muted any more.", "CLEAR: egyik sáv sincs többé szólózva vagy némítva.");
+
+fui_card(14, 178, 612, 128, "CROSSOVERS");
+fui_tip(fui_knob(2, 30, 500, 1, 120, 104, 248, 22, 6, "SUB | LOW", 1, "%d Hz"), 2, "Where SUB ends and LOW begins. Double-click = 120 Hz.", "Itt ér véget a SUB és kezdődik a LOW. Dupla kattintás = 120 Hz.");
+fui_tip(fui_knob(3, 100, 2000, 1, 500, 250, 248, 22, 4, "LOW | MID", 1, "%d Hz"), 3, "Where LOW ends and MID begins. Double-click = 500 Hz.", "Itt ér véget a LOW és kezdődik a MID. Dupla kattintás = 500 Hz.");
+fui_tip(fui_knob(4, 500, 8000, 1, 2000, 396, 248, 22, 4, "MID | HI-MID", 1, "%d Hz"), 4, "Where MID ends and HI-MID begins. Double-click = 2000 Hz.", "Itt ér véget a MID és kezdődik a HI-MID. Dupla kattintás = 2000 Hz.");
+fui_tip(fui_knob(5, 2000, 18000, 10, 6000, 542, 248, 22, 3, "HI-MID | HIGH", 1, "%d Hz"), 5, "Where HI-MID ends and HIGH begins. Double-click = 6000 Hz.", "Itt ér véget a HI-MID és kezdődik a HIGH. Dupla kattintás = 6000 Hz.");
+
+fui_card(14, 314, 612, 124, "LISTEN");
+flook_ks = 0.52;
+fui_tip(mg_tog(28, 340, 76, 60, 1, 3, "ON"), 1, "ON: every function of the monitor on / off. Off = the sound passes unchanged.", "ON: a monitor összes funkciója be / ki. Kikapcsolva a hang változatlanul megy át.");
+flook_ks = 0;
+fui_tip(mg_mode(122, 340, 0, "STEREO"), 20, "STEREO: left and right as in the mix.", "STEREO: bal és jobb, ahogy a mixben van.");
+fui_tip(mg_mode(202, 340, 1, "MONO"), 21, "MONO: left and right added up. What gets quieter here is out of phase.", "MONO: a bal és a jobb összeadva. Ami itt elhalkul, az fázishibás.");
+fui_tip(mg_mode(282, 340, 2, "SIDE"), 22, "SIDE: only the difference of the two sides – reverbs, wide parts.", "SIDE: csak a két oldal különbsége – zengők, széles hangszerek.");
+fui_tip(mg_mode(122, 374, 3, "LEFT"), 23, "LEFT: the left side on both speakers.", "LEFT: a bal oldal mindkét hangfalon.");
+fui_tip(mg_mode(202, 374, 4, "RIGHT"), 24, "RIGHT: the right side on both speakers.", "RIGHT: a jobb oldal mindkét hangfalon.");
+fui_tip(mg_mode(282, 374, 5, "SWAP"), 25, "SWAP: left and right exchanged.", "SWAP: a bal és a jobb felcserélve.");
+fui_tip(mg_pol(378, 340, 1, "Ø L"), 26, "Ø L: turns the polarity of the left side.", "Ø L: megfordítja a bal oldal polaritását.");
+fui_tip(mg_pol(378, 374, 2, "Ø R"), 27, "Ø R: turns the polarity of the right side.", "Ø R: megfordítja a jobb oldal polaritását.");
+flook_ks = 0.52;
+fui_tip(mg_tog(474, 340, 60, 60, 18, 3, "DIM"), 18, "DIM: quieter by the amount beside it, for talking or a phone call.", "DIM: halkabb a mellette beállított értékkel, beszélgetéshez vagy telefonhoz.");
+flook_ks = 0;
+fui_tip(fui_knob(20, -40, 0, 0.5, -20, 582, 374, 20, 1, "DIM", 0, "%.1f dB"), 30, "How much quieter DIM makes it. Double-click = -20 dB.", "Ennyivel halkít a DIM. Dupla kattintás = -20 dB.");
+
+fui_help(446, "The same controls are on the Console's master: MONITOR and BANDS.", "Ugyanezek a kezelők a Console masterén is ott vannak: MONITOR és BANDS.");
+fui_end();

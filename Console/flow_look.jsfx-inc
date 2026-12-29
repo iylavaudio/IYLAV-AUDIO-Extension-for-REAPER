@@ -1,0 +1,322 @@
+// flow_look.jsfx-inc – IYLAV: the hardware look of every own plug-in (docs/DESIGN_SYSTEM.md).
+// Brushed silver faceplate with dark lettering, bakelite knobs with a printed scale, real push-buttons, dark wells, a graphite title strip; light from the
+// top left, shadows to the lower right, no glow. Since 2026-12-26 the only look: it replaced the blue "Modern" look. Pictures and colours: IYLAV AUDIO's own design, shared with the Amp Suite.
+// Use in a plug-in:   import flow_look.jsfx-inc
+//   @gfx:  flook_update();  flook_face(w, h);
+//          flook_text(); flook_dim(); flook_accent(); flook_line(); flook_ok(); flook_warn(); flook_alert();   // colours
+//          flook_cap(c); flook_lit(c);   // pointer colour of a knob / lit button colour, c = the Console's colour index
+//   flook_tone = 1 before flook_face: the brown faceplate (the instruments); 0 = silver.
+// All sizes in PIXELS (pass g_S * units).
+//   flook_face(w, h)                 the faceplate (drawn once per size into image 127)
+//   flook_band(h)                    the graphite strip behind the title
+//   flook_knob(x, y, r, t, col)      knob, t = 0..1
+//   flook_klabel(x, y, r, "LABEL")   label above a knob     flook_kvalue(x, y, r, "value")  value below it
+//   flook_key(x, y, w, h, on, col, "TEXT")   push-button; col = 1 cream 2 red 3 yellow
+//   flook_wellbox(x, y, w, h)        meter / screen well
+// Pictures: Effects/flow_skin/hw_*.png (copied by Console_Install), loaded by name on first use – no filename: lines, so a
+// plug-in never depends on the files; if one is missing the part is drawn as vectors. Image slots 112 – 127 belong to this file.
+
+@init
+flook_fw = -1; flook_fh = -1; flook_ft0 = -1; flook_tone = 0; flook_kbad = 0; flook_kdone = 0;
+
+function flook_update() ( 0; );
+
+function flook_well()   ( gfx_set(0.115, 0.030, 0.023); );      // the red display glass of the transport bar
+function flook_dark()   ( gfx_set(0.071, 0.067, 0.067); );      // a dark key or an empty lamp
+function flook_lcd()    ( gfx_set(1.0, 0.37, 0.24); );          // light on the display: values, curves
+function flook_hot()    ( gfx_set(1.0, 0.80, 0.42); );          // a warning on it
+function flook_cream()  ( gfx_set(0.867, 0.835, 0.765); );      // on graphite, in wells, on dark keys
+function flook_cdim()   ( gfx_set(0.690, 0.663, 0.604); );
+function flook_text()   ( flook_tone == 1 ? gfx_set(0.867, 0.835, 0.765) : gfx_set(0.094, 0.082, 0.071); );   // on the faceplate
+function flook_dim()    ( flook_tone == 1 ? gfx_set(0.690, 0.663, 0.604) : gfx_set(0.175, 0.160, 0.140); );
+function flook_line()   ( flook_tone == 1 ? gfx_set(0.867, 0.835, 0.765, 0.12) : gfx_set(0, 0, 0, 0.18); );
+function flook_accent() ( gfx_set(0.925, 0.894, 0.816); );
+function flook_ok()     ( gfx_set(0.408, 0.745, 0.361); );
+function flook_warn()   ( gfx_set(0.863, 0.722, 0.396); );
+function flook_alert()  ( gfx_set(0.886, 0.376, 0.290); );
+
+// pointer colour, Console index 0 neutral 1 cream 2 green 3 red 4 green 5 blue 6 orange
+function flook_cap(c)
+(
+  c == 1 ? gfx_set(0.925, 0.894, 0.816) : ( c == 3 ? gfx_set(0.910, 0.502, 0.424) : ( c == 5 ? gfx_set(0.561, 0.690, 0.800) :
+  ( c == 6 ? gfx_set(0.941, 0.600, 0.400) : ( c == 2 || c == 4 ? gfx_set(0.561, 0.769, 0.529) : gfx_set(0.894, 0.875, 0.820); ); ); ); );
+);
+// lit button colour, Console index 1 on / 2 red / 3 yellow
+function flook_lit(c)
+(
+  c == 2 ? gfx_set(0.800, 0.360, 0.270) : ( c == 3 ? gfx_set(0.863, 0.722, 0.396) : gfx_set(0.839, 0.812, 0.753); );
+);
+
+function flook_ink()   ( flook_text(); );
+function flook_grid()  ( gfx_set(1.0, 0.37, 0.24, 0.17); );      // inside a well: grid lines and scale text
+function flook_wtext() ( gfx_set(0.780, 0.290, 0.200); );
+
+// a filled box with round corners: the corner rows, and the straight middle as one rectangle
+function flook_rbox(x, y, w, h, r) local(i, dy, ins, x0, y0, ww, hh, n)
+(
+  x0 = floor(x + 0.5); y0 = floor(y + 0.5); ww = floor(x + w + 0.5) - x0; hh = floor(y + h + 0.5) - y0;
+  r = max(0, min(r, min(ww / 2, hh / 2)));
+  r < 1 ? gfx_rect(x0, y0, ww, hh, 1) : (
+    n = min(ceil(r), floor(hh / 2)); i = 0;
+    loop(n,
+      dy = max(0, r - i - 0.5);
+      ins = floor(r - sqrt(max(0, r * r - dy * dy)) + 0.5);
+      ww - 2 * ins > 0 ? ( gfx_rect(x0 + ins, y0 + i, ww - 2 * ins, 1, 1); gfx_rect(x0 + ins, y0 + hh - 1 - i, ww - 2 * ins, 1, 1); );
+      i += 1;
+    );
+    hh - 2 * n > 0 ? gfx_rect(x0, y0 + n, ww, hh - 2 * n, 1);
+  );
+);
+
+// the plug-in window header: "IYLAV" in raised script letters, then the plug-in's own name.
+// x, y = top-left in pixels, s = scale. Leaves flook_bx = where the name ends.
+function flook_brand(x, y, s, name) local(cy, z, w, h, k)
+(
+  //:
+  // a picture drawn by tools/logo_letters.py, 34 units high, 6 units of air on the left
+  cy = floor(y + 9 * s + 0.5); flook_by = cy;
+  z = s < 1.13 ? 100 : s < 1.6 ? 150 : s < 2.3 ? 200 : 300;
+  flook_lz != z ? ( flook_lz = z; gfx_loadimg(119, sprintf(#flook_fn, "flow_skin/hw_iylav_%d.png", z)); );
+  gfx_getimgdim(119, w, h); x = floor(x + 0.5);
+  w > 0 ? (
+    k = abs(s * 100 / z - 1) < 0.02 ? 1 : s * 100 / z; gfx_a = 1; gfx_mode = 0; x = floor(x - 5 * s + 0.5);
+    gfx_blit(119, 1, 0, 0, 0, w, h, x, floor(cy - h * k / 2 + 0.5), w * k, h * k); x += w * k + 4 * s;
+  ) : (                                                         // the picture is missing: plain letters
+    gfx_setfont(3, "Flow Panel", 22 * s); flook_cream(); gfx_x = x; gfx_y = floor(cy - gfx_texth / 2 + 0.5); gfx_drawstr("IYLAV "); x = gfx_x;
+  );
+  gfx_setfont(4, "Flow Panel", 22 * s, 'b'); flook_cream(); gfx_x = x; gfx_y = floor(cy - gfx_texth / 2 + 0.5); gfx_drawstr(name);
+  flook_bx = gfx_x;
+);
+// the short description behind the name, on the same middle line
+function flook_sub(s, t) local(tw, th, rw)
+(
+  flook_cdim(); gfx_setfont(2, "Flow Panel", s * 15.5); gfx_measurestr(t, tw, th); rw = gfx_w - flook_bx - s * 22;
+  tw > rw ? ( gfx_setfont(2, "Flow Panel", s * max(11, 15.5 * rw / tw)); );      // a narrow window: the line still fits
+  gfx_x = flook_bx + s * 14; gfx_y = floor(flook_by - gfx_texth / 2 + s + 0.5); gfx_drawstr(t); );
+
+function flook_hgrad(x0, x1, h, r, g, b, r2, g2, b2) local(w)
+(
+  x0 = floor(x0); w = ceil(x1) - x0;
+  w > 0 ? gfx_gradrect(x0, 0, w, h, r, g, b, 1, (r2 - r) / w, (g2 - g) / w, (b2 - b) / w, 0, 0, 0, 0, 0);
+);
+function flook_tile(img, w, h) local(iw, ih, ix, iy)
+(
+  gfx_getimgdim(img, iw, ih);
+  iw > 0 && ih > 0 ? ( iy = 0; while (iy < h) ( ix = 0; while (ix < w) (
+    gfx_blit(img, 1, 0, 0, 0, min(iw, w - ix), min(ih, h - iy), ix, iy, min(iw, w - ix), min(ih, h - iy)); ix += iw; ); iy += ih; ); );
+);
+
+// the faceplate: metal with a soft horizontal sheen, the brushing on it, lighter at the top, darker at the bottom
+function flook_face(w, h) local(k)
+(
+  w = floor(w); h = floor(h);
+  (flook_fw != w || flook_fh != h || flook_ft0 != flook_tone) ? (
+    flook_fw = w; flook_fh = h; flook_ft0 = flook_tone;
+    !flook_mt ? ( flook_mt = 1; gfx_loadimg(120, "flow_skin/hw_metal.png"); );
+    gfx_setimgdim(127, 0, 0); gfx_setimgdim(127, w, h); gfx_dest = 127; gfx_a = 1; gfx_mode = 0;
+    flook_tone == 1 ? (
+    flook_hgrad(w * 0.00, w * 0.12, h, 0.3020, 0.2118, 0.1490, 0.3137, 0.2235, 0.1608);
+    flook_hgrad(w * 0.12, w * 0.45, h, 0.3137, 0.2235, 0.1608, 0.2549, 0.1765, 0.1216);
+    flook_hgrad(w * 0.45, w * 0.60, h, 0.2549, 0.1765, 0.1216, 0.2157, 0.1490, 0.1059);
+    flook_hgrad(w * 0.60, w * 0.81, h, 0.2157, 0.1490, 0.1059, 0.2039, 0.1412, 0.1020);
+    flook_hgrad(w * 0.81, w * 1.00, h, 0.2039, 0.1412, 0.1020, 0.2706, 0.1961, 0.1490);
+    ) : (
+    flook_hgrad(w * 0.00, w * 0.12, h, 0.5607, 0.5453, 0.5267, 0.5731, 0.5607, 0.5391);
+    flook_hgrad(w * 0.12, w * 0.45, h, 0.5731, 0.5607, 0.5391, 0.5235, 0.5143, 0.4926);
+    flook_hgrad(w * 0.45, w * 0.60, h, 0.5235, 0.5143, 0.4926, 0.4895, 0.4802, 0.4585);
+    flook_hgrad(w * 0.60, w * 0.81, h, 0.4895, 0.4802, 0.4585, 0.4802, 0.4771, 0.4616);
+    flook_hgrad(w * 0.81, w * 1.00, h, 0.4802, 0.4771, 0.4616, 0.5483, 0.5483, 0.5391);
+    );
+    gfx_a = 1; flook_tile(120, w, h);
+    k = flook_tone == 1 ? 0.07 : 0.18; gfx_gradrect(0, 0, w, h * 0.5, 1, 1, 1, k, 0, 0, 0, 0, 0, 0, 0, -2 * k / max(1, h));
+    gfx_gradrect(0, h * 0.5, w, h * 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (flook_tone == 1 ? 0.30 : 0.18) / max(1, h));
+    gfx_set(1, 1, 1, 0.18); gfx_rect(0, 0, w, 1, 1); gfx_set(0, 0, 0, 0.35); gfx_rect(0, h - 2, w, 2, 1);
+    gfx_dest = -1;
+  );
+  // solid metal first: the panel is never black, even when the picture is not there
+  flook_tone == 1 ? gfx_set(0.25, 0.18, 0.13, 1) : gfx_set(0.52, 0.51, 0.49, 1); gfx_rect(0, 0, w, h, 1);
+  gfx_a = 1; gfx_mode = 0; gfx_blit(127, 1, 0, 0, 0, w, h, 0, 0, w, h);
+);
+// ---- plates: separate sheets of metal screwed on a graphite panel, as on a real unit. They are drawn once into the panel's
+// picture (127) and only again when the window or the set of plates changes, so they cost nothing while running.
+function flook_vgrad(x, y, w, h, r, g, b, a, a2) ( gfx_gradrect(x, y, w, h, r, g, b, a, 0, 0, 0, 0, 0, 0, 0, (a2 - a) / max(1, h)); );
+function flook_pgrad(x, w, y, h, k0, k1, r, g, b, r2, g2, b2) local(x0, n)
+( x0 = floor(x + w * k0); n = ceil(x + w * k1) - x0;
+  n > 0 ? gfx_gradrect(x0, y, n, h, r, g, b, 1, (r2 - r) / n, (g2 - g) / n, (b2 - b) / n, 0, 0, 0, 0, 0); );
+function flook_screw(x, y, d, k) local(w, h, img)
+( k = k - 3 * floor(k / 3); img = 121 + k;
+  !(flook_kdone & (256 * 2 ^ k)) ? ( flook_kdone |= 256 * 2 ^ k; gfx_loadimg(img, sprintf(#flook_fn, "flow_skin/hw_screw%d.png", k)); );
+  gfx_getimgdim(img, w, h); w > 0 ? ( gfx_a = 1; gfx_mode = 0; gfx_blit(img, 1, 0, 0, 0, w, h, x - d / 2, y - d / 2, d, d); ); );
+function flook_plate1(x, y, w, h, s) local(i, iw, ih, ix, iy, e, q)
+(
+  e = max(1, floor(s * 0.8 + 0.5));
+  i = 6; loop(6, gfx_set(0, 0, 0, 0.11); gfx_rect(x - e + i * s * 0.35, y + i * s * 0.75, w + 2 * e, h, 1); i -= 1; );
+  flook_tone == 1 ? (
+    flook_pgrad(x, w, y, h, 0.00, 0.12, 0.3020, 0.2118, 0.1490, 0.3137, 0.2235, 0.1608);
+    flook_pgrad(x, w, y, h, 0.12, 0.45, 0.3137, 0.2235, 0.1608, 0.2549, 0.1765, 0.1216);
+    flook_pgrad(x, w, y, h, 0.45, 0.81, 0.2549, 0.1765, 0.1216, 0.2039, 0.1412, 0.1020);
+    flook_pgrad(x, w, y, h, 0.81, 1.00, 0.2039, 0.1412, 0.1020, 0.2706, 0.1961, 0.1490);
+  ) : (
+    flook_pgrad(x, w, y, h, 0.00, 0.12, 0.585, 0.570, 0.550, 0.600, 0.587, 0.564);
+    flook_pgrad(x, w, y, h, 0.12, 0.45, 0.600, 0.587, 0.564, 0.546, 0.536, 0.514);
+    flook_pgrad(x, w, y, h, 0.45, 0.60, 0.546, 0.536, 0.514, 0.508, 0.498, 0.476);
+    flook_pgrad(x, w, y, h, 0.60, 0.81, 0.508, 0.498, 0.476, 0.500, 0.497, 0.481);
+    flook_pgrad(x, w, y, h, 0.81, 1.00, 0.500, 0.497, 0.481, 0.572, 0.572, 0.562);
+  );
+  gfx_getimgdim(120, iw, ih); gfx_a = 1; gfx_mode = 0;
+  iw > 0 && ih > 0 ? ( iy = 0; while (iy < h) ( ix = 0; while (ix < w) (
+    gfx_blit(120, 1, 0, 0, 0, min(iw, w - ix), min(ih, h - iy), x + ix, y + iy, min(iw, w - ix), min(ih, h - iy)); ix += iw; ); iy += ih; ); );
+  flook_vgrad(x, y, w, h * 0.5, 1, 1, 1, flook_tone == 1 ? 0.06 : 0.16, 0);
+  flook_vgrad(x, y + h * 0.5, w, h * 0.5, 0, 0, 0, 0, flook_tone == 1 ? 0.28 : 0.16);
+  gfx_set(1, 1, 1, flook_tone == 1 ? 0.18 : 0.45); gfx_rect(x, y, w, e, 1); gfx_set(1, 1, 1, 0.14); gfx_rect(x, y, e, h, 1);
+  gfx_set(0, 0, 0, 0.40); gfx_rect(x, y + h - e, w, e, 1); gfx_rect(x + w - e, y, e, h, 1);
+  flook_ns != 1 && w > 90 * s && h > 46 * s ? ( q = 8 * s; i = 9.5 * s;
+    !flook_ns ? ( flook_screw(x + q, y + q, i, 0); flook_screw(x + w - q, y + q, i, 2); );
+    flook_screw(x + q, y + h - q, i, 1); flook_screw(x + w - q, y + h - q, i, 0); );
+);
+function flook_plate(x, y, w, h, s)
+(
+  x = floor(x + 0.5); y = floor(y + 0.5); w = floor(w + 0.5); h = floor(h + 0.5);
+  flook_pn = flook_pn * 1.0001 + x + 3 * y + 7 * w + 13 * h;
+  flook_build ? ( gfx_dest = 127; flook_plate1(x, y, w, h, s); gfx_dest = -1; flook_plate1(x, y, w, h, s); );
+);
+// flook_ns: 0 = four screws, 1 = none, 2 = the lower two (where a control sits in a corner)
+// the graphite panel under the plates; call it first in a frame
+function flook_panelbg(w, h)
+(
+  w = floor(w); h = floor(h);
+  flook_build = flook_fw != w || flook_fh != h || flook_ft0 != flook_tone || flook_pn != flook_pl;
+  flook_pl = flook_pn; flook_pn = 0;
+  flook_build ? (
+    flook_fw = w; flook_fh = h; flook_ft0 = flook_tone;
+    !flook_mt ? ( flook_mt = 1; gfx_loadimg(120, "flow_skin/hw_metal.png"); );
+    gfx_setimgdim(127, 0, 0); gfx_setimgdim(127, w, h); gfx_dest = 127; gfx_a = 1; gfx_mode = 0;
+    gfx_gradrect(0, 0, w, h, 0.145, 0.148, 0.155, 1, 0, 0, 0, 0, -0.035 / h, -0.035 / h, -0.035 / h, 0);
+    gfx_dest = -1;
+  );
+  gfx_a = 1; gfx_mode = 0; gfx_blit(127, 1, 0, 0, 0, w, h, 0, 0, w, h);
+);
+
+// a row of LED segments, n of them: v = 0 … 1, k1 / k2 = where yellow / red start
+function flook_leds(x, y, w, h, n, v, k1, k2) local(i, c, g, a, x0, x1, on)
+(
+  g = max(1, floor(h * 0.12 + 0.5));
+  gfx_set(0.27, 0.26, 0.24, 1); flook_rbox(x - 3 * g, y - 3 * g, w + 6 * g, h + 6 * g, 3 * g);
+  gfx_set(0.055, 0.051, 0.048, 1); flook_rbox(x - 2 * g, y - 2 * g, w + 4 * g, h + 4 * g, 2 * g);
+  i = 0; loop(n,
+    c = (i + 0.5) / n; on = v >= (i + 0.2) / n; x0 = floor(x + w * i / n); x1 = floor(x + w * (i + 1) / n) - g;
+    c < k1 ? ( on ? gfx_set(0.345, 0.745, 0.314, 1) : gfx_set(0.114, 0.188, 0.122, 1); ) :
+    ( c < k2 ? ( on ? gfx_set(0.925, 0.769, 0.345, 1) : gfx_set(0.255, 0.212, 0.137, 1); ) : ( on ? gfx_set(0.941, 0.322, 0.259, 1) : gfx_set(0.267, 0.118, 0.106, 1); ); );
+    gfx_rect(x0, y, max(1, x1 - x0), h, 1); on ? ( gfx_set(1, 1, 1, 0.22); gfx_rect(x0, y, max(1, x1 - x0), 1, 1); );
+    i += 1; );
+);
+
+// the same, standing: from the bottom up
+function flook_ledsv(x, y, w, h, n, v, k1, k2) local(i, c, g, y0, y1, on)
+(
+  g = max(1, floor(w * 0.12 + 0.5));
+  gfx_set(0.27, 0.26, 0.24, 1); flook_rbox(x - 3 * g, y - 3 * g, w + 6 * g, h + 6 * g, 3 * g);
+  gfx_set(0.055, 0.051, 0.048, 1); flook_rbox(x - 2 * g, y - 2 * g, w + 4 * g, h + 4 * g, 2 * g);
+  i = 0; loop(n,
+    c = (i + 0.5) / n; on = v >= (i + 0.2) / n; y1 = floor(y + h - h * i / n); y0 = floor(y + h - h * (i + 1) / n) + g;
+    c < k1 ? ( on ? gfx_set(0.345, 0.745, 0.314, 1) : gfx_set(0.114, 0.188, 0.122, 1); ) :
+    ( c < k2 ? ( on ? gfx_set(0.925, 0.769, 0.345, 1) : gfx_set(0.255, 0.212, 0.137, 1); ) : ( on ? gfx_set(0.941, 0.322, 0.259, 1) : gfx_set(0.267, 0.118, 0.106, 1); ); );
+    gfx_rect(x, y0, w, max(1, y1 - y0), 1); on ? ( gfx_set(1, 1, 1, 0.22); gfx_rect(x, y0, w, 1, 1); );
+    i += 1; );
+);
+
+// the graphite strip behind the title, h pixels high
+function flook_band(h)
+(
+  h = floor(h);
+  gfx_gradrect(0, 0, gfx_w, h, 0.176, 0.180, 0.188, 1, 0, 0, 0, 0, -0.039 / max(1, h), -0.039 / max(1, h), -0.039 / max(1, h), 0);
+  gfx_gradrect(0, h, gfx_w, 5, 0, 0, 0, 0.45, 0, 0, 0, 0, 0, 0, 0, -0.09);
+  gfx_set(1, 1, 1, 0.16); gfx_rect(0, h, gfx_w, 1, 1); gfx_set(0, 0, 0, 0.6); gfx_rect(0, h - 1, gfx_w, 1, 1);
+);
+
+// the knob picture for a drawn size D (pixels): the next larger of the six sizes, images 112 – 118
+function flook_kimg(D) local(i, z, w, h)
+(
+  i = D <= 32 ? 0 : D <= 48 ? 1 : D <= 64 ? 2 : D <= 96 ? 3 : D <= 128 ? 4 : D <= 192 ? 5 : 6;
+  !(flook_kdone & (2 ^ i)) ? (
+    flook_kdone |= 2 ^ i; z = i == 0 ? 32 : i == 1 ? 48 : i == 2 ? 64 : i == 3 ? 96 : i == 4 ? 128 : i == 5 ? 192 : 256;
+    gfx_loadimg(112 + i, sprintf(#flook_fn, "flow_skin/hw_knob_%d.png", z)) < 0 ? ( flook_kbad |= 2 ^ i; );
+  );
+  gfx_getimgdim(112 + i, w, h);
+  (!(flook_kbad & (2 ^ i)) && w > 0) ? 112 + i : -1;
+);
+function flook_knob(x, y, r, t, col) local(k, a, D, img, w, h, px, py, o, wo, l, n)
+(
+  t = max(0, min(1, t)); D = r * 3.22; img = flook_kimg(D);
+  img >= 0 ? ( gfx_getimgdim(img, w, h); gfx_a = 1; gfx_mode = 0; gfx_blit(img, 1, 0, 0, 0, w, h, x - D / 2, y - D / 2, D, D); ) : (
+    gfx_set(0, 0, 0, 0.35); gfx_circle(x + r * 0.12, y + r * 0.18, r, 1, 1);
+    gfx_set(0.38, 0.37, 0.35); gfx_circle(x, y, r, 1, 1); gfx_set(0.12, 0.115, 0.11); gfx_circle(x, y, r * 0.84, 1, 1); );
+  flook_tone == 1 ? gfx_set(0.690, 0.663, 0.604, 0.9) : gfx_set(0.12, 0.11, 0.10, 0.9);
+  k = 0; loop(11, a = (-135 + 27 * k) * $pi / 180; l = (k == 0 || k == 5 || k == 10) ? 1.36 : 1.27; px = sin(a); py = -cos(a);
+    gfx_line(x + px * r * 1.16, y + py * r * 1.16, x + px * r * l, y + py * r * l, 1); k += 1; );
+  a = (-135 + 270 * t) * $pi / 180; px = sin(a); py = -cos(a); flook_cap(col);
+  n = max(3, ceil(r * 0.13) + 1); o = 0;
+  loop(n, wo = (o / (n - 1) - 0.5) * r * 0.13;
+    gfx_line(x + px * r * 0.26 - py * wo, y + py * r * 0.26 + px * wo, x + px * r * 0.76 - py * wo, y + py * r * 0.76 + px * wo, 1); o += 1; );
+);
+
+// gfx_drawstr that stays readable: dark letters turn cream on a dark ground (graphs, title strip), light ones turn dark on silver / paper
+function flook_draw(s) local(x, y, r, g, b, a, r1, g1, b1, l, m)
+(
+  x = gfx_x; y = gfx_y; r = gfx_r; g = gfx_g; b = gfx_b; a = gfx_a;
+  gfx_x = max(0, x - 1); gfx_y = min(gfx_h - 1, y + gfx_texth * 0.5); gfx_getpixel(r1, g1, b1); gfx_x = x; gfx_y = y;
+  l = 0.30 * r1 + 0.59 * g1 + 0.11 * b1; m = max(r, max(g, b));
+  l < 0.32 ? ( m < 0.45 ? ( m < 0.15 ? flook_cream() : flook_cdim(); gfx_a = a; ); )
+           : ( 0.30 * r + 0.59 * g + 0.11 * b > 0.40 ? ( gfx_set(r * 0.32, g * 0.29, b * 0.29, a); ); );
+  gfx_drawstr(s); gfx_set(r, g, b, a);
+);
+function flook_num(v, d) ( flook_draw(d > 0 ? sprintf(#flook_ns, d == 1 ? "%.1f" : "%.2f", v) : sprintf(#flook_ns, "%d", floor(v + 0.5))); );
+function flook_ctext(x, y, s, maxw) local(tw, th, sz)
+(
+  gfx_measurestr(s, tw, th);
+  gfx_x = floor(x - min(tw, maxw) / 2 + 0.5); gfx_y = floor(y - th / 2 + 0.5); flook_draw(s);
+);
+// a long word gets smaller letters, down to the old size, before it runs into its neighbour
+function flook_kfont(slot, sz, lo, s, maxw) local(tw, th)
+(
+  gfx_setfont(slot, "Flow Panel", sz, 'b'); gfx_measurestr(s, tw, th);
+  while (sz > lo && tw > maxw) ( sz -= 0.5; gfx_setfont(slot, "Flow Panel", sz, 'b'); gfx_measurestr(s, tw, th); );
+);
+function flook_klabel(x, y, r, s) ( flook_kfont(14, max(10, r * 0.64), max(8, r * 0.50), s, r * 3.9); flook_ink(); flook_ctext(x, y - r * 1.68, s, r * 4.6); );
+function flook_kvalue(x, y, r, s) ( gfx_setfont(15, "Flow Panel", max(10, r * 0.74)); gfx_measurestr(s, flook_q1, flook_q2); flook_q1 > r * 3.9 ? gfx_setfont(15, "Flow Panel", max(8, r * 0.74 * r * 3.9 / flook_q1)); flook_ink(); flook_ctext(x, y + r * (flook_kn ? 1.86 : 1.50), s, r * 4.6); );
+// a scale end as a short number: 4000 -> 4k, 4.5 -> 4.5, 0.05 -> 0.05
+function flook_end1(d, v) local(a)
+( a = abs(v); a >= 1000 ? sprintf(d, floor(v / 1000) * 1000 == v ? "%dk" : "%.1fk", v / 1000) : floor(v) == v ? sprintf(d, "%d", v) : sprintf(d, a >= 0.1 ? "%.1f" : "%.2f", v);
+  d; );
+// the ends of the printed scale: a small number at the first and at the last mark
+function flook_kends(x, y, r, a, b) local(tw, th)
+( gfx_setfont(16, "Flow Panel", max(8, r * 0.46)); flook_dim();
+  gfx_measurestr(a, tw, th); gfx_x = floor(x - r * 1.02 - tw * 0.72 + 0.5); gfx_y = floor(y + r * 0.98 + 0.5); gfx_drawstr(a);
+  gfx_measurestr(b, tw, th); gfx_x = floor(x + r * 1.02 - tw * 0.28 + 0.5); gfx_y = floor(y + r * 0.98 + 0.5); gfx_drawstr(b); );
+
+function flook_key(x, y, w, h, on, col, s) local(d, tw, th, sz, b, rr, c1, c2, c3)
+(
+  b = max(1, floor(h * 0.05 + 0.5)); rr = max(2, h * 0.12);
+  x = floor(x + w * 0.03 + 0.5); w = floor(w * 0.94); y = floor(y + h * 0.05 + 0.5); h = floor(h * 0.88);
+  gfx_set(0, 0, 0, 0.35); flook_rbox(x + b, y + 2 * b, w, h, rr);
+  gfx_set(0.110, 0.102, 0.094, 1); flook_rbox(x, y, w, h, rr);
+  on ? ( flook_lit(col); c1 = gfx_r; c2 = gfx_g; c3 = gfx_b; ) : ( c1 = 0.298; c2 = 0.282; c3 = 0.263; );
+  d = -0.09 / max(1, h);
+  gfx_gradrect(x + b, y + b, w - 2 * b, h - 2 * b, c1, c2, c3, 1, 0, 0, 0, 0, d, d, d, 0);
+  gfx_set(1, 1, 1, on ? 0.35 : 0.14); gfx_rect(x + b, y + b, w - 2 * b, 1, 1);
+  sz = max(9, h * (flook_ks > 0 ? flook_ks : 0.86)); gfx_setfont(16, "Flow Panel", sz, 'b'); gfx_measurestr(s, tw, th);
+  while (sz > 6 && (tw > w - 4 * b || th > h * 1.25 + 1)) ( sz -= 0.5; gfx_setfont(16, "Flow Panel", sz, 'b'); gfx_measurestr(s, tw, th); );
+  on ? gfx_set(0.094, 0.082, 0.071, 1) : gfx_set(0.867, 0.835, 0.765, 1);
+  gfx_x = floor(x + (w - tw) / 2 + 0.5); gfx_y = floor(y + (h - th) / 2 + 0.5); gfx_drawstr(s);
+  gfx_setfont(16, "Flow Panel", max(8, h * 0.70), 'b');   // a text drawn after a key without its own font keeps the size it had
+);
+
+// meter / screen well: a dark inset with a metal rim
+function flook_wellbox(x, y, w, h)
+(
+  gfx_set(0.42, 0.41, 0.38, 0.55); flook_rbox(x - 1, y - 1, w + 2, h + 2, min(5, h / 2));
+  flook_well(); flook_rbox(x, y, w, h, min(4, h / 2));
+  gfx_set(0, 0, 0, 0.5); gfx_rect(x + 2, y, w - 4, 2, 1);
+);
+
+

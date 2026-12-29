@@ -1,0 +1,74 @@
+// flow_loud.jsfx-inc - loudness and true peak, one calculation for every IYLAV meter (1.101.483).
+// Part of IYLAV AUDIO – Extension for REAPER (licence: LICENSE.txt), own code after ITU-R BS.1770-4 / EBU R128 / EBU Tech 3341 + 3342.
+// Needs flow_fir.jsfx-inc (true peak) imported before it. Tested by tools/sim/loudness_test.py; ConsoleListener.swift follows it.
+//   x.lu_init(memory of 18000 slots)   once in @init (again at every sample rate change)
+//   x.lu_reset()                       start again
+//   x.lu_sample(l, r, count)           every sample; returns 1 when a 100 ms block is complete. count = 0: the live values run,
+//                                      the integrated loudness, the range and the maxima do not collect
+// Results (LUFS / LU; linear for peaks; -150 = nothing measured):
+//   x.m momentary (400 ms)   x.s short-term (3 s)   x.i integrated (gates -70 LUFS, -10 LU)   x.lra range (gate -20 LU, 10 - 95 %)
+//   x.mmax  x.smax   x.t seconds measured   x.nb 100 ms blocks since the reset (30 at most)   x.e4 the energy of the last 400 ms
+//   x.tpl x.tpr true peak since lu_peaks()   x.tpmax since the reset   x.tplive falls with 3 s   x.tpnow of this sample step   x.spmax largest sample
+@init
+function lu_db(e) ( e > 0.000000000000001 ? -0.691 + 10 * log10(e) : -150; );
+function lu_reset() instance(sub, hn, nb, pos, acc, n, e4, m, s, i, lra, mmax, smax, t, tpmax, tplive, tpl, tpr, spmax, totn, tote, topb) (
+  memset(sub, 0, 32); memset(hn, 0, 17600);
+  nb = pos = acc = n = e4 = 0; m = s = i = mmax = smax = -150; lra = t = 0;
+  tpmax = tplive = tpl = tpr = spmax = 0; totn = tote = topb = 0;
+);
+function lu_init(mem) instance(sub, hn, he, ln, le, len, b0, b1, b2, a1, a2, c1, c2, dec,
+  l1, l2, l3, l4, r1, r2, r3, r4) local(k, q, vh, vb, a0) (
+  sub = mem; hn = mem + 32; he = hn + 8000; ln = he + 8000; le = ln + 800;   // integrated 0.01 LU per bin, range 0.1
+  this.tl.ftp_init(mem + 17700); this.tr.ftp_init(mem + 17800);
+  k = tan($pi * 1681.974450955533 / srate); q = 0.7071752369554196; vh = 10 ^ (3.999843853973347 / 20); vb = vh ^ 0.4996667741545416;
+  a0 = 1 + k / q + k * k;
+  b0 = (vh + vb * k / q + k * k) / a0; b1 = 2 * (k * k - vh) / a0; b2 = (vh - vb * k / q + k * k) / a0;
+  a1 = 2 * (k * k - 1) / a0; a2 = (1 - k / q + k * k) / a0;
+  k = tan($pi * 38.13547087602444 / srate); q = 0.5003270373238773; a0 = 1 + k / q + k * k;
+  c1 = 2 * (k * k - 1) / a0; c2 = (1 - k / q + k * k) / a0;
+  len = floor(srate * 0.1 + 0.5); dec = exp(-1 / (srate * 3));
+  l1 = l2 = l3 = l4 = r1 = r2 = r3 = r4 = 0;
+  this.lu_reset();
+);
+function lu_peaks() instance(tpl, tpr) ( tpl = tpr = 0; );
+// a 100 ms block is complete
+function lu_block(count) instance(sub, hn, he, ln, le, nb, pos, acc, n, e4, m, s, i, lra, mmax, smax, t, totn, tote, topb)
+  local(k, p, q, b, c, lo, hi) (
+  sub[pos] = acc / n; pos = (pos + 1) % 30; nb = min(30, nb + 1); acc = 0; n = 0;
+  p = 0; k = 1; loop(min(4, nb), p += sub[(pos - k + 30) % 30]; k += 1; ); e4 = p / min(4, nb);
+  p = 0; k = 0; loop(nb, p += sub[k]; k += 1; ); p /= nb;
+  m = lu_db(e4); s = lu_db(p);
+  count && nb >= 4 && m > -70 ? (
+    mmax = max(mmax, m); t += 0.1;
+    b = min(7999, floor((m + 70) * 100)); hn[b] += 1; he[b] += e4; totn += 1; tote += e4; topb = max(topb, b);
+    b = max(0, floor((lu_db(tote / totn) + 60) * 100 + 0.5));          // the relative gate: the mean - 10 LU, + 70
+    q = c = 0; loop(max(1, topb - b + 1), c += hn[b]; q += he[b]; b += 1; );
+    i = c > 0 ? lu_db(q / c) : -150;
+  );
+  count && nb >= 30 ? (
+    smax = max(smax, s);
+    s > -70 ? (
+      b = min(799, floor((s + 70) * 10)); ln[b] += 1; le[b] += p;
+      q = c = k = 0; loop(800, c += ln[k]; q += le[k]; k += 1; );
+      b = max(0, floor((lu_db(q / c) + 50) * 10)); c = 0; k = b; loop(800 - b, c += ln[k]; k += 1; );
+      q = 0; lo = hi = -1; k = b;
+      loop(800 - b, q += ln[k]; lo < 0 && q >= 0.1 * c ? ( lo = k; ); hi < 0 && q >= 0.95 * c ? ( hi = k; ); k += 1; );
+      lra = max(0, (hi - lo) / 10);
+    );
+  );
+  1;
+);
+function lu_sample(l, r, count) instance(b0, b1, b2, a1, a2, c1, c2, l1, l2, l3, l4, r1, r2, r3, r4, acc, n, len, dec,
+  tpl, tpr, tpmax, tplive, tpnow, spmax) local(x, y) (
+  count ? ( spmax = max(spmax, max(abs(l), abs(r))); );
+  tplive *= dec;
+  tpnow = this.tl.ftp(l, min(tpl, tplive)); tpl = max(tpl, tpnow);
+  x = this.tr.ftp(r, min(tpr, tplive)); tpr = max(tpr, x); tpnow = max(tpnow, x); tplive = max(tplive, tpnow);
+  count ? ( tpmax = max(tpmax, tpnow); );
+  x = b0 * l + l1; l1 = b1 * l - a1 * x + l2; l2 = b2 * l - a2 * x;
+  y = x + l3; l3 = -2 * x - c1 * y + l4; l4 = x - c2 * y; acc += y * y;
+  x = b0 * r + r1; r1 = b1 * r - a1 * x + r2; r2 = b2 * r - a2 * x;
+  y = x + r3; r3 = -2 * x - c1 * y + r4; r4 = x - c2 * y; acc += y * y;
+  n += 1;
+  n >= len ? this.lu_block(count) : 0;
+);

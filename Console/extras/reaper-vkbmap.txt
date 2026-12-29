@@ -1,0 +1,61 @@
+;
+; REAPER Virtual MIDI Keyboard - Hungarian MacBook (macOS "Hungarian" QWERTZ, ISO) layout
+;
+; Az IYLAV AUDIO Extension telepitoje (Install IYLAV AUDIO Extension.command) a REAPER.ini melle masolja
+;   (macOS: ~/Library/Application Support/REAPER/); a REAPER kovetkezo inditasatol el.
+;
+; Formatum: <billentyu> <eltolas a billentyuzet aktualis kozepetol>
+;   - egy karakter = ASCII billentyu
+;   - tobbjegyu szam = karakterkod (az ekezetes billentyukhoz kis- es nagybetus kod is szerepel)
+;
+; Magyar Mac kiosztas: a 0 az 1-es mellett BALRA van, a 9 utan az o-umlaut (o) kovetkezik.
+;
+; ---------------- ALSO OKTAV (also betusor + kozepso sor) ----------------
+237 -13   ; i-acute (Y melletti ISO gomb) = B (H)
+205 -13   ; I-acute
+Y -12     ; C
+S -11     ; C#
+X -10     ; D
+D -9      ; D#
+C -8      ; E
+V -7      ; F
+G -6      ; F#
+B -5      ; G
+H -4      ; G#
+N -3      ; A
+J -2      ; A#
+M -1      ; B (H)
+, +0      ; C
+L +1      ; C#
+. +2      ; D
+233 +3    ; e-acute = D#
+201 +3    ; E-acute
+- +4      ; E
+;
+; ---------------- FELSO OKTAV (QWERTZ sor + szamsor) ----------------
+Q +0      ; C
+2 +1      ; C#
+W +2      ; D
+3 +3      ; D#
+E +4      ; E
+R +5      ; F
+5 +6      ; F#
+T +7      ; G
+6 +8      ; G#
+Z +9      ; A
+7 +10     ; A#
+U +11     ; B (H)
+I +12     ; C
+9 +13     ; C#
+O +14     ; D
+246 +15   ; o-umlaut (a 9 mellett) = D#
+214 +15   ; O-umlaut
+P +16     ; E
+337 +17   ; o-double-acute (P mellett) = F
+336 +17   ; O-double-acute
+252 +18   ; u-umlaut = F#
+220 +18   ; U-umlaut
+250 +19   ; u-acute = G
+218 +19   ; U-acute
+243 +20   ; o-acute = G#
+211 +20   ; O-acute

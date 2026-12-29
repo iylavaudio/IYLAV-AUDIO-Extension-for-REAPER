@@ -1,0 +1,117 @@
+desc:IYLAV – Tuner (pitch detector for the Console Mixer)
+slider64:0<0,1,1>-selftest
+// A Console Mixer TUNER gombja teszi a hangolandó sáv bemeneti FX láncába (a ReaTune mellé).
+// YIN hangmagasság-felismerés; az eredményt a gmem-en adja át a Console Mixernek:
+//   gmem[3000] = frekvencia (Hz, 0 = nincs biztos hang)   gmem[3001] = szint (dB)
+//   gmem[3002] = számláló (életjel)                        gmem[3003] = tisztaság (0..1)
+// A hangot változatlanul átengedi.
+options:gmem=MasterChannel
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+slider64 = 1; sliderchange(slider64);         // IYLAV self-test: the code compiled and ran
+DS = max(1, floor(srate / 16000 + 0.5));   // decimation to about 16 kHz at every sample rate (1.101.408: it was a
+                           // fixed 2 – the low E of a bass was out of range, at 96 kHz even a guitar's)
+W = 1024;                  // elemzőablak (minták, tizedelt)
+TMAX = 610;                // longest period: 16 kHz / 610 = 26 Hz (the low B of a 5-string bass is 30.9 Hz)
+lpa = 1 - exp(-2 * $pi * 1800 / srate); lp1 = lp2 = 0;   // low-pass before the decimation
+N = W + TMAX + 4;
+buf = 0;                   // gyűrűpuffer, N hosszú
+d = 8192;                  // különbségfüggvény (TMAX + 2)
+wpos = 0; acc = 0; accn = 0; cnt = 0;
+hop = floor(srate / DS * 0.06);   // kb. 60 ms-onként elemez
+since = 0;
+lvl = 0;
+gmem[3000] = 0;
+
+snap = 4096;               // az elemzett ablak lineáris másolata
+state = 0; ctau = 1;
+CH = 24;                   // ennyi periódus-jelöltet számol egy blokkban (a CPU-terhelés szétterítése)
+
+// 1. lépés: pillanatfelvétel a gyűrűpufferből (lineárisan, modulo nélkül számolhatóvá)
+function take_snapshot() local(j) (
+  j = 0;
+  loop(W + TMAX + 2, snap[j] = buf[(wpos + j) % N]; j += 1; );
+  ctau = 1; state = 1;
+);
+
+// 2. lépés: d(tau) darabokban, blokkonként CH darab
+function diff_chunk() local(k, s, j, a, p, q) (
+  loop(CH,
+    ctau <= TMAX ? (
+      s = 0; p = snap; q = snap + ctau; j = 0;
+      loop(W / 2, a = p[j] - q[j]; s += a * a; j += 2; );
+      d[ctau] = s;
+      ctau += 1;
+    );
+  );
+  ctau > TMAX ? state = 2;
+);
+
+// 3. lépés: kumulatív normalizálás, völgykeresés, finomítás
+function yin_finish() local(sr, tau, sum, thr, t0, x0, x1, x2, den, p, f, n, tt, q) (
+  sr = srate / DS;
+  sum = 0; tau = 1;
+  loop(TMAX,
+    sum += d[tau];
+    d[tau] = sum > 0 ? d[tau] * tau / sum : 1;
+    tau += 1;
+  );
+  thr = 0.15; t0 = 0; tau = 8;
+  loop(TMAX - 9,
+    t0 == 0 && d[tau] < thr ? (
+      t0 = tau;
+      loop(TMAX - 1 - tau, t0 < TMAX - 1 && d[t0 + 1] < d[t0] ? t0 += 1; );
+    );
+    tau += 1;
+  );
+  t0 > 0 ? (
+    x0 = d[t0 - 1]; x1 = d[t0]; x2 = d[t0 + 1];
+    den = x0 - 2*x1 + x2;
+    p = den != 0 ? 0.5 * (x0 - x2) / den : 0;
+    f = t0 + p; q = x1;
+    // high notes: a period is only a few samples long – read it from many periods at once (1.101.408)
+    n = floor(min(TMAX - 4, 400) / f);
+    n > 1 ? (
+      tt = floor(n * f + 0.5); d[tt + 1] < d[tt] ? ( tt += 1; ) : ( d[tt - 1] < d[tt] ? ( tt -= 1; ); );
+      x0 = d[tt - 1]; x1 = d[tt]; x2 = d[tt + 1]; den = x0 - 2 * x1 + x2;
+      x1 < 0.3 && x1 <= x0 && x1 <= x2 && den > 0 ? ( f = (tt + 0.5 * (x0 - x2) / den) / n; );
+    );
+    f = sr / f;
+    gmem[3000] = f;
+    gmem[3003] = 1 - q;
+  ) : (
+    gmem[3000] = 0;
+    gmem[3003] = 0;
+  );
+  state = 0;
+);
+
+@sample
+m = (spl0 + spl1) * 0.5;
+lvl = max(abs(m), lvl * 0.9995);
+lp1 += lpa * (m - lp1); lp2 += lpa * (lp1 - lp2);
+acc += lp2; accn += 1;
+accn >= DS ? (
+  buf[wpos] = acc / DS;
+  wpos = (wpos + 1) % N;
+  acc = 0; accn = 0;
+  since += 1;
+);
+
+@block
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );   // IYLAV self-test: tell REAPER the code runs
+state == 1 ? diff_chunk() : (
+state == 2 ? (
+  yin_finish();
+  cnt += 1; gmem[3002] = cnt;
+) : (
+  since >= hop ? (
+    since = 0;
+    gmem[3001] = lvl > 0 ? 20 * log10(lvl) : -150;
+    lvl > 0.003 ? take_snapshot() : ( gmem[3000] = 0; gmem[3003] = 0; cnt += 1; gmem[3002] = cnt; );
+  );
+));

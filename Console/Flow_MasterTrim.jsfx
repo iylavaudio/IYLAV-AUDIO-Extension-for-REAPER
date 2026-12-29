@@ -1,0 +1,52 @@
+desc:IYLAV – Master Trim (linear gain in front of the master limiter, set by CALIBRATE)
+slider64:0<0,1,1>-selftest
+// Part of IYLAV AUDIO Extension (licence: LICENSE.txt). A plain, smoothed gain stage. It sits inside the Master Modules
+// container right before the limiter, so lowering a too-loud mix here is what the Streaming Meter measures
+// (the master fader comes after the meters and is left at 0 dB by the calibration).
+//author: IYLAV
+//tags: utility gain
+
+slider1:0<-30,12,0.1>-Gain (dB)
+
+options:gmem=MasterChannel
+import flow_look.jsfx-inc
+import flow_tap.jsfx-inc
+import flow_ui.jsfx-inc
+
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+slider64 = 1; sliderchange(slider64);         // IYLAV self-test: the code compiled and ran
+g = 1; gt = 1;
+
+// what the controls set. REAPER runs @slider when a parameter is changed from outside (the Console, automation, a preset),
+// but not when a knob in this window writes it: then fui_changed is set and @block does the same work (1.101.469)
+function fui_apply()
+(
+  gt = 10 ^ (slider1 / 20);
+);
+
+@slider
+fui_apply();
+
+@block
+flow_tap_block(3001);   // the level for IYLAV's plug-in window (flow_tap.jsfx-inc)
+fui_changed ? ( fui_changed = 0; fui_apply(); );   // a knob of the window was turned (1.101.469)
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );   // IYLAV self-test: tell REAPER the code runs
+
+@sample
+g += 0.001 * (gt - g);
+spl0 *= g;
+spl1 *= g;
+flow_tap(spl0, spl1);
+
+@gfx 360 282
+fui_begin(360, 282);
+fui_title("Master Trim", "set by CALIBRATE");
+fui_card(14, 40, 332, 140, "GAIN");
+fui_tip(fui_knob(1, -30, 12, 0.1, 0, 180, 104, 28, 2, "GAIN", 0, "%+.1f dB"), 1, "GAIN: linear gain in front of the master limiter – CALIBRATE sets it.", "GAIN: lineáris erősítés a master limiter előtt – a CALIBRATE állítja.");
+fui_help(192, "Linear gain in front of the limiter – the Console's CALIBRATE sets it.", "Lineáris erősítés a limiter előtt – a Console CALIBRATE gombja állítja.");
+fui_end();

@@ -1,0 +1,467 @@
+desc:IYLAV – Bass (sampled bass guitars)
+//tags: instrument bass guitar sampler
+// Two sampled bass guitars, dry (no room; GROWL is documented as recorded direct, DARK measures like it):
+//   DARK   Black And Blue Basses, Karoryfer Samples, CC0 1.0: five strings, fingers, neck pickup; every fret from the low
+//          B (B0) to E4 has its own recordings.
+//   GROWL   Growlybass, Karoryfer Samples, CC0 1.0: four strings, both pickups, brighter and more open; every third fret.
+// 4 layers x 4 round robins, staccato, ghost notes and release noise.
+//   MONO   one note at a time, as on one string; notes played over each other are hammered on, pulled off or slid.
+//   POLY   chords and double stops.
+//   Held key C6 = finger, D6 = staccato, E6 = ghost, F6 = slide (while it is down). Mod wheel = vibrato, pitch bend, sustain pedal.
+//   CC 20 does the same from a MIDI file and is not moved when the notes are transposed: 0 – 47 = a plain
+//   note, played as TECHNIQUE is set in the panel; 64 staccato, 96 ghost, 127 slide (the bass grooves use it).
+//   Long notes ring on: the last second of a sample is a loop with its own decay (tools/build_bass.py). GROWL keeps the whole
+//   six-second recordings, so its overtones die away as on the string.
+// Samples: REAPER/Data/TheFlow/Bass and BassGrowl – each downloaded once, on click; only the chosen bass is in memory.
+options:maxmem=64000000 no_meter gmem=MasterChannel
+import flow_look.jsfx-inc
+import flow_ui.jsfx-inc
+in_pin:none
+out_pin:L
+out_pin:R
+
+slider1:out_db=-9<-30,12,0.1>-Output (dB)
+slider2:tech=0<0,2,1{Finger,Staccato,Ghost}>-Technique
+slider3:poly=0<0,1,1{Mono (one string),Poly (chords)}>-Voices
+slider4:legato=1<0,2,1{Pluck again,Hammer-on / pull-off,Slide}>-Overlapping notes
+slider5:slide_ms=80<30,500,1>-Slide time (ms)
+slider6:vel_sens=100<0,150,1>-Velocity sensitivity (%)
+slider7:tone=100<0,100,1>-Tone (%)
+slider8:rel=100<20,400,1>-Release (%)
+slider9:noise=60<0,150,1>-Release noise (%)
+slider10:ghost_v=0<0,60,1>-Ghost notes up to velocity
+slider11:bend_r=2<1,24,1>-Pitch bend range (semitones)
+slider12:inst=0<0,1,1{Dark (five strings),Growl (four strings)}>-Instrument
+slider13:body=50<0,100,1>-Body (%)
+slider64:0<0,1,1>-selftest
+
+@init
+gfx_ext_retina = 1;
+slider64 = 1; sliderchange(slider64);   // self-test marker (selftest_lib.lua)
+ext_noinit = 1;
+// ---- memory map
+V_ON = 100; V_HIT = 150; V_POS = 200; V_RATE = 250; V_GAIN = 300; V_FADE = 350; V_FSTEP = 400; V_NOTE = 450;
+V_HELD = 500; V_AGE = 550; V_LG = 600; V_LD = 650; V_IN = 700; V_ISTEP = 750; V_GP = 800; V_GS = 850; V_GA = 900; V_KIND = 950; V_LEV = 1000; V_T = 1050; V_IPL = 1100;
+STK = 1200; STV = 1300; RRL = 1400; LAYL = 1700; K_SHOW = 1800; Z_OF = 5300; Z_RT = 5500;
+Q_OFS = 2000; Q_M1 = 2700; Q_M2 = 3400; Q_M3 = 4100; QMAX = 690; WIN = 5000;
+IDX = 6000; FIT = 20000; FIN = 1024; SCR = 30000; SCRF = 65536; DATA = 100000;
+MAXV = 24; LO = 23; HI = 64; NF = 8; 
+K1 = 131072; K2 = K1 * K1; I1 = 1 / K1; I2 = 1 / K2; QS = 1 / 65536; I3 = 1 / 3;
+
+// interpolation table: 8-point windowed sinc (Kaiser), 1024 positions between two samples, every row sums to 1
+function fi_bes(x) local(s, t, k) ( s = 1; t = 1; k = 1; loop(20, t *= (x * 0.5 / k) * (x * 0.5 / k); s += t; k += 1; ); s; );
+FIT[FIN * 8] != 1 ? (
+  fi_p = 0;
+  loop(FIN,
+    fi_s = 0; fi_k = 0;
+    loop(8,
+      fi_x = fi_k - 3 - fi_p / FIN;
+      fi_w = fi_bes(5.5 * sqrt(max(0, 1 - (fi_x / 4) * (fi_x / 4)))) / fi_bes(5.5);
+      fi_v = (abs(fi_x) < 0.000001 ? 1 : sin($pi * fi_x) / ($pi * fi_x)) * fi_w;
+      FIT[fi_p * 8 + fi_k] = fi_v; fi_s += fi_v; fi_k += 1;
+    );
+    fi_k = 0; loop(8, FIT[fi_p * 8 + fi_k] /= fi_s; fi_k += 1; );
+    fi_p += 1;
+  );
+  FIT[FIN * 8] = 1;
+);
+
+// ---------------------------------------------------------------- samples: three 17-bit values in one memory slot
+function build(k) ( cur_inst = k; strcpy(#kitdir, k == 1 ? "BassGrowl" : "Bass"); strcpy(#kitname, k == 1 ? "Growl" : "Dark"); );
+function load_set() local(i, h, sr, nc, avail, n, k, p, f, base, a, m, d, z) (
+  ok = 1; base = DATA; NR = 0;
+  sprintf(#fn, "TheFlow/%s/index.wav", #kitdir); h = file_open(#fn);
+  h < 0 ? ( ok = 0; strcpy(#err, #fn); ) : (
+    nc = 0; sr = 0; file_riff(h, nc, sr); file_mem(h, SCR, 4);
+    // version 1: a recording for every fret; version 2: the list of the recorded frets follows
+    SCR[0] == 2 ? ( file_mem(h, SCR + 4, 1); NR = SCR[4]; NR >= 1 && NR <= 42 ? file_mem(h, Z_RT, NR); )
+                : ( NR = HI - LO + 1; i = 0; loop(NR, Z_RT[i] = LO + i; i += 1; ); );
+    NR < 1 || NR > 42 || SCR[1] != NR * 32 || file_avail(h) != NR * 32 * NF ? ( ok = 0; strcpy(#err, "index.wav does not fit this version"); )
+      : file_mem(h, IDX, NR * 32 * NF);
+    file_close(h);
+  );
+  z = 0;
+  while (ok && z < NR) (
+    sprintf(#fn, "TheFlow/%s/%d.wav", #kitdir, Z_RT[z]);
+    h = file_open(#fn);
+    h < 0 ? ( ok = 0; strcpy(#err, #fn); ) : (
+      nc = 0; sr = 0; file_riff(h, nc, sr); avail = file_avail(h);
+      nc != 1 || base + avail / 3 + 8 > __memtop() ? ( ok = 0; strcpy(#err, nc != 1 ? "not a mono file" : "not enough JSFX memory"); ) : (
+        i = z * 32; loop(32, IDX[i * NF] = base + floor(IDX[i * NF] * I3 + 0.5); i += 1; );
+        p = base; k = 0;
+        while (k < avail) (
+          n = min(65535, avail - k); file_mem(h, SCR, n);          // 65535 = a multiple of three
+          f = 0;
+          loop(ceil(n * I3),
+            p[0] = floor(max(-65536, min(65535, SCR[f] * 65536 + 0.5))) + 65536
+                 + (floor(max(-65536, min(65535, SCR[f + 1] * 65536 + 0.5))) + 65536) * K1
+                 + (floor(max(-65536, min(65535, SCR[f + 2] * 65536 + 0.5))) + 65536) * K2;
+            p += 1; f += 3;
+          );
+          k += n;
+        );
+        base = p;
+      );
+      file_close(h);
+    );
+    z += 1;
+  );
+  // the nearest recorded fret of every note; the average level of each layer: the velocity curve runs through them, so
+  // nothing jumps where a layer changes
+  ok ? (
+    m = 0; loop(128, d = 1000; z = 0; loop(NR, a = abs(Z_RT[z] - m); a < d ? ( d = a; Z_OF[m] = z; ); z += 1; ); m += 1; );
+    m = 0; loop(4, d = 0; i = 0; loop(NR, k = 0; loop(4, d += IDX[(i * 32 + m * 4 + k) * NF + 6]; k += 1; ); i += 1; );
+      LAYL[m] = d / (NR * 4); m += 1; );
+  );
+  old_set = ok && cur_inst == 1 && IDX[2] < 3 * 44100;      // GROWL before 1.101.421: cut at 2.6 s
+  kit_state = ok ? ( 2; ) : ( 3; ); loaded = ok ? cur_inst : -1;
+);
+function try_load() (
+  sprintf(#okf, "TheFlow/%s/kit.ok", #kitdir); hk = file_open(#okf); kit_missing = hk < 0;
+  hk >= 0 ? ( file_close(hk); load_set(); ) : (
+    sprintf(#okf, "TheFlow/downloading_%s.txt", #kitdir); hk = file_open(#okf); dl = hk >= 0; dl ? ( file_close(hk); );
+    sprintf(#okf, "TheFlow/download_error_%s.txt", #kitdir); hk = file_open(#okf); dle = hk >= 0;
+    dle ? ( strcpy(#dlerr, ""); file_string(hk, #dlerr); file_close(hk); );
+  );
+);
+function choose(k) ( old_set = 0; build(k); memset(V_ON, 0, MAXV); nstk = 0; cur = -1; kit_state = 1; loaded = -1; dl = dle = dlreq = 0; try_load(); next_try = time_precise() + 3; );
+memset(V_ON, 0, MAXV); nstk = 0; cur = -1; v_act = 0; age = 0; pedal = 0; modw = 0; bend = 0; bsm = 0; vph = 0; vsm = 0;
+ks_cc = -1; ks_f = ks_s = ks_g = ks_l = 0; tl1 = tl2 = 0; ctl = 0; g_note = -1; g_off = -1; g_play = -1; pmul = 1; next_try = 0;
+bod_l = -1;
+kit_state == 2 && loaded == inst ? build(inst) : choose(inst);
+// a bell filter (state variable form): the coefficients of one band
+function bell(f, db, q) local(g, k, a) (
+  a = 10 ^ (db / 40); g = tan($pi * min(0.45, f / srate)); k = 1 / (q * a);
+  this.a1 = 1 / (1 + g * (g + k)); this.a2 = g * this.a1; this.a3 = g * this.a2; this.m = k * (a * a - 1);
+);
+function bell_run(x) local(v3, v1, v2) (
+  v3 = x - this.s2; v1 = this.a1 * this.s1 + this.a2 * v3; v2 = this.s2 + this.a2 * this.s1 + this.a3 * v3;
+  this.s1 = 2 * v1 - this.s1; this.s2 = 2 * v2 - this.s2; x + this.m * v1;
+);
+
+// ---------------------------------------------------------------- voices
+// one sample out of the packed memory (base = first slot, i = sample number)
+function rd(base, i) local(q, k, w, c) (
+  q = floor(i * I3); k = i - q * 3; w = base[q]; c = floor(w * I2);
+  (k == 2 ? c : k == 1 ? floor((w - c * K2) * I1) : (w - c * K2) - floor((w - c * K2) * I1) * K1) - 65536;
+);
+function db2g(x) ( exp(x * 0.11512925465); );
+function fade_voice(v, ms) ( V_FSTEP[v] == 0 ? ( V_FSTEP[v] = 1 / max(1, ms * 0.001 * srate); ); );
+function new_voice() local(v, best, bage, cnt) (
+  cnt = 0; bage = 1000000000; best = -1; v = 0;
+  loop(MAXV, V_ON[v] && V_FSTEP[v] == 0 ? ( cnt += 1; V_AGE[v] < bage ? ( bage = V_AGE[v]; best = v; ); ); v += 1; );
+  cnt >= MAXV - 10 && best >= 0 ? ( fade_voice(best, 30); );
+  best = -1; v = 0; loop(MAXV, best < 0 && !V_ON[v] ? ( best = v; ); v += 1; );
+  best < 0 ? ( bage = 1000000000; v = 0; loop(MAXV, V_AGE[v] < bage ? ( bage = V_AGE[v]; best = v; ); v += 1; ); );
+  best;
+);
+// how loud a voice is now (dB): measured on the next 50 ms of its recording
+function level(v) local(h, p, n, k, s, x) (
+  h = IDX + V_HIT[v] * NF; n = 441; p = max(0, min(floor(V_POS[v]), h[1] - n * 5 - 1)); k = s = 0;
+  loop(n, x = rd(h[0], p + k * 5) * QS; s += x * x; k += 1; );
+  max(-120, 4.342944819 * log(max(0.000000000001, s / n)) + 8.685889638 * log(max(0.000001, V_GAIN[v] * V_LG[v])));
+);
+// the wanted level of a pluck (dB) for a velocity: a curve through the levels of the four layers
+function vel_db(vel) local(x, k, r) (
+  x = (vel - 16) / 32; k = max(0, min(2, floor(x)));
+  r = LAYL[k] + (LAYL[k + 1] - LAYL[k]) * (x - k);
+  LAYL[3] + (r - LAYL[3]) * vel_sens * 0.01;
+);
+// group g (0 .. 3 = layers, 4 = staccato, 5 / 6 = ghost, 7 = release): never the same recording twice in a row
+function pick(z, g) local(q, r) (
+  q = z * 8 + g; r = (RRL[q] + 1 + floor(rand(3))) % 4; RRL[q] = r;
+  z * 32 + g * 4 + r;
+);
+function start(note, g, kind) local(v, z, h) (
+  z = Z_OF[note]; h = pick(z, g); v = new_voice();
+  V_ON[v] = 1; V_IPL[v] = -100; V_HIT[v] = h; V_POS[v] = 0; V_FADE[v] = 1; V_FSTEP[v] = 0; V_IN[v] = 1; V_ISTEP[v] = 0;
+  V_RATE[v] = 2 ^ ((note - Z_RT[z]) / 12 + IDX[h * NF + 7] / 1200) * 44100 / srate;
+  V_LG[v] = 1; V_LD[v] = db2g(-IDX[h * NF + 4] / srate); V_NOTE[v] = note; V_HELD[v] = 1; V_AGE[v] = age; age += 1; V_T[v] = 0;
+  V_GP[v] = 1; V_GS[v] = 0; V_GA[v] = 0; V_KIND[v] = kind; V_GAIN[v] = db2g(IDX[h * NF + 5]); V_LEV[v] = IDX[h * NF + 6];
+  v_act = 1; v;
+);
+function layer(vel) ( max(0, min(3, floor(vel / 32))); );
+function pluck(note, vel, art) local(v, g, d) (
+  g = art == 0 ? layer(vel) : art == 1 ? 4 : vel < 64 ? 5 : 6;
+  v = start(note, g, art);
+  // staccato has one layer (played firmly), ghost notes two: the same curve, seen from the layer they were played in
+  d = vel_db(vel) - (art == 0 ? LAYL[g] : art == 1 ? LAYL[2] : g == 5 ? LAYL[1] : LAYL[3]);
+  V_GAIN[v] *= db2g(d); V_LEV[v] += d;
+  v;
+);
+function release(v) local(r, h, l) (
+  V_FSTEP[v] == 0 && V_HELD[v] ? (
+    V_HELD[v] = 0; l = level(v);
+    V_KIND[v] == 0 ? (
+      fade_voice(v, 55 * rel * 0.01);
+      noise > 0 && V_IN[v] >= 1 ? (                         // the finger leaves the string: quieter when the note has died away
+        r = start(V_NOTE[v], 7, 3); V_HELD[r] = 0;
+        V_GAIN[r] *= noise * 0.01 * db2g(max(-30, min(3, (l - LAYL[2]) * 0.6)));
+      );
+    ) : V_KIND[v] == 1 ? ( fade_voice(v, 45 * rel * 0.01); );
+  );
+);
+// hammer-on, pull-off, slide: the string keeps ringing, only its pitch changes – the new fret's own recording takes over
+// behind its pluck, at the level the string has now
+function connect(old, note, vel, sl) local(v, d, g, l, t) (
+  d = note - V_NOTE[old]; l = level(old); g = layer(sl ? vel : vel * 0.7);
+  V_KIND[old] = 9; V_HELD[old] = 0;                                 // the old sound is on its way out
+  v = start(note, g, 0);
+  t = sl ? slide_ms * 0.001 * (0.6 + min(7, abs(d)) * 0.08) : 0.007;
+  V_POS[v] = 1500; V_T[v] = 0.03 * srate;
+  g = max(l - (d < 0 && !sl ? 2 : 0.5), sl ? -90 : min(vel_db(vel) - 7, l + 4)) - V_LEV[v];
+  V_GAIN[v] *= db2g(g); V_LEV[v] += g;
+  V_IN[v] = 0; V_ISTEP[v] = 1 / (t * srate); V_FSTEP[old] = 1 / (t * srate); V_FADE[old] = min(1, V_IN[old]); V_IN[old] = 1; V_ISTEP[old] = 0;
+  sl ? ( V_GP[v] = 0; V_GS[v] = 1 / (t * srate); V_GA[v] = -d; V_GP[old] = 0; V_GS[old] = 1 / (t * srate); V_GA[old] = d; V_KIND[old] = 8; );
+  cur = v;
+);
+function stk_del(note) local(i, j) ( i = j = 0; loop(nstk, STK[i] != note ? ( STK[j] = STK[i]; STV[j] = STV[i]; j += 1; ); i += 1; ); nstk = j; );
+function note_on(note, vel) local(art, v, d, sl) (
+  note >= 84 && note <= 89 ? (
+    note == 84 ? ( ks_f = 1; ); note == 86 ? ( ks_s = 1; ); note == 88 ? ( ks_g = 1; ); note == 89 ? ( ks_l = 1; );
+  ) : note >= 16 && note <= 76 && kit_state == 2 ? (
+    art = ks_g ? 2 : ks_s ? 1 : ks_f ? 0 : ks_cc == 3 ? 0 : ks_cc > 0 ? ks_cc : tech;
+    ghost_v > 0 && vel <= ghost_v && !ks_f && ks_cc < 0 ? ( art = 2; );
+    poly ? (
+      v = 0; loop(MAXV, V_ON[v] && V_NOTE[v] == note && V_KIND[v] < 3 && V_FSTEP[v] == 0 ? ( V_HELD[v] = 0; fade_voice(v, 9); ); v += 1; );
+      cur = pluck(note, vel, art);
+    ) : (
+      sl = ks_l || ks_cc == 3 || legato == 2; d = -1;
+      cur >= 0 && nstk > 0 && art == 0 && (legato > 0 || ks_l || ks_cc == 3) && V_ON[cur] && V_HELD[cur] && V_KIND[cur] == 0 && V_FSTEP[cur] == 0 ? ( d = abs(note - V_NOTE[cur]); );
+      stk_del(note); nstk >= 60 ? ( nstk = 0; ); STK[nstk] = note; STV[nstk] = vel; nstk += 1;
+      d > 0 && d <= (sl ? 12 : 7) ? ( connect(cur, note, vel, sl); ) : (
+        v = 0; loop(MAXV, V_ON[v] && V_KIND[v] != 3 ? ( V_HELD[v] = 0; fade_voice(v, 9); ); v += 1; );
+        cur = pluck(note, vel, art);
+      );
+    );
+    K_SHOW[0] = note;
+  );
+);
+function note_off(note) local(v, n) (
+  note >= 84 && note <= 89 ? (
+    note == 84 ? ( ks_f = 0; ); note == 86 ? ( ks_s = 0; ); note == 88 ? ( ks_g = 0; ); note == 89 ? ( ks_l = 0; );
+  ) : poly || pedal ? (
+    poly ? 0 : stk_del(note);
+    v = 0; loop(MAXV, V_ON[v] && V_NOTE[v] == note && V_HELD[v] == 1 ? ( pedal ? ( V_HELD[v] = 2; ) : release(v); ); v += 1; );
+  ) : (
+    stk_del(note);
+    cur >= 0 && V_ON[cur] && V_NOTE[cur] == note && V_HELD[cur] ? (
+      n = nstk > 0 ? STK[nstk - 1] : -1;
+      n >= 0 && (legato > 0 || ks_l || ks_cc == 3) && V_KIND[cur] == 0 && abs(n - note) <= 12 ? ( connect(cur, n, STV[nstk - 1], ks_l || ks_cc == 3 || legato == 2); K_SHOW[0] = n; ) : release(cur);
+    );
+  );
+);
+function pedal_up() local(v) ( v = 0; loop(MAXV, V_ON[v] && V_HELD[v] == 2 ? ( release(v); ); v += 1; ); );
+function all_off() local(v) ( ks_cc = -1; v = 0; loop(MAXV, V_ON[v] ? ( V_HELD[v] = 0; fade_voice(v, 40); ); v += 1; ); nstk = 0; pedal = 0; ks_f = ks_s = ks_g = ks_l = 0; );
+
+@block
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );
+!sl_hid ? ( sl_hid = 1; slider_show(16382, 0); );                     // every control is in the panel
+kit_state == 1 && time_precise() >= next_try ? (
+  next_try = time_precise() + 3;
+  dlreq > 0 ? ( dlreq += 1; dlreq > 4 ? ( dlreq = 0; ); );
+  try_load();
+);
+pst = play_state & 1; pst_l && !pst ? ( ks_cc = -1; ); pst_l = pst;           // stopped in the middle of a groove: back to the panel
+poly != pl_last ? ( all_off(); pl_last = poly; );
+// a preview stopped in the middle of a groove (Media Explorer: no play_state) must not leave its technique behind
+tech != te_last ? ( ks_cc = -1; te_last = tech; );
+qt += samplesblock; qt > 6 * srate ? ( ks_cc = -1; qt = 0; );
+inst != cur_inst ? ( upd = 0; choose(inst); );
+// the newer GROWL recordings were asked for: load them when the download has written kit.ok
+upd > 0 && time_precise() >= next_try ? (
+  next_try = time_precise() + 3; upd += 1;
+  sprintf(#okf, "TheFlow/downloading_%s.txt", #kitdir); hk = file_open(#okf);
+  hk >= 0 ? ( file_close(hk); upd_dl = 1; ) : upd_dl ? ( upd = upd_dl = 0; choose(inst); ) : upd > 40 ? ( upd = 0; );
+);
+// BODY: DARK needs the middle its neck pickup lacks, GROWL the low end under its growl
+body * 4 + inst != bod_l || srate != bod_r ? (
+  bod_l = body * 4 + inst; bod_r = srate; bk = body * 0.01;
+  bod_g = 10 ^ ((inst == 1 ? -(0.3 + 2.6 * bk) * bk : -(6.9 + 1.8 * bk) * bk) / 20);      // the same loudness at every setting
+  inst == 1 ? ( bq1.bell(95, 8 * bk, 0.8); bq2.bell(260, 7 * bk, 0.8); bq3.bell(1300, -5 * bk, 0.9); )
+            : ( bq1.bell(130, 2 * bk, 0.8); bq2.bell(420, 6 * bk, 0.7); bq3.bell(1000, 12 * bk, 0.7); );
+);
+gout = 10 ^ (out_db / 20);
+bsk = 1 - exp(-32 / (0.004 * srate)); vsk = 1 - exp(-32 / (0.08 * srate)); vinc = 2 * $pi * 5.2 * 32 / srate;
+// tone: the bass's own treble pot – a gentle low-pass, fully open at 100 %
+tfc = 350 * (12000 / 350) ^ (tone * 0.01); tw = tan($pi * min(0.45, tfc / srate));
+ta1 = 1 / (1 + tw * (tw + 1.25)); ta2 = tw * ta1; ta3 = tw * ta2;
+qn = 0; qi = 0;
+g_note != g_play ? (                                               // clicked on the fretboard
+  g_play >= 0 ? ( Q_OFS[qn] = 0; Q_M1[qn] = 0x80; Q_M2[qn] = g_play; Q_M3[qn] = 0; qn += 1; );
+  g_play = g_note;
+  g_play >= 0 ? ( Q_OFS[qn] = 0; Q_M1[qn] = 0x90; Q_M2[qn] = g_play; Q_M3[qn] = 96; qn += 1; );
+);
+while (midirecv(mofs, m1, m2, m3)) (
+  qn < QMAX ? ( Q_OFS[qn] = mofs; Q_M1[qn] = m1; Q_M2[qn] = m2; Q_M3[qn] = m3; qn += 1; );
+  midisend(mofs, m1, m2, m3);
+);
+spos = 0;
+
+@sample
+while (qi < qn && Q_OFS[qi] <= spos) (
+  st = (Q_M1[qi] & 0x0F) == 9 ? 0 : Q_M1[qi] & 0xF0;                 // channel 10 = drums: not for the bass
+  st == 0x90 || st == 0xB0 ? ( qt = 0; );
+  st == 0x90 && Q_M3[qi] > 0 ? ( note_on(Q_M2[qi], Q_M3[qi]); );
+  st == 0x80 || (st == 0x90 && Q_M3[qi] == 0) ? ( note_off(Q_M2[qi]); );
+  st == 0xE0 ? ( bend = (Q_M2[qi] + Q_M3[qi] * 128 - 8192) / 8192; );
+  st == 0xB0 && Q_M2[qi] == 64 ? ( np = Q_M3[qi] >= 64; pedal && !np ? ( pedal = 0; pedal_up(); ) : ( pedal = np; ); );
+  st == 0xB0 && Q_M2[qi] == 20 ? ( ks_cc = Q_M3[qi] < 48 ? -1 : Q_M3[qi] < 80 ? 1 : Q_M3[qi] < 112 ? 2 : 3; );
+  st == 0xB0 && Q_M2[qi] == 1 ? ( modw = Q_M3[qi]; );
+  st == 0xB0 && (Q_M2[qi] == 120 || Q_M2[qi] == 123) ? ( all_off(); );
+  qi += 1;
+);
+spos += 1;
+out = 0;
+v_act ? (
+  // pitch bend and vibrato: 32 samples at a time, smoothed
+  (ctl -= 1) <= 0 ? (
+    ctl = 32; bsm += (bend * bend_r - bsm) * bsk; vsm += (modw * 0.0035 - vsm) * vsk;
+    vph += vinc; vph > 2 * $pi ? ( vph -= 2 * $pi; );
+    pmul = 2 ^ ((bsm + vsm * sin(vph)) / 12);
+  );
+  v_act = 0; v = 0;
+  loop(MAXV,
+    V_ON[v] ? (
+      v_act = 1; h = IDX + V_HIT[v] * NF; pos = V_POS[v]; len = h[1];
+      // loop: whole periods, the decay goes on by itself
+      h[3] > 0 ? (
+        pos >= h[2] || V_LG[v] < 1 ? ( V_LG[v] *= V_LD[v]; );
+        pos >= h[2] + h[3] ? ( pos -= h[3]; );
+      );
+      ip = floor(pos);
+      ip >= len - 5 && h[3] == 0 || V_LG[v] < 0.0003 ? ( V_ON[v] = 0; ) : (
+        fr = pos - ip;
+        // the eight samples around the point stay unpacked in the voice's own window; it moves on one by one
+        wb = WIN + v * 8; j = ip - V_IPL[v];
+        j == 1 ? (
+          wb[0] = wb[1]; wb[1] = wb[2]; wb[2] = wb[3]; wb[3] = wb[4]; wb[4] = wb[5]; wb[5] = wb[6]; wb[6] = wb[7]; wb[7] = rd(h[0], ip + 4); V_IPL[v] = ip;
+        ) : j != 0 ? (
+          k = 0; loop(8, wb[k] = ip + k < 3 ? 0 : rd(h[0], ip + k - 3); k += 1; ); V_IPL[v] = ip;
+        );
+        fr == 0 ? ( x = wb[3]; ) : (
+          fc = FIT + floor(fr * FIN) * 8;
+          x = wb[0] * fc[0] + wb[1] * fc[1] + wb[2] * fc[2] + wb[3] * fc[3] + wb[4] * fc[4] + wb[5] * fc[5] + wb[6] * fc[6] + wb[7] * fc[7];
+        );
+        g = V_GAIN[v] * V_FADE[v] * V_LG[v];
+        V_ISTEP[v] > 0 ? (
+          V_IN[v] += V_ISTEP[v]; V_IN[v] >= 1 ? ( V_IN[v] = 1; V_ISTEP[v] = 0; );
+          g *= sin(V_IN[v] * $pi * 0.5);
+        );
+        V_KIND[v] >= 8 ? ( g = V_GAIN[v] * V_LG[v] * sin(V_FADE[v] * $pi * 0.5); );
+        out += x * g * QS;
+        rt = V_RATE[v] * pmul;
+        V_GS[v] > 0 ? (
+          // a slide passes over the frets: the pitch moves in soft steps of a semitone
+          V_GP[v] = min(1, V_GP[v] + V_GS[v]); gx = abs(V_GA[v]) * (V_GA[v] > 0 ? V_GP[v] : 1 - V_GP[v]);
+          gi = floor(gx); gf = max(0, min(1, (gx - gi - 0.5) * 2.2 + 0.5)); gx = gi + gf * gf * (3 - 2 * gf);
+          V_KIND[v] == 8 ? 0 : V_GP[v] >= 1 ? ( V_GS[v] = 0; gx = 0; );
+          rt *= 2 ^ (gx * sign(V_GA[v]) / 12);
+        );
+        V_POS[v] = pos + rt; V_T[v] += 1;
+        V_FSTEP[v] > 0 ? ( V_FADE[v] -= V_FSTEP[v]; V_FADE[v] <= 0 ? ( V_ON[v] = 0; ); );
+      );
+    );
+    v += 1;
+  );
+);
+body > 0 ? ( out = bod_g * bq3.bell_run(bq2.bell_run(bq1.bell_run(out))); );
+tone < 100 ? (
+  tv3 = out - tl2; tv1 = ta1 * tl1 + ta2 * tv3; tv2 = tl2 + ta2 * tl1 + ta3 * tv3; tl1 = 2 * tv1 - tl1; tl2 = 2 * tv2 - tl2; out = tv2;
+  abs(tl1) + abs(tl2) < 0.0000000001 ? ( tl1 = tl2 = 0; );
+) : ( tl1 = 0; tl2 = out; );
+spl0 = spl1 = out * gout;
+
+@gfx 700 412
+flook_tone = 1; fui_begin(700, 412);
+fui_title("Bass", "sampled bass guitars");
+gfx_setfont(2, "Flow Panel", fui_S * 14);
+kit_state == 2 ? ( flook_dim(); sprintf(#ui_s, "%s   |   sustain pedal %s", inst == 1 ? "Growl – four strings, both pickups" : "Dark – five strings, neck pickup", pedal ? "down" : "up"); )
+: kit_state == 3 ? ( flook_alert(); sprintf(#ui_s, "Samples could not be loaded: %s", #err); )
+: dl ? ( flook_warn(); sprintf(#ui_s, "Downloading %s – it loads by itself when ready.", #kitname); )
+: dle ? ( flook_alert(); sprintf(#ui_s, "Download failed: %s", #dlerr); )
+: !kit_missing ? ( flook_warn(); strcpy(#ui_s, "Loading the bass…"); )
+: ( flook_warn(); strcpy(#ui_s, dlreq ? "Starting the download – the Console asks you first." : inst == 1 ? "GROWL is not installed yet – press DOWNLOAD (once)." : "DARK is not installed yet – press DOWNLOAD (once)."); );
+fui_text(14, 35, #ui_s);
+kit_state != 2 && kit_missing && !dl ? (
+  fui_button(568, 8, 118, 24, 1, "DOWNLOAD") ? ( gmem[900000] = 22 + inst; dlreq = 1; );
+  fui_tip(fui_mx >= 568 && fui_mx <= 686 && fui_my >= 8 && fui_my <= 32, 90, "DOWNLOAD: gets the chosen bass once (DARK about 81 MB, GROWL about 49 MB, from IYLAV's repository) – the Console asks first.", "DOWNLOAD: egyszer letölti a kiválasztott basszust (DARK kb. 81 MB, GROWL kb. 29 MB, az IYLAV tárolójából) – a Console előbb rákérdez.");
+);
+// GROWL from before 1.101.421: the newer, longer recordings are offered in the status line
+kit_state == 2 && old_set ? (
+  fui_button(568, 34, 118, 20, 3, upd ? "UPDATING…" : "UPDATE SOUND") && !upd ? ( gmem[900000] = 23; upd = 1; upd_dl = 0; next_try = time_precise() + 1; );
+  fui_tip(fui_mx >= 568 && fui_mx <= 686 && fui_my >= 34 && fui_my <= 54, 114, "UPDATE SOUND: gets the longer GROWL recordings once (about 49 MB) – long notes then ring out like on the real bass. The Console asks first.", "UPDATE SOUND: egyszer letölti a GROWL hosszabb felvételeit (kb. 49 MB) – a hosszú hangok így úgy csengenek le, mint az igazi basszuson. A Console előbb megkérdez.");
+);
+fui_tip(fui_key(408, 8, 70, 24, 12, 0, "DARK"), 111, "DARK: a five-string bass, neck pickup – round, soft and deep.", "DARK: öthúros basszus, nyaki hangszedő – kerek, puha és mély.");
+fui_tip(fui_key(482, 8, 70, 24, 12, 1, "GROWL"), 112, "GROWL: a four-string bass in the style of a Jazz Bass, both pickups – open, with more pluck and growl. A separate, small download.", "GROWL: Jazz Bass-szerű négyhúros basszus, mindkét hangszedő – nyitott, több pengetéssel és morgással. Külön, kis letöltés.");
+gv_on = gmem[900021] == 2; time_precise() - gv_t < 0.8 ? ( gv_on = gv_want; );   // lit while its Media Explorer is open
+kit_state == 2 ? (
+  flook_key(fui_S * 588, fui_S * 8, fui_S * 98, fui_S * 24, gv_on, 1, "GROOVES");
+  gv_in = fui_mx >= 588 && fui_mx <= 686 && fui_my >= 8 && fui_my <= 32;
+  gv_in && fui_click ? ( gmem[900020] = 2; gv_want = !gv_on; gv_t = time_precise(); );
+  fui_tip(gv_in, 113, "GROOVES: opens the Media Explorer in the folder of the bass grooves – rock, funk, blues, reggae, each with its matching drum part. Click one to hear it here, drag it onto the track, transpose the item to your key.", "GROOVES: megnyitja a Media Explorert a basszus-groove-ok mappájában – rock, funk, blues, reggae, mindegyik a hozzá illő dobbal. Kattintásra itt hallod, húzd a sávra, és transzponáld az elemet a saját hangnemedbe.");
+);
+// ---- playing
+flook_ns = 1; fui_card(12, 58, 236, 50, "TECHNIQUE");
+fui_tip(fui_key(20, 80, 66, 22, 2, 0, "FINGER"), 102, "FINGER: plucked with the fingers. While C6 is held, too.", "FINGER: ujjal pengetve. A C6 billentyű nyomva tartása alatt is.");
+fui_tip(fui_key(90, 80, 80, 22, 2, 1, "STACCATO"), 103, "STACCATO: short, stopped notes. While D6 is held, too.", "STACCATO: rövid, lefogott hangok. A D6 billentyű nyomva tartása alatt is.");
+fui_tip(fui_key(174, 80, 66, 22, 2, 2, "GHOST"), 104, "GHOST: muted, percussive notes. While E6 is held, too – or by soft playing (GHOST UP TO).", "GHOST: letompított, ütős szellemhangok. Az E6 nyomva tartása alatt is – vagy halk játékkal (GHOST UP TO).");
+fui_card(256, 58, 144, 50, "VOICES");
+fui_tip(fui_key(262, 80, 64, 22, 3, 0, "MONO"), 105, "MONO: one note at a time, as in a bass line – a new note stops the one before.", "MONO: egyszerre egy hang, mint egy basszusmenetben – az új hang elhallgattatja az előzőt.");
+fui_tip(fui_key(330, 80, 64, 22, 3, 1, "POLY"), 106, "POLY: chords and double stops.", "POLY: akkordok és kettősfogások.");
+fui_card(408, 58, 280, 50, "NOTES PLAYED OVER EACH OTHER (MONO)");
+fui_tip(fui_key(414, 80, 84, 22, 4, 0, "PLUCK"), 107, "PLUCK: every note is plucked, also when the keys overlap.", "PLUCK: minden hang külön pengetés, akkor is, ha a billentyűk átfedik egymást.");
+fui_tip(fui_key(502, 80, 90, 22, 4, 1, "HAMMER-ON"), 108, "HAMMER-ON / PULL-OFF: hold a note and play another one up to 7 frets away – only the first is plucked. Let the second go to pull off to the first.", "HAMMER-ON / PULL-OFF: tarts egy hangot, és játssz egy másikat legfeljebb 7 bunddal arrébb – csak az elsőt pengeti. A második elengedésekor visszahúz az elsőre.");
+fui_tip(fui_key(596, 80, 86, 22, 4, 2, "SLIDE"), 109, "SLIDE: hold a note and play another one – the finger slides there over the frets (up to 12). While F6 is held, too.", "SLIDE: tarts egy hangot, és játssz egy másikat – az ujj a bundokon át odacsúszik (legfeljebb 12 bund). Az F6 nyomva tartása alatt is.");
+fui_plate(12, 116, 676, 126); fui_plate(12, 250, 676, 88);
+// ---- the fretboard: the sounding note lights up; click a fret to hear it
+nx = 44; ny = 128; nw = 640; nh = 104; nfr = 21;
+gfx_set(0.16, 0.11, 0.085, 1); flook_rbox(fui_S * nx, fui_S * ny, fui_S * nw, fui_S * nh, fui_S * 3);
+function fret_x(f) ( nx + 14 + (nw - 20) * (1 - 2 ^ (-f / 12)) / (1 - 2 ^ (-21 / 12)); );
+gn = 0; loop(nfr + 1,
+  gn == 0 ? ( gfx_set(0.85, 0.83, 0.76, 1); gfx_rect(fui_S * (fret_x(0) - 3), fui_S * ny, fui_S * 4, fui_S * nh); )
+          : ( gfx_set(0.55, 0.55, 0.56, 1); gfx_rect(fui_S * fret_x(gn), fui_S * ny, max(1, fui_S * 1.6), fui_S * nh); );
+  gd = gn == 3 || gn == 5 || gn == 7 || gn == 9 || gn == 12 || gn == 15 || gn == 17 || gn == 19 || gn == 21;
+  gd ? ( gfx_set(0.62, 0.58, 0.50, 1); gxx = (fret_x(gn - 1) + fret_x(gn)) * 0.5;
+    gn == 12 ? ( gfx_circle(fui_S * gxx, fui_S * (ny + nh * 0.3), fui_S * 3.2, 1, 1); gfx_circle(fui_S * gxx, fui_S * (ny + nh * 0.7), fui_S * 3.2, 1, 1); )
+             : gfx_circle(fui_S * gxx, fui_S * (ny + nh * 0.5), fui_S * 3.2, 1, 1); );
+  gn += 1;
+);
+g_hit = -1; gs = 0;
+loop(5,                                                              // from the G string (top) to the low B
+  gy = ny + 12 + gs * 20; go = 43 - gs * 5;
+  gfx_set(0.70, 0.70, 0.71, 1); gfx_rect(fui_S * nx, fui_S * (gy - 0.4 - gs * 0.25), fui_S * nw, max(1, fui_S * (0.9 + gs * 0.5)));
+  flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 12.5, 'b'); fui_ctext(28, gy - 6, gs == 0 ? "G" : gs == 1 ? "D" : gs == 2 ? "A" : gs == 3 ? "E" : "B");
+  fui_mx >= nx - 28 && fui_mx < nx + nw && abs(fui_my - gy) < 10 ? (
+    gn = 0; while (gn < nfr && fui_mx > fret_x(gn)) ( gn += 1; ); g_hit = go + gn;
+  );
+  gs += 1;
+);
+(fui_cap & 1) ? ( (fui_click || g_md) && g_hit >= 0 ? ( g_note = g_hit; g_md = 1; ); ) : ( g_note = -1; g_md = 0; );
+fui_tip(g_hit >= 0, 110, "Click a fret to hear the note. The sounding notes light up.", "Kattints egy bundra, hogy meghallgasd a hangot. A megszólaló hangok világítanak.");
+// the lit notes: on the string that needs the lowest fret, close to the last hand position
+gn = 0;
+loop(MAXV,
+  V_ON[gn] && V_KIND[gn] < 3 && V_HELD[gn] ? (
+    gm = V_NOTE[gn]; gs = max(0, min(4, ceil((43 - gm) / 5))); gm > 43 ? ( gs = 0; );
+    gd = gm - (43 - gs * 5); gs < 4 && g_hand > 3 && gd + 5 <= g_hand + 2 ? ( gs += 1; gd += 5; );
+    gd > 0 ? ( g_hand += (gd - g_hand) * 0.3; );
+    gd >= 0 && gd <= nfr ? (
+      gxx = gd == 0 ? nx + 6 : (fret_x(gd - 1) + fret_x(gd)) * 0.5; gy = ny + 12 + gs * 20;
+      flook_accent(); gfx_circle(fui_S * gxx, fui_S * gy, fui_S * 7, 1, 1);
+    );
+  );
+  gn += 1;
+);
+// ---- knobs
+fui_tip(fui_knob(1, -30, 12, 0.1, -9, 46, 292, 18, 1, "OUTPUT", 0, "%+.1f dB"), 1, "OUTPUT level.", "Kimeneti szint.");
+fui_tip(fui_knob(13, 0, 100, 1, 50, 122, 292, 18, 4, "BODY", 0, "%d %%"), 13, "BODY: how full the bass sounds. DARK gets more middle, so it is heard on small speakers, GROWL more low end. 0 = as recorded.", "BODY: mennyire testes a hang. A DARK több közepet kap, így kis hangszórón is hallható, a GROWL több mélyet. 0 = ahogy felvették.");
+fui_tip(fui_knob(6, 0, 150, 1, 100, 274, 292, 18, 1, "VELOCITY", 0, "%d %%"), 6, "VELOCITY: how much louder a harder note gets (100 % = as recorded). The tone follows the velocity in any case.", "VELOCITY: mennyivel hangosabb az erősebb hang (100 % = ahogy felvették). A hangszín mindenképp követi a leütés erejét.");
+fui_tip(fui_knob(7, 0, 100, 1, 100, 198, 292, 18, 4, "TONE", 0, "%d %%"), 7, "TONE: the treble pot of the bass. 100 % = fully open, lower = darker and rounder.", "TONE: a basszusgitár hangszínpotija. 100 % = teljesen nyitva, lejjebb = sötétebb és kerekebb.");
+fui_tip(fui_knob(8, 20, 400, 1, 100, 350, 292, 18, 2, "RELEASE", 1, "%d %%"), 8, "RELEASE: how fast the note stops after you let go (100 % = natural).", "RELEASE: milyen gyorsan áll le a hang az elengedés után (100 % = természetes).");
+fui_tip(fui_knob(9, 0, 150, 1, 60, 426, 292, 18, 2, "NOISE", 0, "%d %%"), 9, "NOISE: the sound of the finger leaving the string at the end of a note.", "NOISE: az ujj zaja, ahogy a hang végén elhagyja a húrt.");
+fui_tip(fui_knob(5, 30, 500, 1, 80, 502, 292, 18, 5, "SLIDE TIME", 1, "%d ms"), 5, "SLIDE TIME: for a slide of five frets; longer slides take a little longer.", "SLIDE TIME: egy ötbundos csúszás ideje; a hosszabb csúszás kicsit tovább tart.");
+fui_tip(fui_knob(10, 0, 60, 1, 0, 578, 292, 18, 5, "GHOST UP TO", 0, "vel. %d"), 10, "GHOST UP TO: notes softer than this velocity are ghost notes. 0 = off.", "GHOST UP TO: az ennél halkabban leütött hangok szellemhangok lesznek. 0 = ki.");
+fui_tip(fui_knob(11, 1, 24, 1, 2, 650, 292, 18, 5, "BEND RANGE", 0, "%d st"), 11, "BEND RANGE of the pitch wheel – the same as in Guitar to MIDI (2 semitones by default).", "BEND RANGE: a hajlítás tartománya – ugyanaz legyen, mint a Guitar to MIDI-ben (alapból 2 félhang).");
+fui_help(350, "B0 – E4, 4 layers, 4 takes each. Mod wheel = vibrato, pitch bend, sustain pedal. Held keys: C6 finger, D6 staccato, E6 ghost, F6 slide.", "B0 – E4, 4 réteg, egyenként 4 felvétel. Modulációs kerék = vibrato, pitch bend, kitartó pedál. Nyomva tartva: C6 ujjas, D6 staccato, E6 szellemhang, F6 csúszás.");
+fui_end();

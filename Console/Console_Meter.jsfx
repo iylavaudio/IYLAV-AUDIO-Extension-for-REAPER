@@ -1,0 +1,106 @@
+desc:IYLAV – Console Meter (LUFS / True Peak / Correlation / Goniometer)
+slider64:0<0,1,1>-selftest
+// The one meter of the master ("Master Analyzer" until 1.101.482). The Console_Engine puts it at the end of the master chain; it passes
+// the sound through unchanged. The Console, the Analyzer (LOUDNESS, TRUE PEAK) and the Reference Meter of the mix show what it measures.
+// Calculation: flow_loud.jsfx-inc. gmem "MasterChannel":
+//   3100 momentary LUFS (400 ms)   3101 short-term (3 s)          3102 integrated (BS.1770-4)   3103 max true peak dBTP
+//   3104 true peak, short hold     3105 correlation (-1 … +1)     3106 seconds measured         3107 counter, every 100 ms
+//   3108 100 ms blocks above -1 dBTP   3109 max sample peak dBFS  3110 LRA (LU)                 3111 momentary max
+//   3112 short-term max            3113 true peak, falls with 3 s (dBTP)   3114 resets so far   3115 time_precise() = alive
+//   3116 audio blocks so far       3117 / 3118 true peak L / R and 3119 / 3120 sample peak L / R of the last audio block (linear)
+//   3122 the Console saw REAPER stopped (a counter; needed when "Run FX when stopped" is off: then no block comes while stopped)
+//   3150 reset request (a counter: the Console, the Analyzer and the reference window add 1)
+//   3200 … 3711 goniometer: 256 (M, S) pairs   3950 … 3982 spectrum   950000 + second: song timeline
+options:gmem=MasterChannel
+import flow_fir.jsfx-inc
+import flow_loud.jsfx-inc
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+slider64 = 1; sliderchange(slider64);         // IYLAV self-test: the code compiled and ran
+ext_noinit = 1; m_sr = srate;                  // going on after a pause must not clear the measurement; a new sample rate: see @block
+lm.lu_init(100000); overs = 0; resets = gmem[3114]; blocks = 0; ssl = ssr = 0;
+DLY = 90000; memset(DLY, 0, 16); dp = 0;
+gmem[3108] = 0; gmem[3106] = 0;
+function publish() (
+  gmem[3100] = lm.m; gmem[3101] = lm.s; gmem[3102] = lm.i; gmem[3106] = lm.t; gmem[3110] = lm.lra; gmem[3111] = lm.mmax; gmem[3112] = lm.smax;
+  gmem[3103] = lm.tpmax > 0 ? 20 * log10(lm.tpmax) : -150; gmem[3109] = lm.spmax > 0 ? 20 * log10(lm.spmax) : -150;
+  gmem[3104] = tphold > 0 ? 20 * log10(tphold) : -150; gmem[3113] = lm.tplive > 0 ? 20 * log10(lm.tplive) : -150;
+  gmem[3108] = overs;
+);
+function reset_all() ( lm.lu_reset(); overs = 0; tphold = 0; resets += 1; gmem[3114] = resets; publish(); );
+reset_all();
+cLR = cLL = cRR = 0;
+ca = 1 - exp(-1 / (srate * 0.3));
+gpos = 0; gdec = 0;
+last_reset = gmem[3150]; last_stop = gmem[3122]; block_t = time_precise();
+stopped = 1;
+// ---- spectrum for the Console's METERING card (2026-12-20): 32 log bands 25 Hz – 16 kHz → gmem 3950 … 3981 (3200 … 3711 is the goniometer) (dB, +3 dB/oct tilt)
+SPB = 5000; SFB = 8000; sp_w = 0; sp_n = 0;
+sp_k = 0; loop(32, gmem[3950 + sp_k] = -120; sp_k += 1; );
+
+@block
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );   // IYLAV self-test: tell REAPER the code runs
+// another sample rate (an offline render, another project): REAPER does not run @init again with ext_noinit
+srate != m_sr ? ( m_sr = srate; lm.lu_init(100000); ca = 1 - exp(-1 / (srate * 0.3)); reset_all(); );
+// starts again on request and when playback starts from STOP (going on after a pause continues the measurement)
+gmem[3150] != last_reset ? ( last_reset = gmem[3150]; reset_all(); );
+// a stop seen by the Console counts only when no block came for a while: its word can arrive before the last blocks of the playback
+now_t = time_precise(); gmem[3122] != last_stop && now_t - block_t > 0.15 ? ( last_stop = gmem[3122]; stopped = 1; ); block_t = now_t;
+(play_state & 1) ? ( stopped ? ( stopped = 0; last_stop = gmem[3122]; reset_all(); ); ) : ( play_state == 0 ? ( stopped = 1; last_stop = gmem[3122]; ); );
+// the peaks of the audio block that has just gone through
+blocks += 1; gmem[3117] = lm.tpl; gmem[3118] = lm.tpr; gmem[3119] = ssl; gmem[3120] = ssr; gmem[3116] = blocks; gmem[3115] = time_precise();
+lm.lu_peaks(); ssl = ssr = 0;
+sp_n >= srate * 0.05 ? (
+  sp_n = 0;
+  sp_i = 0;
+  loop(2048, sp_j = (sp_w + sp_i) & 2047; SFB[2 * sp_i] = SPB[sp_j] * (0.5 - 0.5 * cos(2 * $pi * sp_i / 2048)); SFB[2 * sp_i + 1] = 0; sp_i += 1; );
+  fft(SFB, 2048); fft_permute(SFB, 2048);
+  sp_k = 0;
+  loop(32,
+    sp_f0 = 25 * 640 ^ (sp_k / 32); sp_f1 = 25 * 640 ^ ((sp_k + 1) / 32);
+    sp_b0 = max(1, floor(sp_f0 * 2048 / srate)); sp_b1 = max(sp_b0, min(1023, floor(sp_f1 * 2048 / srate)));
+    sp_pm = 0; sp_i = sp_b0;
+    loop(sp_b1 - sp_b0 + 1, sp_pw = SFB[2 * sp_i] * SFB[2 * sp_i] + SFB[2 * sp_i + 1] * SFB[2 * sp_i + 1]; sp_pw > sp_pm ? ( sp_pm = sp_pw; ); sp_i += 1; );
+    sp_db = 10 * log10(sp_pm * 0.0000038147 + 0.000000000001) + 3 * log(sqrt(sp_f0 * sp_f1) / 1000) / log(2);
+    sp_old = gmem[3950 + sp_k];
+    sp_db > sp_old ? ( gmem[3950 + sp_k] = sp_db; ) : ( gmem[3950 + sp_k] = max(sp_db, sp_old - 1.5); );
+    sp_k += 1;
+  );
+  sp_cnt += 1; gmem[3982] = sp_cnt;     // the spectrum is alive (the Console draws it only while this moves)
+);
+
+@sample
+SPB[sp_w] = (spl0 + spl1) * 0.5; sp_w = (sp_w + 1) & 2047; sp_n += 1;
+l = spl0; r = spl1;
+// the sample peaks of the block 8 samples late, like the true peak: otherwise a peak at the end of a block looked like an inter-sample one
+ssl = max(ssl, abs(DLY[dp])); ssr = max(ssr, abs(DLY[dp + 8])); DLY[dp] = l; DLY[dp + 8] = r; dp = (dp + 1) & 7;
+new_block = lm.lu_sample(l, r, play_state & 1);
+tphold = max(tphold, lm.tpnow);
+
+// ---- korreláció
+cLR += ca * (l*r - cLR); cLL += ca * (l*l - cLL); cRR += ca * (r*r - cRR);
+
+// ---- goniométer pontok (minden 4. minta)
+gdec += 1;
+gdec >= 4 ? (
+  gdec = 0;
+  gmem[3200 + gpos*2] = (l + r) * 0.7071;
+  gmem[3200 + gpos*2 + 1] = (l - r) * 0.7071;
+  gpos = (gpos + 1) % 256;
+);
+
+// ---- a 100 ms block is complete
+new_block ? (
+  // song timeline for the MIX ADVISOR: short-term loudness per second of the project,
+  // gmem 950000 + second (first hour); the Console clears it when another project is opened
+  (play_state & 1) && lm.nb >= 30 && play_position >= 0 && play_position < 3600 ? ( gmem[950000 + floor(play_position)] = lm.s; );
+  tphold *= 0.93;                         // falls back in about 1.5 s
+  (play_state & 1) && tphold > 0.8913 ? ( overs += 1; );      // 100 ms blocks above -1 dBTP
+  publish();
+  gmem[3105] = (cLL > 0.0000000001 && cRR > 0.0000000001) ? cLR / sqrt(cLL * cRR) : 1;
+  cnt += 1; gmem[3107] = cnt;
+);

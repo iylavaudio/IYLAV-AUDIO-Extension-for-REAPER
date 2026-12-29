@@ -1,0 +1,424 @@
+desc:IYLAV – Master Channel
+slider64:0<0,1,1>-selftest
+//author: IYLAV AUDIO – Extension for REAPER
+//tags: master bus controller console-style
+// Vezérlőpanel a master lánchoz: a hangot változatlanul átengedi. A feldolgozást az
+// "Master EQ" (ReaEQ), "Master Bus Comp" (ReaComp), "Master Multiband" (ReaXcomp), "Master Tape" (Airwindows
+// ToTape9) és "Master Limiter" (ReaLimit) végzi; a láncot, az értékeket, a GR-mérést és a mérőablakokat a Console_Engine.lua kezeli.
+// Kezelés: húzás fel/le = állítás, Shift+húzás = finom, kattintás (húzás nélkül) = érték beírása, jobb katt / Alt+katt = alaphelyzet,
+// görgő = léptetés, gombok = be/ki, modulnévre kattintás = a plugin saját ablaka illetve ablak megnyitása.
+
+options:gmem=MasterChannel
+options:no_meter
+import flow_look.jsfx-inc
+import flow_tap.jsfx-inc
+
+slider1:eq_in=0<0,1,1{Off,In}>-EQ In
+slider2:hpf=30<10,120,1>-HPF Hz (10 = Off)
+slider3:lf_g=0<-6,6,0.1>-LF Gain dB
+slider4:lf_f=80<20,300,1>-LF Freq Hz
+slider5:mid_g=0<-6,6,0.1>-MID Gain dB
+slider6:mid_f=1000<200,5000,1>-MID Freq Hz
+slider7:mid_q=0.7<0.3,2,0.01>-MID Q
+slider8:hf_g=0<-6,6,0.1>-HF Gain dB
+slider9:hf_f=10000<3000,20000,10>-HF Freq Hz
+slider10:c_in=0<0,1,1{Off,In}>-Bus Comp In
+slider11:c_thr=0<-60,0,0.1>-Bus Comp Threshold dB
+slider12:c_ratio=0<0,2,1{2:1,4:1,10:1}>-Bus Comp Ratio
+slider13:c_att=5<0,5,1{0.1 ms,0.3 ms,1 ms,3 ms,10 ms,30 ms}>-Bus Comp Attack
+slider14:c_rel=4<0,4,1{0.1 s,0.3 s,0.6 s,1.2 s,Auto}>-Bus Comp Release
+slider15:c_mk=0<-12,24,0.1>-Bus Comp Make-up dB
+slider16:c_sc=20<20,500,1>-Bus Comp SC HPF Hz (20 = Off)
+slider17:c_mix=100<0,100,1>-Bus Comp Mix %
+slider18:xc_in=0<0,1,1{Off,In}>-Multiband In
+slider19:l_in=0<0,1,1{Off,In}>-Limiter In
+slider20:l_thr=-3<-24,0,0.1>-Limiter Threshold dB
+slider21:l_ceil=-1<-12,0,0.1>-Limiter Ceiling dB
+slider22:l_rel=100<1,1000,1>-Limiter Release ms
+slider23:tape_in=0<0,1,1{Off,In}>-Tape In
+slider24:edit_req=0<0,200,1>-Edit Request (internal)
+slider25:ver=20<0,1000,1>-Panel version (internal)
+
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+slider64 = 1; sliderchange(slider64);         // IYLAV self-test: the code compiled and ran
+gfx_ext_retina = 1;
+ver = 20;
+DW = 240; DH = 992;
+KB = 20000; BB = 22000; SB = 24000; ns = 0; mx = -1; my = -1;
+nk = 0; nb = 0;
+drag_k = -1; last_cap = 0; last_my = 0; press_y = 0; drag_moved = 0; drag_t = 0;
+gr_c = 0; gr_x = 0; gr_l = 0; last_hb = -1; hb_t = 0;
+
+// knob: x, y, radius, slider#, min, max, default, colour, log?, label, format
+function addk(x, y, r, s, mn, mx, df, col, lg, lab, fm) local(o) (
+  o = KB + nk*16;
+  o[0] = x; o[1] = y; o[2] = r; o[3] = s; o[4] = mn; o[5] = mx;
+  o[6] = df; o[7] = col; o[8] = lg; o[9] = lab; o[10] = fm;
+  nk += 1;
+);
+// button: x, y, w, h, slider#, label, led colour, kind (0 = toggle slider, 1 = gmem trigger), trigger idx, led idx (99 = any meter)
+function addb(x, y, w, h, s, lab, col, kind, trg, led) local(o) (
+  o = BB + nb*12;
+  o[0] = x; o[1] = y; o[2] = w; o[3] = h; o[4] = s; o[5] = lab; o[6] = col;
+  o[7] = kind; o[8] = trg; o[9] = led;
+  nb += 1;
+);
+
+// colours: 0 grey 1 black 3 red 4 green 6 brown
+// formats: 0 Hz/k 1 +dB 2 thresh dB 3 ms 4 Q 5 HPF(off<=10) 8 ratio 9 attack 10 release 11 SC HPF(off<=20) 12 %
+// --- METERS
+addb( 90,  44, 136, 18, 0, "SHOW ALL METERS", 3, 1, 10, 99);
+addb( 14,  70,  66, 16, 0, "LUFS",     3, 1, 11, 20);
+addb( 87,  70,  66, 16, 0, "GONIO",    3, 1, 12, 21);
+addb(160,  70,  66, 16, 0, "SPECTRUM", 3, 1, 13, 22);
+// --- EQ
+addb(180, 105,  46, 15, 1, "IN", 1, 0, 0, 0);
+addk( 70, 160, 20,  8,   -6,     6,     0, 3, 0, "HF",      1);
+addk(170, 160, 18,  9, 3000, 20000, 10000, 3, 1, "FREQ",    0);
+addk( 70, 236, 20,  5,   -6,     6,     0, 4, 0, "MID",     1);
+addk(170, 236, 18,  6,  200,  5000,  1000, 4, 1, "FREQ",    0);
+addk(120, 268, 11,  7,  0.3,     2,   0.7, 4, 1, "Q",       4);
+addk( 70, 316, 20,  3,   -6,     6,     0, 6, 0, "LF",      1);
+addk(170, 316, 18,  4,   20,   300,    80, 6, 1, "FREQ",    0);
+addk(120, 384, 18,  2,   10,   120,    30, 0, 1, "HPF",     5);
+// --- BUS COMP
+addb(180, 429,  46, 15, 10, "IN", 1, 0, 0, 0);
+addk( 70, 562, 22, 11,  -60,     0,   -10, 1, 0, "THRESH",  2);
+addk(170, 562, 18, 15,  -12,    24,     0, 1, 0, "MAKE-UP", 1);
+addk( 40, 640, 16, 12,    0,     2,     0, 1, 0, "RATIO",   8);
+addk(120, 640, 16, 13,    0,     5,     5, 1, 0, "ATTACK",  9);
+addk(200, 640, 16, 14,    0,     4,     4, 1, 0, "RELEASE", 10);
+addk( 70, 712, 16, 16,   20,   500,    20, 0, 1, "SC HPF",  11);
+addk(170, 712, 16, 17,    0,   100,   100, 0, 0, "MIX",     12);
+// --- MULTIBAND
+addb(180, 760,  46, 15, 18, "IN", 1, 0, 0, 0);
+addb(118, 760,  56, 15,  0, "EDIT", 3, 1, 14, 23);
+// --- TAPE
+addb(180, 819,  46, 15, 23, "IN", 1, 0, 0, 0);
+addb(118, 819,  56, 15,  0, "EDIT", 3, 1, 15, 24);
+// --- LIMITER
+addb(180, 859,  46, 15, 19, "IN", 1, 0, 0, 0);
+addk( 50, 940, 18, 20,  -24,     0,    -3, 1, 0, "THRESH",  2);
+addk(120, 940, 18, 21,  -12,     0,    -1, 3, 0, "CEILING", 2);
+addk(190, 940, 16, 22,    1,  1000,   100, 1, 1, "RELEASE", 3);
+
+
+function ledcol(c, on) local(k) (
+  k = on ? 1 : 0.28;
+  c == 1 ? gfx_set(0.20*k, 0.85*k, 0.30*k) : (
+  c == 2 ? gfx_set(0.95*k, 0.18*k, 0.12*k) : gfx_set(1.0*k, 0.80*k, 0.15*k));
+);
+
+function val2t(o, v) local(mn, mx, t) (
+  mn = o[4]; mx = o[5];
+  o[8] ? ( t = log(v/mn) / log(mx/mn); ) : ( t = (v - mn) / (mx - mn); );
+  max(0, min(1, t));
+);
+
+function t2val(o, t) local(mn, mx, v, f) (
+  mn = o[4]; mx = o[5]; f = o[10];
+  o[8] ? ( v = mn * exp(t * log(mx/mn)); ) : ( v = mn + t*(mx - mn); );
+  (f == 0 || f == 3 || f == 5 || f >= 8) ? ( v = floor(v + 0.5); ) : ( v = floor(v*100 + 0.5) / 100; );
+  max(mn, min(mx, v));
+);
+
+function fmtval(o, v) local(f, i) (
+  f = o[10]; i = floor(v + 0.5);
+  f == 0 ? ( v >= 1000 ? sprintf(#val, "%.1fk", v/1000) : sprintf(#val, "%.0f", v); ) : (
+  f == 1 ? sprintf(#val, "%+.1f", v) : (
+  f == 2 ? sprintf(#val, "%.1f", v) : (
+  f == 3 ? sprintf(#val, "%.0fms", v) : (
+  f == 4 ? sprintf(#val, "%.2f", v) : (
+  f == 5 ? ( v <= 10.5 ? strcpy(#val, "OFF") : sprintf(#val, "%.0f", v); ) : (
+  f == 8 ? ( i == 0 ? strcpy(#val, "2") : ( i == 1 ? strcpy(#val, "4") : strcpy(#val, "10") ); ) : (
+  f == 9 ? ( i == 0 ? strcpy(#val, ".1") : ( i == 1 ? strcpy(#val, ".3") : ( i == 2 ? strcpy(#val, "1") : (
+             i == 3 ? strcpy(#val, "3") : ( i == 4 ? strcpy(#val, "10") : strcpy(#val, "30") )))); ) : (
+  f == 10 ? ( i == 0 ? strcpy(#val, ".1") : ( i == 1 ? strcpy(#val, ".3") : ( i == 2 ? strcpy(#val, ".6") : (
+              i == 3 ? strcpy(#val, "1.2") : strcpy(#val, "AUTO") ))); ) : (
+  f == 11 ? ( v <= 20.5 ? strcpy(#val, "OFF") : sprintf(#val, "%.0f", v); ) : (
+            sprintf(#val, "%.0f%%", v); ))))))))));
+);
+
+function setv(k, v) local(o, s) (
+  o = KB + k*16; s = o[3];
+  slider(s) = v;
+  slider_automate(2^(s-1));
+);
+
+function hit_knob(mx, my) local(i, o, res, dx, dy) (
+  res = -1; i = 0;
+  loop(nk,
+    o = KB + i*16; dx = mx - o[0]; dy = my - o[1];
+    dx*dx + dy*dy <= (o[2] + 4)*(o[2] + 4) ? res = i;
+    i += 1;
+  );
+  res;
+);
+
+function hit_btn(mx, my) local(i, o, res) (
+  res = -1; i = 0;
+  loop(nb,
+    o = BB + i*12;
+    mx >= o[0] && mx <= o[0] + o[2] && my >= o[1] && my <= o[1] + o[3] ? res = i;
+    i += 1;
+  );
+  res;
+);
+
+function btn_on(o) (
+  o[7] == 0 ? slider(o[4]) > 0.5 : (
+    o[9] == 99 ? (gmem[20] > 0.5 || gmem[21] > 0.5 || gmem[22] > 0.5) : gmem[o[9]] > 0.5
+  );
+);
+
+// ---------- console style ----------
+function sx(x) ( ox + x*sc; );
+function sy(y) ( oy + y*sc; );
+function ss(v) ( v*sc; );
+
+function ctext(x, y, str) local(w, h) (
+  gfx_measurestr(str, w, h);
+  gfx_x = x - w*0.5; gfx_y = y - h*0.5;
+  gfx_drawstr(str);
+);
+
+
+function scribble(title, tx) local(d) (
+  // dark recessed top rail with a piece of white console tape on it
+  d = -0.05 / max(1, ss(36));
+  gfx_gradrect(sx(0), sy(0), ss(DW), ss(36), 0.17, 0.17, 0.18, 1, 0, 0, 0, 0, d, d, d, 0);
+  gfx_set(1, 1, 1, 0.12); gfx_line(sx(0), sy(0), sx(DW) - 1, sy(0));
+  gfx_set(0, 0, 0, 0.6);  gfx_line(sx(0), sy(36) - 1, sx(DW) - 1, sy(36) - 1);
+  gfx_set(0, 0, 0, 0.35); gfx_rect(sx(11), sy(9), ss(220), ss(22));
+  d = -0.06 / max(1, ss(22));
+  gfx_gradrect(sx(10), sy(7), ss(220), ss(22), 0.97, 0.95, 0.88, 1, 0, 0, 0, 0, d, d, d, 0);
+  gfx_set(1, 1, 1, 0.6);  gfx_line(sx(10), sy(7), sx(229), sy(7));
+  gfx_set(0, 0, 0, 0.10); gfx_line(sx(10), sy(18), sx(229), sy(18));
+  show_txt ? ( gfx_set(0.10, 0.12, 0.35); ctext(sx(tx), sy(18), title); );
+);
+
+// engraved section divider + raised dark title plate with a colour tab (click = open the plugin)
+function section(x, y, w, h, title, r, g, b, code) local(tw, th, pw, hov, o, d, px, py, pw2, ph) (
+  gfx_set(0, 0, 0, 0.45);    gfx_rect(sx(x), sy(y), ss(w), max(1, ss(1)));
+  gfx_set(1, 1, 1, 0.55);    gfx_rect(sx(x), sy(y) + max(1, ss(1)), ss(w), max(1, ss(1)));
+  tw = 0; th = 0;
+  show_txt ? gfx_measurestr(title, tw, th);
+  pw = tw / sc + 26;
+  o = SB + ns*4; o[0] = x + 4; o[1] = y + 5; o[2] = pw; o[3] = code; ns += 1;
+  hov = mx >= x + 4 && mx <= x + 4 + pw && my >= y + 5 && my <= y + 19;
+  show_txt ? (
+    px = sx(x + 4); py = sy(y + 5); pw2 = ss(pw); ph = ss(14);
+    gfx_set(0, 0, 0, 0.35); gfx_rect(px + ss(1), py + ss(1.5), pw2, ph);
+    d = -0.10 / max(1, ph);
+    hov ? gfx_gradrect(px, py, pw2, ph, 0.36, 0.36, 0.38, 1, 0, 0, 0, 0, d, d, d, 0)
+        : gfx_gradrect(px, py, pw2, ph, 0.21, 0.21, 0.22, 1, 0, 0, 0, 0, d, d, d, 0);
+    gfx_set(1, 1, 1, 0.18); gfx_line(px, py, px + pw2 - 1, py);
+    gfx_set(0, 0, 0, 0.6);  gfx_line(px, py + ph - 1, px + pw2 - 1, py + ph - 1);
+    gfx_set(r, g, b); gfx_rect(px, py, ss(3), ph);
+    gfx_set(1, 1, 1, 0.35); gfx_rect(px, py, ss(3), ph*0.4);
+    gfx_set(0.96, 0.96, 0.94);
+    gfx_x = px + ss(9); gfx_y = sy(y + 12) - th*0.5;
+    gfx_drawstr(title);
+    gfx_set(0.96, 0.96, 0.94, hov ? 1 : 0.6);
+    gfx_rect(sx(x + pw - 7), sy(y + 9), ss(7), ss(6), 0);
+    gfx_rect(sx(x + pw - 7), sy(y + 9), ss(7), max(1, ss(1.5)));
+  );
+);
+
+function hit_sec(mx, my) local(i, o, res) (
+  res = -1; i = 0;
+  loop(ns,
+    o = SB + i*4;
+    mx >= o[0] && mx <= o[0] + o[2] && my >= o[1] && my <= o[1] + 14 ? res = o[3];
+    i += 1;
+  );
+  res;
+);
+
+
+// the Console look: same controls as the Console mixer (flow_look.jsfx-inc)
+function faceplate() ( flook_face(gfx_w, gfx_h); );
+function knob_gfx(x, y, r, t, col) ( flook_knob(x, y, r, t, col); );
+
+function draw_knob(i) local(o, x, y, r, v) (
+  o = KB + i*16;
+  x = sx(o[0]); y = sy(o[1]); r = ss(o[2]);
+  v = slider(o[3]);
+  knob_gfx(x, y, r, val2t(o, v), o[7]);
+  show_txt ? (
+    flook_ink();
+    ctext(x, y - r*1.32 - ss(7), o[9]);
+    fmtval(o, v);
+    flook_dim();
+    ctext(x, y + r + ss(10), #val);
+  );
+);
+
+
+// the Console look (Modern / Classic) – the same controls as the Console mixer
+function draw_btn(i) local(o) (
+  ( o = BB + i*12; flook_key(sx(o[0]), sy(o[1]), ss(o[2]), ss(o[3]), btn_on(o), o[6], show_txt ? o[5] : ""); );
+);
+
+
+// Console-style gain reduction needle meter (0..20 dB, needle rests on the right)
+function draw_vu(gr) local(cx, cy, g, a, r1, r2, k) (
+  gfx_set(0.10, 0.10, 0.10); gfx_rect(sx(36), sy(442), ss(168), ss(78));
+  gfx_set(0.93, 0.89, 0.76); gfx_rect(sx(40), sy(446), ss(160), ss(70));
+  cx = sx(120); cy = sy(512);
+  k = 0;
+  loop(11,
+    g = k*2;
+    a = (45 - g/20*90) * $pi / 180;
+    r1 = ss((k % 2) ? 55 : 52); r2 = ss(60);
+    gfx_set(0.15, 0.15, 0.15);
+    gfx_line(cx + sin(a)*r1, cy - cos(a)*r1, cx + sin(a)*r2, cy - cos(a)*r2, 1);
+    (show_txt && !(k % 2)) ? (
+      sprintf(#vl, "%d", g);
+      ctext(cx + sin(a)*ss(43), cy - cos(a)*ss(43), #vl);
+    );
+    k += 1;
+  );
+  show_txt ? ( gfx_set(0.35, 0.30, 0.25); ctext(cx, sy(503), "GR dB"); );
+  a = (45 - min(gr, 20)/20*90) * $pi / 180;
+  gfx_set(0.08, 0.08, 0.08);
+  gfx_line(cx, cy, cx + sin(a)*ss(64), cy - cos(a)*ss(64), 1);
+  gfx_line(cx + ss(0.7), cy, cx + sin(a)*ss(64) + ss(0.7), cy - cos(a)*ss(64), 1);
+  gfx_set(0.12, 0.12, 0.12); gfx_circle(cx, cy, ss(4), 1, 1);
+  // glass reflection + bezel shading
+  gfx_gradrect(sx(40), sy(446), ss(160), ss(70)*0.45, 1, 1, 1, 0.28, 0, 0, 0, 0, 0, 0, 0, -0.28/max(1, ss(70)*0.45));
+  gfx_set(0, 0, 0, 0.30); gfx_rect(sx(40), sy(446), ss(160), max(1, ss(2)));
+  gfx_set(1, 1, 1, 0.35); gfx_line(sx(40) - ss(4), sy(446) + ss(70) + ss(4), sx(40) + ss(160) + ss(4), sy(446) + ss(70) + ss(4));
+);
+
+function draw_grbar(y, gr) local(w) (
+  gfx_set(0.08, 0.08, 0.09); gfx_rect(sx(50), sy(y), ss(176), ss(10));
+  w = min(gr, 12) / 12 * 176;
+  gfx_set(1.0, 0.62, 0.15); gfx_rect(sx(226 - w), sy(y), ss(w), ss(10));
+  show_txt ? (
+    gfx_set(0.08, 0.08, 0.09);
+    sprintf(#gl, "%.1f", gr);
+    gfx_x = sx(14); gfx_y = sy(y);
+    gfx_drawstr(#gl);
+  );
+);
+
+@slider
+ver = 20;
+
+@block
+flow_tap_block(3000);   // the level for IYLAV's plug-in window (flow_tap.jsfx-inc)
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );   // IYLAV self-test: tell REAPER the code runs
+
+@sample
+flow_tap(spl0, spl1);
+
+@gfx 240 992
+flook_update();
+sc = min(gfx_w / DW, gfx_h / DH);
+ox = floor((gfx_w - DW*sc) * 0.5); oy = 0;
+show_txt = sc > 0.38;
+gfx_setfont(1, "Flow Panel", max(6, 10*sc), 'b');
+mx = (mouse_x - ox) / sc; my = (mouse_y - oy) / sc;
+ns = 0;
+
+// sync heartbeat + smoothed GR
+gmem[30] != last_hb ? ( last_hb = gmem[30]; hb_t = time_precise(); );
+sync_ok = time_precise() - hb_t < 2;
+gr_c += (abs(gmem[0]) - gr_c) * 0.3;
+gr_x += (abs(gmem[1]) - gr_x) * 0.3;
+gr_l += (abs(gmem[2]) - gr_l) * 0.3;
+
+faceplate();
+scribble("MASTER CHANNEL", 105);
+ledcol(sync_ok ? 1 : 2, 1); gfx_circle(sx(196), sy(18), ss(3.5), 1, 1);
+show_txt ? (
+  sync_ok ? gfx_set(0.10, 0.12, 0.35) : gfx_set(0.80, 0.10, 0.08);
+  gfx_x = sx(203); gfx_y = sy(13); gfx_drawstr(sync_ok ? "SYNC" : "OFF");
+);
+
+section(6,  40, 228,  56, "METERING",   1.00, 0.62, 0.15, 110);
+section(6, 100, 228, 320, "EQ",         0.80, 0.15, 0.12, 111);
+section(6, 424, 228, 328, "BUS COMP",   0.92, 0.92, 0.92, 112);
+section(6, 756, 228,  54, "MULTIBAND",  0.20, 0.45, 0.75, 113);
+section(6, 814, 228,  36, "TAPE",       0.75, 0.55, 0.30, 114);
+section(6, 854, 228, 134, "LIMITER",    0.80, 0.15, 0.12, 115);
+
+
+draw_vu(gr_c);
+draw_grbar(788, gr_x);
+draw_grbar(882, gr_l);
+
+i = 0; loop(nk, draw_knob(i); i += 1; );
+i = 0; loop(nb, draw_btn(i);  i += 1; );
+show_txt ? ( gfx_set(0.10, 0.10, 0.11, 0.45); gfx_setfont(2, "Flow Panel", max(6, 8*sc)); sprintf(#vs, "v%d", ver); ctext(sx(DW*0.5), sy(DH - 7), #vs); gfx_setfont(1); );
+
+// ---------- mouse ----------
+mx = (mouse_x - ox) / sc; my = (mouse_y - oy) / sc;
+cap = mouse_cap;
+press = (cap & 3) && !(last_cap & 3);
+press ? (
+  hk = hit_knob(mx, my);
+  hk >= 0 ? (
+    o = KB + hk*16;
+    ((cap & 2) || (cap & 16)) ? (
+      setv(hk, o[6]);
+      drag_k = -1;
+    ) : (
+      drag_k = hk;
+      drag_t = val2t(o, slider(o[3]));
+      last_my = mouse_y; press_y = mouse_y; drag_moved = 0;
+    );
+  ) : (
+    hb = hit_btn(mx, my);
+    hb >= 0 && (cap & 1) ? (
+      o = BB + hb*12;
+      o[7] == 0 ? (
+        s = o[4];
+        slider(s) = (slider(s) > 0.5 ? 0 : 1);
+        slider_automate(2^(s-1));
+      ) : (
+        gmem[o[8]] += 1;
+      );
+    ) : (
+      hs = hit_sec(mx, my);
+      hs > 0 && (cap & 1) ? ( edit_req = hs; sliderchange(2^(24-1)); );
+    );
+  );
+);
+
+(cap & 1) && drag_k >= 0 ? (
+  o = KB + drag_k*16;
+  abs(mouse_y - press_y) > 3 ? drag_moved = 1;
+  drag_moved ? (
+    drag_t += (last_my - mouse_y) / ((cap & 8) ? 1000 : 180);
+    drag_t = max(0, min(1, drag_t));
+    last_my = mouse_y;
+    setv(drag_k, t2val(o, drag_t));
+  );
+);
+!(cap & 1) ? (
+  // kattintás húzás nélkül -> számérték beírása (a Console_Engine nyit egy ablakot)
+  drag_k >= 0 && !drag_moved && (last_cap & 1) ? (
+    o = KB + drag_k*16;
+    edit_req = o[3];
+    sliderchange(2^(24-1));
+  );
+  drag_k = -1;
+);
+
+mouse_wheel != 0 ? (
+  hk = hit_knob(mx, my);
+  hk >= 0 ? (
+    o = KB + hk*16;
+    t = val2t(o, slider(o[3])) + mouse_wheel / 120 * ((o[10] >= 8 && o[10] <= 10) ? 1/(o[5]) : 0.02);
+    setv(hk, t2val(o, max(0, min(1, t))));
+  );
+  mouse_wheel = 0;
+);
+last_cap = cap;

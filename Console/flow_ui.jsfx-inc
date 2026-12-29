@@ -1,0 +1,160 @@
+// flow_ui.jsfx-inc – the plug-in panel of IYLAV for small plug-ins:
+// one face, a title row, knobs with their value under them, keys, a level meter and a help line. . Needs `import flow_look.jsfx-inc` before it and `options:gmem=MasterChannel`.
+// @gfx W H
+//   fui_begin(W, H);  fui_title("TITLE", "subtitle");
+//   fui_knob(slider_number, min, max, step, default, x, y, r, colour, "LABEL", log, "%.1f dB");
+//   fui_key(x, y, w, h, slider_number, value, "LABEL")   -- lit when the slider has this value; click sets it
+//   fui_meter(x, y, w, h, dB, -60, 6);  fui_help(y, "english", "magyar");  fui_end();
+
+@init
+fui_lcap = 0; fui_lt = 0; fui_drag = 0;
+gfx_ext_retina = 1;   // draw at the screen's real resolution (Retina / HiDPI) – fui_S follows gfx_w, so every size scales (1.101.342)
+
+function fui_begin(rw, rh)
+(
+  fui_S = min(gfx_w / rw, gfx_h / rh); fui_S < 0.1 ? ( fui_S = 0.1; );
+  fui_mx = mouse_x / fui_S; fui_my = mouse_y / fui_S;
+  flook_update(); flook_panelbg(gfx_w, gfx_h); flook_kn = 1;
+  fui_cap = mouse_cap; fui_click = (fui_cap & 1) && !(fui_lcap & 1); fui_rclick = (fui_cap & 2) && !(fui_lcap & 2);
+  fui_dbl = 0; fui_click ? ( time_precise() - fui_lt < 0.3 ? ( fui_dbl = 1; ); fui_lt = time_precise(); );
+  !(fui_cap & 1) ? ( fui_drag = 0; );
+  fui_hp = gmem[900010] >= 1; fui_hu = gmem[900011] >= 1;
+);
+// help bubbles: wrap a control's return value –
+//   fui_tip(fui_knob(...), id, "english", "magyar");  – with the Console's HELP key on, the text of the control under the
+//   mouse shows after 0.35 s in a bubble (word-wrapped), in the Console's language
+function fui_tip(hit, id, en, hu)
+(
+  hit ? ( fui_tid = id; strcpy(#fui_te, fui_hu ? hu : en); );
+  hit;
+);
+function fui_wrap(s, x, y, w) local(n, i, j, ln, tw, th, lh)
+(
+  n = strlen(s); i = 0; ln = 0; lh = gfx_texth;
+  while (i < n) (
+    j = i; tw = 0;
+    // grow the line word by word while it fits
+    while (j < n && tw <= w) (
+      j += 1; while (j < n && str_getchar(s, j) != 32) ( j += 1; );
+      strcpy_substr(#fui_ln, s, i, j - i); gfx_measurestr(#fui_ln, tw, th);
+    );
+    tw > w && j > i ? (
+      // step back one word if that is possible
+      ln = j - 1; while (ln > i && str_getchar(s, ln) != 32) ( ln -= 1; );
+      ln > i ? ( j = ln; );
+    );
+    strcpy_substr(#fui_ln, s, i, j - i);
+    gfx_x = x; gfx_y = y; gfx_drawstr(#fui_ln); y += lh;
+    i = j; while (i < n && str_getchar(s, i) == 32) ( i += 1; );
+  );
+  y;
+);
+function fui_end() local(now, x, y, w, h, y2)
+(
+  now = time_precise();
+  fui_tid != fui_tlast ? ( fui_tt0 = now; fui_tlast = fui_tid; );
+  fui_hp && fui_tid > 0 && now - fui_tt0 > 0.35 && !(fui_cap & 1) ? (
+    gfx_setfont(2, "Flow Panel", fui_S * 19);
+    w = min(fui_S * 430, gfx_w - fui_S * 16); x = min(mouse_x + fui_S * 14, gfx_w - w - fui_S * 8); x < 0 ? ( x = 0; );
+    // measure the height first (draw off-screen), then the bubble, then the text
+    gfx_a = 0; y2 = fui_wrap(#fui_te, -10000, 0, w - fui_S * 16); gfx_a = 1;
+    h = y2 + fui_S * 12; y = mouse_y + fui_S * 18; y + h > gfx_h ? ( y = max(0, mouse_y - h - fui_S * 8); );
+    gfx_set(0.129, 0.125, 0.122, 0.98); flook_rbox(x, y, w, h, fui_S * 6);
+    flook_accent(); gfx_rect(x, y, fui_S * 3, h, 1);
+    flook_cream(); fui_wrap(#fui_te, x + fui_S * 10, y + fui_S * 6, w - fui_S * 16);
+  );
+  // a control is being turned here: the Console follows at full speed while this time is fresh (1.101.472)
+  ((fui_cap & 1) || now - fui_wt < 0.3) ? ( gmem[900030] = now; );
+  fui_tid = 0;
+  fui_lcap = fui_cap;
+);
+function fui_title(t, sub) local(tw, th)
+(
+  flook_band(fui_S * 34);
+  flook_brand(fui_S * 14, fui_S * 8, fui_S, t);
+  flook_sub(fui_S, sub);
+);
+function fui_ctext(x, y, s) local(tw, th) ( gfx_measurestr(s, tw, th); gfx_x = fui_S * x - tw / 2; gfx_y = fui_S * y; flook_draw(s); );
+function fui_text(x, y, s) ( gfx_x = fui_S * x; gfx_y = fui_S * y; flook_draw(s); );
+// a card behind a group of controls
+function fui_card(x, y, w, h, t)
+(
+  flook_plate(fui_S * x, fui_S * y, fui_S * w, fui_S * h, fui_S);
+  flook_text(); gfx_setfont(2, "Flow Panel", fui_S * 12.5, 'b'); fui_text(x + 17, y + 6, t);
+);
+// wheel / two fingers on a knob (1.101.448, the same rule as ST.wheel in Console_Mixer.lua, measured on a real trackpad): returns
+// the part of the range to move by; the glide macOS sends after the fingers are lifted is dropped. fui_wnew = a new gesture
+function fui_wheel(d, i) local(now, a, up, e, m)
+(
+  now = time_precise(); a = abs(d); up = d > 0 ? 1 : 0;
+  fui_wnew = (now - fui_wt > 0.2 || fui_wi != i) ? 1 : 0;
+  (fui_wnew || fui_wup != up) ? ( fui_wup = up; fui_wa = a; fui_we = 2 * a; fui_wpk = 0; fui_wdn = 0; fui_wgl = 0; );
+  fui_wt = now; fui_wi = i;
+  e = a + fui_wa;
+  (e < fui_we * 0.995 && e > fui_we * 0.55) ? ( fui_wdn += 1; ) : ( e > fui_we * 1.06 ? ( fui_wdn = 0; fui_wgl ? ( fui_wgl = 0; fui_wpk = 0; ); ); );
+  fui_wpk = max(fui_wpk, e);
+  (fui_wdn >= 4 && fui_wpk > 300) ? ( fui_wgl = 1; );
+  fui_wa = a; fui_we = e;
+  m = min(a, 260) / ((mouse_cap & 8) ? 40000 : 8000);
+  fui_wgl ? 0 : (up ? m : -m);
+);
+function fui_knob(i, mn, mx, st, df, x, y, r, c, lab, lg, fmt) local(v, n, hit, t)
+(
+  v = slider(i);
+  n = lg ? log(max(v, mn) / mn) / log(mx / mn) : (v - mn) / (mx - mn);
+  hit = (fui_mx - x) * (fui_mx - x) + (fui_my - y) * (fui_my - y) <= (r + 4) * (r + 4);
+  flook_knob(fui_S * x, fui_S * y, fui_S * r, n, c); flook_klabel(fui_S * x, fui_S * y, fui_S * r, lab);
+  flook_kvalue(fui_S * x, fui_S * y, fui_S * r, sprintf(#, fmt, v));
+  flook_kends(fui_S * x, fui_S * y, fui_S * r, flook_end1(#fui_e1, mn), flook_end1(#fui_e2, mx));
+  (hit && fui_click) ? ( fui_drag = i; fui_dy0 = fui_my; fui_dv0 = n; fui_click = 0; );
+  (hit && (fui_rclick || fui_dbl)) ? ( slider(i) = df; slider_automate(slider(i)); sliderchange(slider(i)); fui_rclick = 0; fui_dbl = 0; fui_changed = 1; );
+  (hit && mouse_wheel != 0) ? (
+    // the exact place is kept while the gesture runs, so that small movements add up on controls with coarse steps
+    t = fui_wheel(mouse_wheel, i); mouse_wheel = 0;
+    fui_wnew ? ( fui_wn = n; );
+    t != 0 ? (
+      fui_wn = max(0, min(1, fui_wn + t));
+      v = lg ? mn * (mx / mn) ^ fui_wn : mn + fui_wn * (mx - mn); slider(i) = max(mn, min(mx, floor(v / st + 0.5) * st));
+      slider_automate(slider(i)); sliderchange(slider(i)); fui_changed = 1;
+    );
+  );
+  fui_drag == i ? (
+    t = max(0, min(1, fui_dv0 + (fui_dy0 - fui_my) / ((fui_cap & 8) ? 800 : 200)));
+    v = lg ? mn * (mx / mn) ^ t : mn + t * (mx - mn); slider(i) = max(mn, min(mx, floor(v / st + 0.5) * st));
+    slider_automate(slider(i)); sliderchange(slider(i)); fui_changed = 1;
+  );
+  hit;
+);
+function fui_key(x, y, w, h, i, val, txt) local(hit)
+(
+  hit = fui_mx >= x && fui_mx <= x + w && fui_my >= y && fui_my <= y + h;
+  flook_key(fui_S * x, fui_S * y, fui_S * w, fui_S * h, abs(slider(i) - val) < 0.01, 1, txt);
+  (hit && fui_click) ? ( slider(i) = val; slider_automate(slider(i)); sliderchange(slider(i)); fui_click = 0; fui_changed = 1; );
+  hit;
+);
+// a key that is not tied to a slider: returns 1 when clicked
+function fui_button(x, y, w, h, on, txt) local(hit)
+(
+  hit = fui_mx >= x && fui_mx <= x + w && fui_my >= y && fui_my <= y + h;
+  flook_key(fui_S * x, fui_S * y, fui_S * w, fui_S * h, on, 1, txt);
+  (hit && fui_click) ? ( fui_click = 0; 1; ) : 0;
+);
+// a LED ladder: vertical (h > w) or horizontal, green, yellow over -18 dB, red over -6 dB
+function fui_meter(x, y, w, h, db, lo, hi) local(n, m)
+(
+  n = max(0, min(1, (db - lo) / (hi - lo)));
+  m = max(8, floor((h > w ? h : w) / 5));
+  h > w ? flook_ledsv(fui_S * x, fui_S * y, fui_S * w, fui_S * h, m, n, (-18 - lo) / (hi - lo), (-6 - lo) / (hi - lo))
+        : flook_leds(fui_S * x, fui_S * y, fui_S * w, fui_S * h, m, n, (-18 - lo) / (hi - lo), (-6 - lo) / (hi - lo));
+);
+// a plate without a title
+function fui_plate(x, y, w, h) ( flook_plate(fui_S * x, fui_S * y, fui_S * w, fui_S * h, fui_S); );
+function fui_help(y, en, hu)
+(
+  flook_cdim(); gfx_setfont(2, "Flow Panel", fui_S * 15);
+  // the hint line goes under the wrapped text, wherever that ends (1.101.359: it was at a fixed y + 30 and fell
+  // out of the window or onto the text when the help wrapped to two lines)
+  fui_hp ? ( fui_hy = fui_wrap(fui_hu ? hu : en, fui_S * 14, fui_S * y, gfx_w - fui_S * 28);
+    fui_wrap(fui_hu ? "Vidd az egeret egy kezelőszerv fölé a magyarázatáért." : "Point at a control for its explanation.", fui_S * 14, fui_hy + fui_S * 3, gfx_w - fui_S * 28);
+  ) : ( fui_text(14, y, fui_hu ? "A magyarázatokhoz kapcsold be a Console HELP gombját." : "Turn on the Console's HELP key for explanations."); );
+);

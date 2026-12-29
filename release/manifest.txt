@@ -1,0 +1,1468 @@
+flow-release 1
+version=1.0
+22be66f5cfb47dd35256a08f92edf652b3d9f7914285b9c1b9c963908ab268bc  ./Channel_Strip.jsfx
+11c2e5f8cb3a651211246fec4822129a8eafcb93652041efc739c766e476e9db  ./Console_ChordPlay.jsfx
+b5eb9475f63068a658c66bce305fe718452cacd85046ca5883b2dbd79a0d7fbb  ./Console_Engine.lua
+9b6910b0d5a82ef8bb9c2f0ffb584b796f5747ab01eee02428aef0744ec8fc2f  ./Console_Install.lua
+535b81964dfadf67d3ce4bd11b720ff043917f1945878e6a81032511043adab5  ./Console_KeyTempo.jsfx
+25f091596c44cf7e00f8862ffaa08f4a0d90162746c2336632cf16033bd4fa08  ./Console_Meter.jsfx
+53d663a1d7b6ddced821e09ea255fa6fbc33cf183904593090a8b9c778516b25  ./Console_Mixer.lua
+8d65148a341cf5f62e52222efc7bb4aa6267758038808b2835d035e45d5b5600  ./Console_Monitor.jsfx
+da6dece30bd19cdcf517f8f3ff3f974c8600095d14cf6ba80a97eb61bc3064bd  ./Console_RefMeter.jsfx
+6d185ef840ed2efc16af3a24468e46fc3241a858dd33d131da30c5d530f0b382  ./Console_Trainer - Advance one step.lua
+be0bb939f06f7f065de24ae990d3d142043b9009fbc430a146b28b79eb8df274  ./Console_Trainer - Back one step.lua
+fd6b6786e0f4c9f115c07f025f1c07be5f6c8c65b549e26d29e8236cfe0116c8  ./Console_Trainer - Start pause resume.lua
+4b1409516b1a184e2eca1a804415691d198d652068fbb194d3901414bd4d1704  ./Console_Trainer - Stop.lua
+552f293087aa53a72880b5ec7a050a3d35b49d7b675c6d05ee915bf699fc1b79  ./Console_Trainer - Toggle hold.lua
+3edc1fcce015ec255cd36e38c37f4fe732c13f58e13804e61bd236386ab79cd7  ./Console_Tuner.jsfx
+c8a87a947b7d7337ed59829bb5e3a58374322e82bf01b21658272062cf570865  ./Flow_AmpInput.jsfx
+756366d546e350c2cbdf4e382cb5b44f66ecf157973d6fa78ea3e761cadccbe2  ./Flow_Analyzer.jsfx
+7fd7fafe509af32a6ff59e994fc5d3fb864a84faa5da9c5abc22c3527eee54f4  ./Flow_BassGuitar.jsfx
+22a679692a06f4e2541ca0fbb640b9fd19bad947b5bc2ac1efe06d9d4f8463ae  ./Flow_DrumSampler.jsfx
+6fbc1aa028a38d3b10e43aa2f8c794690d46cb69aa02211c2ba27b3c777c3703  ./Flow_GuitarToMIDI.jsfx
+d4a7c282e04b98c087a2bc8ee7b87a01a8079ca8d6862aa94dcc37981d6e685f  ./Flow_Keys.jsfx
+d3213dd4ffdcdd305a7a3352fedf1397c6e19357cd13281d0be84b827803157d  ./Flow_MasterTrim.jsfx
+b801689dc6482117b8d544be5eb67f85c2fd49b4213a6aedd31c4cfec3cc4348  ./Flow_Probe.jsfx
+27af89c88258f3312f6c4443504cb098c5b0f2c011a5791e5b7fb5594498fe71  ./Flow_TestTone.jsfx
+049e44216978659dbc30f607ccc9cc036f8fa75b58713dbc5049a36253a4a7b9  ./Group_Bus.jsfx
+df1a6e3a3a0086418c721cf5d7b23ea1cf8772e3948b314ea060a9d4b570c8a3  ./IYLAV - Approve release.lua
+3243ef1491efe8e58136762534078a5c0a01b2286c3c165ed0148f1c2fcd988c  ./IYLAV - Arranger.lua
+b18d106a9994001b2b5d49b3217e007e980670085259270d639f6870068a5324  ./IYLAV - Audio to MIDI.lua
+16837f03cb20906e1158825e6e81bff2cb228ae16854901ca121c7df73576483  ./IYLAV - Backing Track.lua
+e06260ef08548186f008042952c21b0748efab73299dc122ec6c12be03b451b1  ./IYLAV - Bass.lua
+27df4f318ac7a001afd5a3328c33b34e644d72e466735e8b1fa0b2a9e8e884ee  ./IYLAV - Chord extraction.lua
+11cf3cdca1c74a3c873d27c97c1ea95237c3486791c324305ba34c52ac3a28b1  ./IYLAV - Chord keys.lua
+8fd40fb32bde5f87e07899f2217c9e504c6639776fc3c69f6ce4f75ba2d8a187  ./IYLAV - Console view.lua
+a63d464c3a06f1d05bcd017104d1283b52f604d38f3294967e198914034d79fc  ./IYLAV - Copy selection to main playlist.lua
+4c54417f5507c0024955946d8b23229ac5db261590648f1000815c7cce1bc63f  ./IYLAV - Delete track.lua
+f8fb1f3be7737ef503f69a8d13f66f8a2ed7de233be8e5e7b9bb225cc38d3644  ./IYLAV - Delivery.lua
+039a23459859b63603e5b5adbb090f0d13b1686135ff20d6b67efeb7111c56e1  ./IYLAV - Downloads.lua
+d25ed4264b9132a118b48be50e9bd11474eb2b5b34b2aebf9b864c78014eed2c  ./IYLAV - Drum Sampler.lua
+b3cf1f7bd0916670f774d4e64e2485f78211487bb508a45fa0fce7b901a2f0b1  ./IYLAV - Folder open-close.lua
+95f35be9050cd83ea5cab172a5775bc3214fbae9aaecb80361fbc6527c952243  ./IYLAV - Grid.lua
+1f330ef05c7a0f7956f25cdd171f7009d7075e5676ed5f7ac4122f789f912669  ./IYLAV - Keys.lua
+71ac1561505869cdfee33a78eaee8b4766368295033fd6f839eb7313b31b9e79  ./IYLAV - Name tracks from audio.lua
+9a9fb1c7582f2c1fd69d6acf0fe7bb18188f2885aec80894d3a7d421ccb38fc8  ./IYLAV - Phase align.lua
+37f7bf2e6c1b712197db48a5913d6a50af5e3f94c4df70fd62a8c39230f54114  ./IYLAV - Playlists.lua
+bab0c20656dacc4e3dcfd257570bc782676d994eb65a2da50ac862e7305e24cc  ./IYLAV - Plug-in window.lua
+0c16f53d5f446ff99a031f8cc40823e9900c501af046ad710524f7432fc82a62  ./IYLAV - Report a problem.lua
+afe54a771f973597952b7143bef0b3f8c1251f6b82221ac2c8a01e7203ffa74e  ./IYLAV - Reset track heights.lua
+b72c3fa7c7a28443e3495a6110d283fa3c5435bff7f6a7b27dda0dafbf0fbba9  ./IYLAV - Sign helpers.lua
+a16929d9957cfc56cf7741ecdf8d107c7752571ddb812cf13c590acf2f8aa395  ./IYLAV - Stem separation.lua
+c32167e8ff3075bad433eb1812f7be899c57554388c02722b4b1298526ec67f8  ./IYLAV - Step sequencer.lua
+547b09ef14eb06de13705c938f883b2959bb5ecf12b1aba754450714ed77716e  ./IYLAV - Tempo Tool.lua
+0759052e19b388012041ed8e94e1b98d5412a7bb144fa07bac40c5fbcfbbe4d9  ./IYLAV - Track height (mousewheel).lua
+52eaadd227506cdacef944ddee71df358cd6aacb345c9910eebaab9de37279b9  ./IYLAV - Track menu.lua
+deb16c5ac5382a17f37e46f675f747e1180cad6ec8edf9f6dc8dd710de233bc5  ./IYLAV - Track zoom.lua
+9cf4c76263cabfe6860e705d03a27987068d238e9a86195f629a176d10cdaa01  ./IYLAV - Velocity and CC.lua
+8389f5a350d146979d30b00056ca64b9402f31bc7b3d7be58c8cdc927b3cab53  ./IYLAV - Vocal Auto-Level.lua
+873a705250cbd765e15778d4176b74b0d63f0ae96080a2e6e545ca0f6a20fbc3  ./IYLAV - Waveform edit.lua
+a8d5c99f9f77f0ad5bf72106fa2be5ac4ef82812ba3c0b69a9ef45d9a4af3974  ./LICENSE.txt
+c7f5492034ca6280e3d23d43c05fcc2c67da1cec8f01367b2e822476f54e85cc  ./Master_Channel.jsfx
+ae5c7ed7f8eb97f53201e84de1bf1f7b24b042e54f805fd86f97439feb7ab3d2  ./THIRD_PARTY_NOTICES.txt
+d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6  ./VERSION
+4c34fef6b9ad0c90e5feb30adaab48dd2f2f141724f21a3128dff258f0ec5116  ./advisor_lib.lua
+2c166bd13ffff257aa282369cd7bb1e291ad0e78056cbc35b8e7c36134ace74d  ./ai/FlowAI.swift
+f7b7fa4b4f4daff3e964f70da3ecb4bc70a303bb2dbae9c12775634c095304c1  ./ai/build_ai.sh
+af7bf7d49bc167e0bf0c30aa2ca6b432c3e10df048d2dd4173ff3a738c020858  ./ai/models/BasicPitch.mlpackage/Data/com.apple.CoreML/model.mlmodel
+691a6b63c7ddcdde0ee131ff3986dcb1250df47cd738612efde966ba9b4c99cd  ./ai/models/BasicPitch.mlpackage/Data/com.apple.CoreML/weights/weight.bin
+c1fa5ef8acc34703edcd4e90e9a8640bd4673d9f3a68753c3b9d1ca0365e2928  ./ai/models/BasicPitch.mlpackage/Manifest.json
+929c910bae2152fa87199a5d0660e09263419b7eee6d4b301d05ee2aaf211c37  ./ai/models/BasicPitch_LICENSE.txt
+f9ab8e599ec19d2a7b1401def4524f4dd02ba36e81677101897a0f45688fe0ae  ./ai/models/HTDemucs6s_Manifest.json
+32c59faf4c0fd953fb0478cd1cab1f8f53f56753983631d6b694ab0b27ffd631  ./ai/models/HTDemucs6s_network.mlmodel
+3eda60cbe5eed7c562754ae59cc8b37a8dcec719c92fcb37bb13e8d855dc6ecd  ./ai/models/HTDemucs6s_recipe.lua
+0f6f7afc103b7d9dcf6ae8ac835a6d774426e55fa3642d904b74e0add0bfdf19  ./ai/models/YAMNet.mlpackage/Data/com.apple.CoreML/model.mlmodel
+a4c61b6b024fb9466c5f3745591c310a65adcb195956601782db338e1737e4e9  ./ai/models/YAMNet.mlpackage/Data/com.apple.CoreML/weights/weight.bin
+095f50d9010a822928d07f048000802200d4a4bb446c772e7e07b82aa0924996  ./ai/models/YAMNet.mlpackage/Manifest.json
+6c3f6ee3067cb3d74ad4e8f2e39da8ffcd4560391a4a228a9a8c3bf872e89a32  ./ai/models/YAMNet_LICENSE.txt
+2c9dd5d9068fdf338da27c6b10c0ab74a4ab16637460c41a2995bcf82a4d56ee  ./ai/models/YAMNet_mel.bin
+cdf24d193e196d9e95912a2667051ae203e92a2ba09449218ccb40ef787c6df2  ./ai/models/yamnet_class_map.csv
+5d3ad67d1cde4b85f49a969b970e613e447a413ac1c16ad8ae1690211e32efdf  ./ai_lib.lua
+81fcddac5bd7132e3f280b8d3ba68136cb9634661cc5118462a76243a5b6a663  ./arranger_lib.lua
+018710b380006047a6588c0ce1f7b1557efbc1a691762b42e0037637632adf64  ./assistant_lib.lua
+0c74eb95b4eb1d608b08defc3b18c488751c055563bc746ddb4ec068c8d4af79  ./assistant_ui.lua
+890a5e50b3fd362ce8c16c7719f0b7f8f8851008164348e55ebf001fe44f0f67  ./aux_lib.lua
+55d3c8cc08762f19caac3f0d89def1ec2fa76474ba9c278864569f6365a8dfea  ./backing_lib.lua
+595e86b7d377e722a8a95ea5a78f6003969d6961fd9d78249d303b9f76635bf3  ./bass_grooves/Blues/072 BPM Slow Blues A - bass.mid
+5de407086b9e821c389287365ca6f5207d497fcd145aede6b75ac90c130c15e2  ./bass_grooves/Blues/072 BPM Slow Blues A - drums.mid
+852ff5114088a11ee3005728c19dd04df4b8df963fd74a8e5d7c176ccd734013  ./bass_grooves/Blues/112 BPM 12-Bar Shuffle A - bass.mid
+37295a9ff3e0e52f879b1f8c4d7e51232ea7e56796276f7b3384e05e9feb793e  ./bass_grooves/Blues/112 BPM 12-Bar Shuffle A - drums.mid
+b0f6c60b167cbf0e4538686726f0c18eff9680ef88a4765f7455be5a226f2274  ./bass_grooves/Blues/125 BPM Box Shuffle E - bass.mid
+f6185a7a0c494b3bfddcfe9d1e3e3e47199359ac26a12b89e175f3a8a81c7c52  ./bass_grooves/Blues/125 BPM Box Shuffle E - drums.mid
+ce94965ef86c1b0080466e7dd433efce7f7cddae3b9ab6e0621a0f03f35b2179  ./bass_grooves/Funk/095 BPM Tight Minor Am7 - bass.mid
+6b5d91dda71232938ea5d9621fab968958d789ad126eab314312031243395388  ./bass_grooves/Funk/095 BPM Tight Minor Am7 - drums.mid
+c8d2d59cb5807e2ee6fb6f476574fecd2903fe1d97d21237e2e744fd55bc1560  ./bass_grooves/Funk/096 BPM Octave Sixteenths E7 - bass.mid
+5b2f018c7c0dfa4983e7279e578db755f62d97143909ca40b71fa82a7e3cffa7  ./bass_grooves/Funk/096 BPM Octave Sixteenths E7 - drums.mid
+9f2fe1866be0ce773c7da1aed55ea5015c8976b5f06a357aff6dfc93dfa4582b  ./bass_grooves/Funk/096 BPM Slow Pocket Em7 - bass.mid
+c76e1fc813da54c61100f27b441236b6d12440b451899b149acd1c454d8b58be  ./bass_grooves/Funk/096 BPM Slow Pocket Em7 - drums.mid
+33ef72e89723855d5586e169f27d45b7f167e6f5f5ed59449c79188f582b4969  ./bass_grooves/README.txt
+8ce53a707380eaa43da2d1d7dfb050c56093c8b8ec77e8dcdd1f2f628b516024  ./bass_grooves/Reggae/064 BPM Deep Roots Em - bass.mid
+8736a12cfbc33f2fbe7c626f43cd63aed11ba628b640848ce3f105d2310c506b  ./bass_grooves/Reggae/064 BPM Deep Roots Em - drums.mid
+b3233009d28a7a0416abbbdcfda2cbcd0bd47b5cda7c67f0cb36f96be029da12  ./bass_grooves/Reggae/078 BPM One Drop Am - bass.mid
+a33020a95581b8950dc516e6cfda66d3657b1fa3ac173b7ec73980d0ba86ed1c  ./bass_grooves/Reggae/078 BPM One Drop Am - drums.mid
+9c0ba0983b8ab2f2f9ec9a4fb6f31dbf5a476f01e48936049ba9e5acb56ddb73  ./bass_grooves/Reggae/126 BPM Steppers Am - bass.mid
+6b587e5b33b2561b08aba7a006a8ee9f40641b599649f2e2a59b441ab16b191c  ./bass_grooves/Reggae/126 BPM Steppers Am - drums.mid
+01c520589ffb949403129cfa65363db60ea3cab2faf030fc4d0def59f81bf1b8  ./bass_grooves/Rock/094 BPM Heavy Half-Time Em - bass.mid
+f1471680d668e0f6fc39008a6d2dbcf91199a3d4789fbe63657e376ed8e8304a  ./bass_grooves/Rock/094 BPM Heavy Half-Time Em - drums.mid
+71df79014e7385952d3032319156a0ab26e46554cbf437daea2d6bb1e31cfea3  ./bass_grooves/Rock/102 BPM Riff Am - bass.mid
+b2af227e3ae87391691cb4d8ba66e027be1b41e9ddda0c9afdef4106900b57d9  ./bass_grooves/Rock/102 BPM Riff Am - drums.mid
+05b46b7c59f96bb771cc3bc59189c736d5801401d469dc8c4b5e0dcbf3d2de9a  ./bass_grooves/Rock/128 BPM Straight Eighths E - bass.mid
+99ba22874c7be5e15d1efa53e911da4d71a5d3592ea6d1676dedc000c2dcb721  ./bass_grooves/Rock/128 BPM Straight Eighths E - drums.mid
+239047ef8ffcdf364af882da5dd910b8d28b3dfbb33df7606fdfe3a82e1a5e8a  ./channel_strip_lib.lua
+54e6f0a140b75a570726f265e871d22e706a216edf1c0fa696ba72e88053493f  ./chord_extract_lib.lua
+e2696071c8548e61e344eae45f4ebbf7dd47dcb83ae0378367a6d534fd19c839  ./chord_lib.lua
+19263797f65c9221514d3f474918a96337aa5c24a66963fd5d57acdf6f0edcc4  ./countin_lib.lua
+a6fa798f2a0466230ca271b32644670e5ddedc5166b508930782d816ea219b97  ./delivery_lib.lua
+5ad3eee28a7c7ba3ad405e680c89f7227678c451de98da4157d02bf5da6a1245  ./downloads_lib.lua
+5285ed76bb5febe437e115a08bcdcf060b635000de48f6abfb7d24acddd80d06  ./drum_sampler_lib.lua
+faf9d450e2fc4168f736c7c020cac0a9f0787ff7bc53d4d63179803320a8a61e  ./drumkit_download.sh
+e2186ce22b1f6e43b13fc76ed0187d61d66c176072bfbd873d492608e3997e20  ./eq_set_lib.lua
+484765a944ee7fe39b71db1a16b3ec8e6311c1d8f93d141720942762b4679d70  ./extensions/reaper_js_ReaScriptAPI64ARM.dylib
+d6de895db2c63b277940e8e6f9a08f0929c7df02909873e9638b8c78fffa0cbc  ./extras/GM_Drum_Map.txt
+855d699b894241f29cfb09fa0ffecf5431cf3d1f587543e6d7d4fbba2958474b  ./extras/added_presets.lua
+0d7aa13cf22fd72f94ccfb1b36140fbad56f349f85a334d53c159be6387bc463  ./extras/main_toolbar.ini
+cc65126735a8b5b8dc6e8765c211fabbc4de3590fa17f96c5883531452682f09  ./extras/midi_toolbar.ini
+ce4dd9d8863a0fb78ab7d5512c42a13376c89b5138835ef4b44aa35ba7466884  ./extras/reaper-vkbmap.txt
+4790dd964c75af56dbf52c58b47741c47804550e438c33c27215471db7e2c687  ./extras/reaper_compat.txt
+11cfe31e2b6db2a2c75ed624dd31eab55855004e9567ee561301bed5c1481304  ./extras/toolbar_icons/150/the_flow_arranger.png
+c35c811e637d013de588286eb9ac907a4c70ad3bf1cbd6d540f34440e1a8b65b  ./extras/toolbar_icons/150/the_flow_audio_to_midi.png
+db56cce5d044b62a8fc1dbce5f9fadbf7708d5d227bcdc321dff1de7fad91db4  ./extras/toolbar_icons/150/the_flow_cc_scale.png
+7bc28067b6f8dc4f4bc7eba366ba4a4f4fb62d78708812ef732ee79441b1d1ac  ./extras/toolbar_icons/150/the_flow_chord_keys.png
+32ae753daa8486a9381e7131cbad81ba097635b7064b1b16eb2a4832162c8ca3  ./extras/toolbar_icons/150/the_flow_chords.png
+1d05b22d3926ea8f4af61fb84115420e7a1514e942b3085cdb1cb30593385153  ./extras/toolbar_icons/150/the_flow_console_view.png
+cb90abe1471dfb790361dd458ef6af9c7517c56318866af0740a96e839ddf65d  ./extras/toolbar_icons/150/the_flow_delete_track.png
+0a93520e1eb9e5e3bcd395e6cb3043da0edc45e1cc9bd96bec5a1dd1dfead808  ./extras/toolbar_icons/150/the_flow_delivery.png
+54e6511029d11ea2e3bc076ae72c7783008e210dc9c551bef95377c9b0608696  ./extras/toolbar_icons/150/the_flow_grid.png
+031231f8ba94397350bcf81bc6c75786360bb5521365cdabf33b458230de5964  ./extras/toolbar_icons/150/the_flow_name_tracks.png
+e8cba475e2e9fc9a297fd2c520c5e465e356662da2207352e37b6340eacde53f  ./extras/toolbar_icons/150/the_flow_playlists.png
+ce2fa80cb6cd9d51ebe253659e7b3ea97e9bb2a5f2d3427d99b884f7c8baede1  ./extras/toolbar_icons/150/the_flow_redo.png
+99101c96d37fb45f2066702226cd2b25fa8d8576256a6c96e32789f0d6108382  ./extras/toolbar_icons/150/the_flow_smart_tempo.png
+a89ff8d1e4a3a5b16d387a4540e559f626b12f0928e926063c838e9018e4a8c9  ./extras/toolbar_icons/150/the_flow_stems.png
+7bab2a37080ba183f93ee2a0649bee1250a81b186dd2fbc76110ec1d1b1829a6  ./extras/toolbar_icons/150/the_flow_steps.png
+f78281e8a74f95a0fa0cde3a5a7199dd1bbfb9af1c6813696a9316d6935b21a7  ./extras/toolbar_icons/150/the_flow_track_heights.png
+6c16e5d9b968a20dc6e3552adfd72207364098856f702d51e5f502e3116ac5fc  ./extras/toolbar_icons/150/the_flow_undo.png
+02136f225172cc74b1fd520310a8facc53b48ca498fb98914f937e531105bbf4  ./extras/toolbar_icons/150/the_flow_waveform.png
+ac53bcfb84fc9560b0a2dba1b06a3edd1eeb1283157df1c8b601ca6b232f68c3  ./extras/toolbar_icons/200/the_flow_arranger.png
+65bc8b0cb7a5ffc0ba64f640d75b81771923dc0f7633234b710bc7c21aec8131  ./extras/toolbar_icons/200/the_flow_audio_to_midi.png
+e8c577f1337ed4e34aa28a307f4a323f581195244bd8f3702c65ad160b85dc12  ./extras/toolbar_icons/200/the_flow_cc_scale.png
+72efb23e1ffee46ea07cb701a9335c11680c9a1ed5000ef8c987379c5c00a6b0  ./extras/toolbar_icons/200/the_flow_chord_keys.png
+ceb5cb89206ea0cd4d7dee8e823eab96a158c797b042d9c96e52d3919bef8d5f  ./extras/toolbar_icons/200/the_flow_chords.png
+365b58eac632fb7912a67609bdab654be19253bbc4e834889f979dd4dc222cc7  ./extras/toolbar_icons/200/the_flow_console_view.png
+98658aee5290c771126896868c0fa41d3160c9dbb008fd8bbccf2c902f2a7119  ./extras/toolbar_icons/200/the_flow_delete_track.png
+6dfc3bdaeaff38516dea5c194d0eb54fb75d37198aa87a77114ca5338a57c241  ./extras/toolbar_icons/200/the_flow_delivery.png
+0ef077fc1b008307ae9363c15bdc9c568dff3533bdde2e2e05f18fab483d9e9f  ./extras/toolbar_icons/200/the_flow_grid.png
+f9c76b82681de7e8678c9759dfd96051f62be646826eb9387e0a5de7f3a560a7  ./extras/toolbar_icons/200/the_flow_name_tracks.png
+d7b8a16172a20ac4b1ea4ccb39182e6cd6d608118f81c4aadcba32a0d9afaf85  ./extras/toolbar_icons/200/the_flow_playlists.png
+3b283db036cb4a0d96b50d99380dd77ad505d5475e3ce01140d319d4590fdb5c  ./extras/toolbar_icons/200/the_flow_redo.png
+cb6b381ea0e70fdcbbec781e40a0b92230e98d7b97c0d928d3f6732fc407cd9d  ./extras/toolbar_icons/200/the_flow_smart_tempo.png
+850eb2f35ec405fa938703343056af6565f252e9c87cb8314cb397cb60f31986  ./extras/toolbar_icons/200/the_flow_stems.png
+3a4521abdffd4d5af4c2552fab71db039c938a0a084d0f82c9bf7a48e5926221  ./extras/toolbar_icons/200/the_flow_steps.png
+87e5b3d79474bf789713d051abb2f01e146e318eebe12b1fceaeb52c3908ad93  ./extras/toolbar_icons/200/the_flow_track_heights.png
+85ccd117ae62d9c8aada5acc74363a350626c5227418570b16c3d419e7eac828  ./extras/toolbar_icons/200/the_flow_undo.png
+dacd3496e75bc42bf0844d704422a45169cf753aa25650274e2c99a15b910ded  ./extras/toolbar_icons/200/the_flow_waveform.png
+b1b85b8229773206fb41fa4590c41a1dad97e5281c94c774132e2efb456ab33f  ./extras/toolbar_icons/the_flow_arranger.png
+8bc32ddc69dc0c39fb44c88e22dfaa3270fdbd9aa89a0d87a416e05270674355  ./extras/toolbar_icons/the_flow_audio_to_midi.png
+608d5ccc8115f17a2bde7268736d5b296a0c4139db32cda746d9715a6ae1c7e2  ./extras/toolbar_icons/the_flow_cc_scale.png
+04c1b22041762141b757ecfb3b60051014f9f0a4d1f4e8b050ee7b0d397b4bbd  ./extras/toolbar_icons/the_flow_chord_keys.png
+a0e6d3eb5503081d64ec8bd9160dd5b03a52f5738adf1314492d45ac74eb9d83  ./extras/toolbar_icons/the_flow_chords.png
+34c7f042a35981ee7e48011e01286d4357b75088ef1559af682d26e3ac33d8e9  ./extras/toolbar_icons/the_flow_console_view.png
+adbc708da64aef8030d97b1543061b0fa6b932ae47a34fc3f8f119d205b3f9f6  ./extras/toolbar_icons/the_flow_delete_track.png
+99af7c043e65e838687380313c22818c3ae909ecafd23ce727afdf2fd93cf7d5  ./extras/toolbar_icons/the_flow_delivery.png
+1516b5c50e47fd7ff7c8a793318703aa10cb3f24604975b0c52dd17cef4a260d  ./extras/toolbar_icons/the_flow_grid.png
+e256e3ac032f8670033a9c8540326fd805b4705b1b090eabf421141db0894c77  ./extras/toolbar_icons/the_flow_name_tracks.png
+3819e0e8e0baf9296d0486843dabc8d2d3f0bccbe78114966c5d175398e202c1  ./extras/toolbar_icons/the_flow_playlists.png
+eb2b51f9997b8215e920f744f4b879aaebbfd40ee2cfe42b5fc01f728074de45  ./extras/toolbar_icons/the_flow_redo.png
+c5a8843ca9b30329d3bba8dd874d4e8539eafac201d950f82053ebc2c3d19e24  ./extras/toolbar_icons/the_flow_smart_tempo.png
+b7432618710d3371a7b82467856914b710f498910330b99586a9666a7c93d87a  ./extras/toolbar_icons/the_flow_stems.png
+024286f9b7ccb7948d0aec4cd248ba6655543fcc0d290410790c267351f9c805  ./extras/toolbar_icons/the_flow_steps.png
+29d9b7914b9c170c07249d10480ee1b7c4234f4368014086e5e6d55e2163cb18  ./extras/toolbar_icons/the_flow_track_heights.png
+9e2dd6819baa44559801dc39814ff741cfa0e8ade6a02463650bdaad298d71c5  ./extras/toolbar_icons/the_flow_undo.png
+7f2564fa96966bb07ad102a71b415b0f5fc37b6515bd69109e37f0bba676eb02  ./extras/toolbar_icons/the_flow_waveform.png
+b34e348154b7a812cffe82f13dc07daead96f7b1c2dd7b722774886f530af91a  ./flow_dialog.lua
+f3c7842c94b3dea24bf6dffcdf3f7379f2ad8497684ecf62c405ec2096dc2be7  ./flow_fft.jsfx-inc
+1466f573c17e6df1d90db4524438ba579766ec23d5ee126ecbf5635484c37139  ./flow_fir.jsfx-inc
+d31728f511d787d4ff1974cac609192cbf00635455e69ba3e3f6187c0efd9650  ./flow_fx_presets.lua
+6437fe28c9e4de046ac17593baf5d6fa6ad8767d5876397624fb27212b4037dc  ./flow_look.jsfx-inc
+7480629562f219a7fd5cc217522cbbce6107db60cb7c25114ca4ef6299e23f75  ./flow_loud.jsfx-inc
+fd7513a3d794ecf848f283e76e5a91eb0eb5cd4566bd58b19c0a88579e882e1a  ./flow_tap.jsfx-inc
+500cb7da7fc1475c6bcae3b9b4d06c648e8820ead6091d92de2899c5249b456d  ./flow_ui.jsfx-inc
+39302aaf07819e46ed9c80785740bdfa1029078ae9b687750b177aa62aa535aa  ./fonts/FlowPanel-Bold.ttf
+0b79e5f84ab033130114ce4a552905a5e3c03e32c8461e23e2b41efe89c6265a  ./fonts/FlowPanel-Regular.ttf
+186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f  ./fonts/OFL.txt
+01cd554f32ca994aca22f99a2ae90b86f2ce178e9d4a22758d15265aa560c356  ./gfx_cache_lib.lua
+b9ff523d539a480f0a1a77c56d3cbd327bcf6bc93587137474dfe23dba211df6  ./glossary_lib.lua
+d8a50fea250c114f7f778096485d5dc8e9317829bdfe46e17b4d8b880cfee742  ./glossary_lib_hu.lua
+6b8ba5b8d9f182969a819defe492a32e9c9b78063d26a490f8d5ad6edba876d2  ./grid_lib.lua
+1e3376c11f1b2d1af6b93755bf526d2490b1701e662ae8887436d481ff1d2b3a  ./grooves/Afro-Cuban/105 BPM beat 4-4 - drummer1 session1-176.mid
+1825490b947ca95b062a5760918fe7e51dbf8495bd67040ae48adc27f6a70dc3  ./grooves/Afro-Cuban/105 BPM beat 4-4 - drummer1 session1-183.mid
+2cbb2b6c753183a71bf0173e57c105c9da0a9988ccb8d2c2d95f6d72aa32837f  ./grooves/Afro-Cuban/105 BPM fill 4-4 - drummer1 session1-177.mid
+16c64aabddeb907b17c33e5e17697ac157eefeccc65bc79adc205a74843021cc  ./grooves/Afro-Cuban/105 BPM fill 4-4 - drummer1 session1-178.mid
+e4e2e844829c54945f54650e44439ed07d2e268b89c07e8e248bee541df17867  ./grooves/Afro-Cuban/105 BPM fill 4-4 - drummer1 session1-179.mid
+6bf5827845557f69ef9afa9083f9c40316d561900a349631d9ec30d081c25d16  ./grooves/Afro-Cuban/105 BPM fill 4-4 - drummer1 session1-180.mid
+ddeeebd3e215ae7503730792600415c415082292bd9061fa9848d8b5e4c41833  ./grooves/Afro-Cuban/105 BPM fill 4-4 - drummer1 session1-181.mid
+0970d6e8364f19ba43beef954b39fea2b4ecada79f2aefa8b431089ce2cf5b03  ./grooves/Afro-Cuban/105 BPM fill 4-4 - drummer1 session1-182.mid
+794986a598ed3cbefe2eab3ede37123a1dd3ad9c3527f5326f419003efd09153  ./grooves/Afro-Cuban/108 BPM beat 4-4 calypso - drummer1 session3-17.mid
+c934b4c3f9104478c4990c804c37d9e590e7795b15c8796f7aecc875925a8019  ./grooves/Afro-Cuban/110 BPM beat 4-4 rhumba - drummer1 session2-161.mid
+f4364ca1c0d13d494bd97972c4e58abaf2eb99e6d189f3f0d136a2099acc929d  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-162.mid
+19176e53c634ce25cd22254c1d20c6daa2724331985ff3dff218953f16b34e64  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-163.mid
+a3d3ae81bcb4c426ff5ffe50906052a8651297df764ff48c31818c9bffc18e14  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-164.mid
+591842330104bfe6650cc132ff106cd94b4041471d86221c85a1a671520b4f45  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-165.mid
+a91507bfc37bd90126e5cc1c7f374b9805ba26a0719dc5ed68aabbe16b7ea5d6  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-166.mid
+10a42bcb4060fd584de6c4fb0bf9418de84f813df7437c542a46fbdfbc5323e3  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-167.mid
+123cbd6f83867a4a4eba3edd6360800c72ee2c29a08433b9b9bc7136e660758d  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-168.mid
+5f3ab5644e57278d2007e7a08dbb4305de6ca420fce36cbfc5e7eaf0658d8ac6  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-169.mid
+c74534ed10e33a238fcb3355ed94f15722ee5361620e032b8c50facef03fe594  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-170.mid
+8531e508d23c9bef56423d7f303fd36db25a43d6b01f65833cb078617ce8127a  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-171.mid
+d154bca47b67c437c17ea503b7432570d87ec617af66be9c8d1a88d7bb62082a  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-172.mid
+1a7702f7c398c579ebfe3a36f7326dd791b64fdf383344ed38bb4a619acea01a  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-173.mid
+e347de9bbec93c8496e9b7fb214ac73dd3ea326a5f89aee1cd045d555b347f3a  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-174.mid
+2f02bd4d8e3bf7d7493223e3e5c965cabe335909f27907cff1826a6db075fbd4  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-175.mid
+b1c1164aa06d2eb31098f319ce86e47f890d4178d98b34aab87d377c6cbef5a5  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-176.mid
+3a46fa79a05c4ad9c3fe2dec8ee58ceb98cf34eefc798648cbdf9b0d31b2d2d5  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-177.mid
+0589ae4dd52ab43e48640be748becf76efdd8651471e4b64742a71cec505b081  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-178.mid
+935c3712e3edbf301bc8911580aea9800fee40e4327d07d2c93314c9b44d4fcc  ./grooves/Afro-Cuban/110 BPM fill 4-4 rhumba - drummer1 session2-179.mid
+67e32d4f1993b090746a4bb5fe0a22e6fb2b1a6a8123b36f6a9a7dd55d62bbbb  ./grooves/Afro-Cuban/122 BPM beat 4-4 bembe - drummer1 session2-112.mid
+97b379e81fdbbbf017859ef15ce9bb61fc375b9f57d16043c9e9f4c790aebb64  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-113.mid
+5d14da5823bcde8f81195c8f632efae7b983fbfd1c97edfe388a1ea1b46d1d1b  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-114.mid
+2f02a71bd16e65de656fddb14af0a2be62eee42db3346598443d95947a163b8c  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-115.mid
+6ad94c793240aaf67cd131138fdad9671f243823bf61a183f528535364b9e317  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-116.mid
+7d66a976efd54ba46057be522b21a287df51a1ec488468c5976297b6b84e59dd  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-117.mid
+66500bac1d2262b5cdb43aee82594605bca44282ce9f69e75f909ea275d66b3e  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-118.mid
+28510c3e3b5ff48830591d56973b175ad0525908a1d46df26d6470d4471404cf  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-119.mid
+28c418366ecf5b8391c413ef1a414895cec2f534235c2e89b3328f53f4a7f980  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-120.mid
+f177c17a75c9eac64469a7adc6a3ef17a50ba9b0330ef236c300587478e52639  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-121.mid
+8516f778f4cf0568b02cfaf3bf98f5cfce30b1145b2a6ddd9423390ad45dd913  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-122.mid
+d3f1bea7173a1cb010531222eb97083f12f636a1581a566b4d03300a6cd5dcf2  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-123.mid
+b6556d9599c6532696856dd100bd775803358ffbeaf0d98040e1bcd2860d7a24  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-124.mid
+3554e0c282e0747938f0500f8e4f04e5a892631ae019d8200da4e2648a7b38d1  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-125.mid
+1536b2121361c638ced4410accc4126b2548026962a6816a58ef519d20d9e862  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-126.mid
+369f941e00d61b0e1f9b91477ab82a80706d99d829dfb4f7711c2fc0ab2a178b  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-127.mid
+1d99e05ea2d72fdf23ce4dbaccc1314b8d30234e2ea43568b2c14dbf86b3cd88  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-128.mid
+dd9a3eb156309bb40a5132b7f9085656c447b9e4e9ac4a4ecaddd94f51c76bca  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-129.mid
+9c61f89c8821ab63f896b7876fb40b191f9d310e85ff085f351ce540af0d10ad  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-130.mid
+d115f23b2abbce44048147180509de56237f9744ed1b4a5077ea92b8980c83d8  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-131.mid
+93323fba704450ccbc3fd1b26fca490cd31f7596dbb1c5b35277b2f874c1850d  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-132.mid
+04f0a86dd9474e757acf397f6958fe8b219b159cbc137ffba3a2f1aa90eba11c  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-133.mid
+9c7f324a982026f3a6ff1354c138c4d685585849d6393d7ac1e987d8b8c09463  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-134.mid
+d7e643472da0734c543495e008dce805569152a2f2899cf13b320cde502d9782  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-135.mid
+71003cc9bd71c22cc13c613f163ea1f0d8d8d5e383c5dc09369c56e257606faf  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-136.mid
+c2ad075a442ab5399ef8c0b69ea86895de97c393b38bd09b1d368d54eb453431  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-137.mid
+d6e17b5d11786c5a3a58ae6d02bff605749416697ac3a4dd2bdb2c65de2372b4  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-138.mid
+222000435916b9edbeca62b9df5e883a18218a5927fe44d2af464b9d6ab16662  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-139.mid
+bee893808868d62754c87ee23f3c345ab0cd22d190367ff31fb65c23f1d1aa3f  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-140.mid
+4f75e716c7a55fe7954e40446712f189e79568d399acd35bac30a8b00d2929a0  ./grooves/Afro-Cuban/122 BPM fill 4-4 bembe - drummer1 session2-141.mid
+6d707b9bb54f1f1c0dda23bb33f69b97fed90b91cd860dbc9c4ec7556b517231  ./grooves/Afro-Cuban/124 BPM beat 4-4 calypso - drummer5 session1-13.mid
+ffb0b325201f1c0a03e10b92f9e39d6f65555e9bfac970f05d3f3dbaf22eada2  ./grooves/Afro-Cuban/128 BPM beat 4-4 - drummer5 session1-18.mid
+f1f04a6b9f1b3ce8a4b3b4c77ea74f85553bf80091a0857d6b935a2c5e5f208b  ./grooves/Afrobeat/085 BPM beat 4-4 - drummer8 session2-17.mid
+651314b160c38ee61816aa675ffc18bdf581fb7368af3bf010a4ecdc5e669553  ./grooves/Afrobeat/085 BPM beat 4-4 - drummer8 session2-18.mid
+ce36bf0ba3c506145fc6d874ef64fa9365a1af1976f11f45d4401e71461ade28  ./grooves/Afrobeat/090 BPM beat 4-4 - drummer8 session1-16.mid
+ea4e5a9bfdabec8eb807f86ee9839478a13d5376fe7f6eff1b30053f587766f7  ./grooves/Afrobeat/090 BPM beat 4-4 - drummer8 session1-17.mid
+5693ffe0bea7d30e2e645a2d2ce82d6b2aaee507654369b236ba88ab66c1e863  ./grooves/Afrobeat/094 BPM beat 4-4 - drummer1 session3-11.mid
+249b594924e67e1b042733d529ae6733c0ea66c2af99ca19e004a7d9a59e0821  ./grooves/Afrobeat/094 BPM beat 4-4 - drummer8 session1-26.mid
+6cc2656fef977c0f7f89de793434cac8a6de3b89bdb43f532e85c2b09fb29b8b  ./grooves/Afrobeat/098 BPM beat 4-4 - drummer8 session2-30.mid
+601301e3c02896db6201ee0384845f37b909d7f3dc5278c2b7da0e598342dec8  ./grooves/Afrobeat/098 BPM beat 4-4 - drummer8 session2-31.mid
+19af4cada5e15ec4c28550ce51fb6e8e161eeae34785d6e7e863574278a7e501  ./grooves/Afrobeat/103 BPM beat 4-4 - drummer8 session2-13.mid
+b8f4fa76b61314187b69d92edcd865145df2439fc3b2e5b31241be8a6ef0fbfd  ./grooves/Afrobeat/103 BPM beat 4-4 - drummer8 session2-14.mid
+d4720d643abe4e9c48f2ab30e3e5db01156fff1355f45f4cd70db84fa86c88bf  ./grooves/Afrobeat/110 BPM beat 4-4 - drummer8 session2-21.mid
+d30ed338802b065b3219de8e55aa6b6d407bdcee49641b19e9df4b30fd240215  ./grooves/Afrobeat/114 BPM beat 4-4 - drummer8 session2-3.mid
+e6cfa4e2af4a0aef3daef04d44afe9d865541709d6555ea53160a2175b74e8e9  ./grooves/Afrobeat/114 BPM beat 4-4 - drummer8 session2-4.mid
+35c7f350dca2291fac72d46fa2cbfa827ef36db19fe644d5de742dcacc046560  ./grooves/Blues/072 BPM beat 4-4 shuffle - drummer5 session1-17.mid
+6253a87276c7c68ce1c7e2746e303a96510763a00c04929b661ba317c6a18127  ./grooves/Blues/112 BPM beat 4-4 shuffle - drummer4 session1-8.mid
+f92c665e5fdb2e366502d72d34775944ac997c53b1289a505605a138e6ee7c45  ./grooves/Blues/134 BPM beat 4-4 shuffle - drummer4 session1-6.mid
+00af6b4959ef37b584c625e747a21998467a55083c076ad533c7bd28050df55e  ./grooves/Blues/134 BPM beat 4-4 shuffle - drummer4 session1-7.mid
+65642e7befa65311099712e31c5ee1e88e42a16b06035bde167f474bd758e27b  ./grooves/Country/078 BPM beat 4-4 - drummer7 session2-80.mid
+8de703e83e538c84fddc1aaa553e9b8d2c97a3bf340e2f615a2961fd9aeb30f5  ./grooves/Country/078 BPM fill 4-4 - drummer7 session2-81.mid
+3e525a97b147e0585e4cd785114ba52e1e227f44e65675a3a726150960985f4c  ./grooves/Country/078 BPM fill 4-4 - drummer7 session2-82.mid
+8237cff84a88abbf1dde307784a22c5ae017bf21d7a11c53e07e11c6d3ae137a  ./grooves/Country/078 BPM fill 4-4 - drummer7 session2-83.mid
+9fb31737c843f8e5890f428eb4f2172bce5a7d29c0f3ea088cdfc6717a39e52f  ./grooves/Country/078 BPM fill 4-4 - drummer7 session2-84.mid
+b82e9b2914dceb007b5d7a8f2a74f8a5681beaec421f04bcf2184c0b96bdae5a  ./grooves/Country/078 BPM fill 4-4 - drummer7 session2-85.mid
+70b95762c66c76bac5b256ff72513dbccfac57ac1949390bf10b22dad1c7985a  ./grooves/Country/078 BPM fill 4-4 - drummer7 session2-86.mid
+39a9f25e5b4634d56e14b3b8abf2968a6ae712cdd8593d8a7b6ee9c89c66fa8e  ./grooves/Country/114 BPM beat 4-4 - drummer1 session2-10.mid
+eb3b9a9f763a5bd402344b0e78eaafffd65245c43e95825d4b1be17e4752b144  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-11.mid
+5141eaf3cf10afe889a87502591710eaa4e82a15f1c7b04476aaa705d7d904a7  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-12.mid
+d0c6bf9041e8354e9036dfdac8e2d3593e1e99ec6e00a92f2063d7a4ce4ccb0d  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-13.mid
+672d7dc74cca13a6f2f7dec0cc1e062c3468705f0a5aa569d2b9d6f971ee6776  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-14.mid
+56e6c856902d4a21c2816832af67b42c41ac452f976421ce9334b9675dadc143  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-15.mid
+bc40d9057fcc97f7ebfddb8c983be3ad5cfb43fecb32c4665a0821b641d3fe52  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-16.mid
+d18bf608d72b49ad1f1b916029ee5268245a138429707dba33dda97ebf7e739a  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-17.mid
+c536b0a091993ad879b911ea2ba832210d2cf549d5c1a77260601fcaec6e51da  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-18.mid
+41c441ae02871b7658c2361a3e337945cf72b741a281ef35ea3ca6bc87c76133  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-19.mid
+fb62afc7e7a0cc5003fafef5b09b8604291ae08576da7891d0dce67b209738d2  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-20.mid
+bb1f6f873c841c14399286c143c37ed13b9f33e6799711c559f6067484a3eaa9  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-21.mid
+a980e70cdd8e0b5bb521e7a2c6ee765977b7f30d4cde503e6c5bbdeaa79f43f1  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-22.mid
+59e43298c97eab2837e9a8fd5808c5f9cd521dddf194f02e8c7f2588ce0279d5  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-23.mid
+b257db24ca1dce7f57e8740c45e4b0b3138cd78d1305107086378657f50905d4  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-24.mid
+37f9d41af94a16dfa733b7aabedf4c71840a1ae96bdacb7133cf36149fdbafd2  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-25.mid
+837805e2ddddb11cf006dc8a2c6944806cd2acc25eb74231844bd3ec8a200ab2  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-26.mid
+1e0a97578db75a75accee4e1fb41d995b9e2b179d003685b6f9d47beebf1a3d7  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-27.mid
+234003537d601b6b10a13e5c656da08cf7bcabde7a3bfb801491689a0f3da6db  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-28.mid
+aedfaf865f5615224e49b5c01a3e98e78084f9c8e569e5ab76cddf63ec3bacd7  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-29.mid
+f1bb6cc6e178a04172c0c3c8a0938d0aa1d281c9db69d6902e91194d285fe727  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-30.mid
+ae2ab731049b03d493c1f178c20d15c2b17d8700bab54980df70a1469d73ffb3  ./grooves/Country/114 BPM fill 4-4 - drummer1 session2-31.mid
+c116400635c42dea05d103e71fc776f91df3afa3e28f1cdc22edb9867b5557b5  ./grooves/Dance/120 BPM beat 4-4 disco - drummer1 session1-101.mid
+4c850b4b494f8f7a00d8d3fb688216add9b3e7652bd234391f6955b15d38790b  ./grooves/Dance/120 BPM beat 4-4 disco - drummer1 session3-6.mid
+64536f67de321bae36a5d6e5a5c9fff9e0b096442b4de09ffd848c308736c664  ./grooves/Dance/120 BPM beat 4-4 disco - drummer1 session3-7.mid
+8bc360c7cd0406f056effe358cc1918e9fa25ca2afb2f63203f8b3063eb41dcb  ./grooves/Dance/137 BPM beat 4-4 disco - drummer8 session2-26.mid
+32063cf3420189c1faa407f1dcb67383ee4ac933636fe7cd6e0dea673f3e8e07  ./grooves/Dance/137 BPM beat 4-4 disco - drummer8 session2-27.mid
+bc44b2f9fe49350c1b08d8cb4e63d2b75646d3898b8ade4f76ea0141d3a692e0  ./grooves/Dance/170 BPM beat 4-4 breakbeat - drummer1 session1-80.mid
+22e0280f4cdbdbf6bedf9a32b65d4e488fc9b0f49933b854b50306e9b5b91d1f  ./grooves/Dance/170 BPM beat 4-4 breakbeat - drummer1 session1-81.mid
+4a54cc1fea4cb47975a9b874de33f899f9f70000a1c88d5bb8846c07b1aef138  ./grooves/Funk/080 BPM beat 4-4 - drummer1 session1-1.mid
+c4d214452624d6977df49b93397a9a02ad732232362008d92506a5dc5a2e43c3  ./grooves/Funk/080 BPM beat 4-4 - drummer1 session1-2.mid
+9b61ea0bef28d8a9aac13362f047b1e1a105fe2f7717040a56b75eb6dbaf2fdb  ./grooves/Funk/080 BPM beat 4-4 - drummer1 session1-3.mid
+800826a5711a49a91e2f942fb86596310e456368e68476c4a001066ee1ead491  ./grooves/Funk/080 BPM beat 4-4 - drummer8 session1-6.mid
+c5204f0bac1d7c340aa2e51e0c20e3c82c8748e93fba85bcc8b1154646f9dabf  ./grooves/Funk/080 BPM beat 4-4 - drummer8 session1-7.mid
+6882c512468c9b8ddc1a578c8f13a72d9b8e0ae0115d4fd186801ca0fc33ee35  ./grooves/Funk/081 BPM beat 4-4 - drummer8 session2-11.mid
+8510e2a33888f79aec092fe7579a37f045bbf2d0f8dc0e811b6126c6cdcf4da1  ./grooves/Funk/081 BPM beat 4-4 - drummer8 session2-12.mid
+6a508e3b9ca69b4bd743939de3836c934a860c18fe34cb3fdd300a0a1830bb31  ./grooves/Funk/084 BPM beat 4-4 - drummer1 eval_session-5.mid
+8899506866134eeaf9cd6230f54977788180e588e9e4694510c716df71f3a024  ./grooves/Funk/084 BPM beat 4-4 - drummer5 eval_session-5.mid
+0f01efbf30db24505d8c97bc5b6fb489d7f4cfb305c59c20ff2f64570799b124  ./grooves/Funk/084 BPM beat 4-4 - drummer7 eval_session-5.mid
+ea70f98cae90cd40d912290687393485310057d0a115cc040cb5ee657e1c3dd7  ./grooves/Funk/084 BPM beat 4-4 - drummer8 eval_session-5.mid
+f2063fc016035681b2451d107267448995451aec05282ff76ba2dff91547b433  ./grooves/Funk/091 BPM beat 4-4 - drummer8 session2-5.mid
+8cf674d461bcf5ce1f22a2403b26016b921c2fcb4b34d3d306c4e54e36cb3f66  ./grooves/Funk/091 BPM beat 4-4 - drummer8 session2-6.mid
+a8ab5f46c2782284e086911c0add664427dab87242ce5bfb8f1f449370982b64  ./grooves/Funk/092 BPM beat 4-4 - drummer8 session2-1.mid
+2d7cb3702cb9dd5e7267fc102a68a0edce97b38443ad6f66a5655d629c940feb  ./grooves/Funk/092 BPM beat 4-4 - drummer8 session2-2.mid
+cc5f04568d0da63a3188d93a8e6c5c5c593aff8410db504c24a5ae46d113902f  ./grooves/Funk/092 BPM beat 4-4 rock - drummer1 session2-90.mid
+263364397ede2ab8b25d994c6f6d211c9a13f2c37fb5b8eb6c7461d43af8e5c8  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-100.mid
+eae69f4657bac5947a8d32bf359a3d8ee030899b1414ed8d3e4c0cbc20e1e0bf  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-101.mid
+4954f43b2e3d148cbfbf3509507a8e890577613c2024b59cee66982e16b86837  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-102.mid
+491ef904ea57f81e85b352629201344009b722bf6d3881a29ebe026d8c5f1437  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-103.mid
+7c5fbe872ccd6d345f4886187f2c3ca4a4092444e9f1cecd9c0bca5c7e2200d3  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-104.mid
+f9e5ea2f01bdef07df9d776e873a3e8f7574cca3fa1caea562e467c9a8f3d26a  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-105.mid
+2dc7c8e3c0f05e3e6e07e0e89074a6e0639dff69e700bc17573f629527c04c12  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-106.mid
+d5be49479059d0327e6167296ef18448f916eaa999dee33b092489810b1adead  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-107.mid
+9418a2d2b7da68273205d5befc947110d9c86d5ed479834347a64a6df7e348b8  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-108.mid
+9dc8446b1f1eaa746fc1d44bd219a97cde89eb81909daabb298d9f8e4ce1d809  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-109.mid
+3c947d02bd60ef2888fcf166696cd42206341336d73fad69601fbaa983b9249f  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-91.mid
+f6aadc53bae35cdf7fc2438adf37230ea1962ff8b1508fcfcdd8e49ea54c3395  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-92.mid
+bfd2a830d95e8abdd7b71bbdcc6219330631963a4a5fcbf69ba03e39b031c3f7  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-93.mid
+e07be2fe2e9a415fa0201c9d185ae769421bb5f446a1c1a8c2ce25f249431fc4  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-94.mid
+a47d606b6d5a7d83facf35ba563dd9ceb65f7ac385f5abb2ffeadfb1601ed50d  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-95.mid
+661995c7f159be1dfc32d4f3d4fc276b6cac3a115242e5739792ff8dc04a740e  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-96.mid
+d27e9c446312d12c943d03d4de838adcaa5eb271e8887d0f36d01ab55e1f2f59  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-97.mid
+197bf075c1f5c8b0ea1298cdf71ee70d086f2c21cf4867a6ae711b4d47e65f41  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-98.mid
+900f7dea99e91e742fbb2a00ef187b520430960b25a8774e2e2b2402e7624ac5  ./grooves/Funk/092 BPM fill 4-4 rock - drummer1 session2-99.mid
+a3f46b2a0418f11c66fc8a91aee7aef6aaea11349d1f4ed0ab9978180207a3dc  ./grooves/Funk/095 BPM beat 4-4 - drummer1 session1-102.mid
+ab5b76ff7acfbdb833f6e5b37e6e8572fa17bec66d11472a36b3ea9e141ef0d2  ./grooves/Funk/095 BPM beat 4-4 - drummer8 session1-1.mid
+8dd40f48e9da914dcbd4a7bd99619b8560c76be39a4c8f7c482aed8467e11db1  ./grooves/Funk/095 BPM beat 4-4 - drummer8 session1-2.mid
+92c2e10a6e0249bb335e6b44c711810e4fca7d7ff55ff1213128979d2e4d33f2  ./grooves/Funk/095 BPM beat 4-4 - drummer8 session2-15.mid
+e0fa077c5de8be9982f91164b1163e49fb12f4718a05a31cf9dedd0fcd92aa77  ./grooves/Funk/095 BPM beat 4-4 - drummer8 session2-16.mid
+cc617c92a7cba26ecf85be1d0173c6cac46516f6a632f9f905a3141da322fe45  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-103.mid
+58e20f6bf66cd23532a20cf536560f39100418a7d10b01f5e440489227bc37b3  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-104.mid
+042f99cf2c354dd5d22291fdf6678c9d786737b1db4be20c5abdfe75b7548b89  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-105.mid
+f7ee974644fa054573b98203fa78af03c10d6a359a4431e5d3ce527155a07e77  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-106.mid
+603335ab21b9d95f562127505b379a172945a65b45c3421c5372fcefbeeb5f92  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-107.mid
+03478e98124be9c6608cc2958ab5a5459032f41ad2f6bd5c5f5bb3f653193cc3  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-108.mid
+2e22d32567638aecefddfb5cc8b023da38e789f267ebecfb3935111fe4af5e63  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-109.mid
+16da73a2a3aa916bcdc5727239624ff2d041e97a9bf59e117ba09b107e932748  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-110.mid
+861b640ce21f7907dec97a357cc51a7388918db626a5a59db1c8aa601881576c  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-111.mid
+142d9b620688ec5a9914ef112a9c3a046955c5bdbacd82180bb57d7be30bcbf4  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-112.mid
+3dbcd22005250f4affe23ab9d645a197a6e4a86c3ae8db0c37f351eb01108ba4  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-113.mid
+1393880e62d6224364088d2f59c56860cf9feef881d656b3b7d24249a260c54c  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-114.mid
+45ddb963d2570978fe25d2b758da126bd6560764aa4bf316a7c6dd065529ca6d  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-115.mid
+6615c74d86a0e3e7110abd381e0fb0f3f9eb8003c660024a4739e43367fc37cf  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-116.mid
+c9242c42330c408bfa1653330a93ceb3e8c97e6fddd4a530949d5a300c58ee82  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-117.mid
+20acff31283cd6fe1a9c57dafc14e98db9fdac838e0b5b4f49b57701a64e260e  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-118.mid
+c5dcdc143c5be5021625be4e9363d207c22dbd333983f8a8f4faacfc0391c665  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-119.mid
+336ce31ce5e8c504bd6591a0925de463fd60b70fd5eb5b30ae1e90450aa1e65c  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-120.mid
+5629f7af427ea02262c19cbc8c2b15d7f0b2461a6f49a97b755d07d9633d27e7  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-121.mid
+e3ec864e760ca9876e7744f2fcc9d40859863741a65ed22b9099f76bac9234ce  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-122.mid
+d24da21f1cb48fa7695e7e037ea76427558cf0f8cc4c646b9739490ddd232f4e  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-123.mid
+484fa81bc865f8083ef263bffeb549f585a20257c9e91b84b7c270a50db8dc6e  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-124.mid
+971cf0a166b83170964344b2359bfb3421307a034247987f2af5c9cf4dfbcea4  ./grooves/Funk/095 BPM fill 4-4 - drummer1 session1-125.mid
+e2c386c40d2ace5a1c31ebfc2e8652af2aecca8619e9e9d4c2f5900fadeb9f5f  ./grooves/Funk/096 BPM beat 4-4 - drummer8 session1-8.mid
+a77093e6b937df3183704281e692487d61322d090c859b9467bf815bbee185cf  ./grooves/Funk/096 BPM beat 4-4 - drummer8 session1-9.mid
+f4bc19c6cb52304290d5b311350e9da1d1b52db151c0a1fb2d34ed9e67e0fafe  ./grooves/Funk/100 BPM beat 4-4 - drummer5 session1-15.mid
+d40e0b34140dcab96caabe618e9eff42fbe029770e8fd03e50602224586cfeaf  ./grooves/Funk/100 BPM beat 4-4 - drummer7 session2-72.mid
+017ca01fdceae4faf8c153dbd92fb819067226479eff23987f62d523b614e63c  ./grooves/Funk/100 BPM beat 4-4 - drummer7 session2-76.mid
+322ce43d9766304a5e75f4fee20312dfe4c841b25ed3671f779cda3ccc1470f8  ./grooves/Funk/100 BPM beat 4-4 - drummer7 session2-77.mid
+7efc10136ccadd36ec5bffd66cea6132134e90b0b65a816789ee6b3de9ac88c9  ./grooves/Funk/100 BPM beat 4-4 - drummer7 session2-78.mid
+0231e5e5f9936d254de32d3b4d07ed3b7f92973814a261aa3420a91191360caa  ./grooves/Funk/100 BPM beat 4-4 - drummer7 session2-79.mid
+656e86754a50483bb13e350490a842fd9b8804f177a738e6e895fe7f9226fa80  ./grooves/Funk/100 BPM beat 4-4 latin - drummer8 session1-24.mid
+5ba8eaa58f826bf2ceab29c4e540dc58a5ea5a0dfa33285c52eed01b6d4268f8  ./grooves/Funk/100 BPM beat 4-4 latin - drummer8 session1-25.mid
+9ef145de50451175edadb3eb148e100cf739e416bcd28d5b5ddfedb464b82807  ./grooves/Funk/100 BPM fill 4-4 - drummer7 session2-73.mid
+f05cbac3ba141a0e6d027f284bfe38decebe9fffe66810447ca31461db548230  ./grooves/Funk/100 BPM fill 4-4 - drummer7 session2-74.mid
+7567ac4ffd3ddc8c930c98441c41ff46daa2f92c8cc5b1709ed20a7f0a8cd121  ./grooves/Funk/100 BPM fill 4-4 - drummer7 session2-75.mid
+b811b046d7ea0fe8a8f707ce9e2ae764906fb3198ad99b1d489f45ebae0ce31a  ./grooves/Funk/102 BPM beat 4-4 - drummer7 session1-12.mid
+f3121db9ca5ed2d7fc63177c386aeaac2a22ef70049631f86232ae8d801f7bbc  ./grooves/Funk/102 BPM beat 4-4 - drummer7 session1-13.mid
+ae35e6cf1e9968da9d7df41ea0e62d59bef8130854f986a7c6b8bddbd109af8b  ./grooves/Funk/105 BPM beat 4-4 - drummer1 eval_session-2.mid
+6fa22bdc9e8d73b401cff66109cc2a4133b2cd0b637aed423bf80bad87d8a33b  ./grooves/Funk/105 BPM beat 4-4 - drummer5 eval_session-2.mid
+b9b75dee2c266057675621bddff2c6a5405fdc7efa3dd15d58246877d21ab9ea  ./grooves/Funk/105 BPM beat 4-4 - drummer7 eval_session-2.mid
+2c895533e44ab6b78167947c0855de67526440e9766feaa031dbc5ccba6fd1a5  ./grooves/Funk/105 BPM beat 4-4 - drummer8 eval_session-2.mid
+03f578911688b8d2f784b842b32de5f5c9950553876603545ae99cadb0fab201  ./grooves/Funk/108 BPM beat 4-4 - drummer8 session1-18.mid
+b7db18548e8f5429f5f935b04e088c4c6735a314a54dd47f516fc1fbb21d88a0  ./grooves/Funk/108 BPM beat 4-4 - drummer8 session1-19.mid
+e7efd81892f3ef6590633b4bcf9c87dfd843e62d0f47595f4982777c46881652  ./grooves/Funk/112 BPM beat 4-4 - drummer7 session3-47.mid
+528879235406cd1fb849fccc9a792167c8f95737f4c497f8a9dea8ad4ca23d69  ./grooves/Funk/112 BPM beat 4-4 - drummer7 session3-48.mid
+fe30d5c73c5a77f04b8fd0ef8d19c6997446161cfafa839b3c56806176e3bc6f  ./grooves/Funk/112 BPM beat 4-4 - drummer7 session3-49.mid
+95446f82481d778f6affc1d945d42e812dcb9de5a2b538468f2dcd52ec1f4caf  ./grooves/Funk/112 BPM beat 4-4 - drummer7 session3-64.mid
+4534e3641a6bceae49b13dd2a3cb4926241a15cb0c4f7b024f3e67384cdc8808  ./grooves/Funk/112 BPM beat 4-4 - drummer7 session3-65.mid
+3e3e92b3dc2c52b8173aa3a1e8b4c4701a9b8257fa4eda0a7d65839710cc8f20  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-50.mid
+26455b976d13439686d09bfefe8087d47e6b2ce2a07d07dec2377faa73ee845b  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-51.mid
+d2cf3edf3029f7493918aaac9a049e997756913e7fd3daf53b2b2ae985d8eda8  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-52.mid
+5dd765fa070fb34592f5a79d2bd27426d4ad7a53efb2eec379b1baa6ddbd11ec  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-53.mid
+8c611b26c24cbad9ea7267850d8d93610771d1acfad3f95f3cb35d9fbb9ca022  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-54.mid
+482508e6cd31e7ed6d8163b779d254374e06b83dbc8356d654601f2b72df269a  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-55.mid
+18c9d30a235e1afc53ebd9ce0d96ee5c74eeece288ede82a7514697bafc2b175  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-56.mid
+fc868cf9f0b2ed13f51fba1c4ca4f8f3ac268ef34f01bfa04ec5ec6e6bb4831a  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-57.mid
+c6dda486275e2b0e4e4a6b3d07640085017b1fe8010cdd17f63f5a4023953aca  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-58.mid
+22f3875b8087f98a8a918a1c291103a6f9a13775c9a4fb7be874e1ccc21c334f  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-59.mid
+7228b277e2d69a6d1063abb3991768592e2f163c917682a48a02fd9319b8c435  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-60.mid
+0f7b12d06e89380d6b9b1421f7e7c8fa98dcda53bfc1cb893adea8a4340116e3  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-61.mid
+c74aa7b218abc4e9fbf0fd2055cd151ce4eb973f58bfcf6458e6dca8ee191a3a  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-62.mid
+0473c95a7be8af5c050e2825f5a33c2f356f8a22e4af9f99ff8cb0ccd0089d5a  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-63.mid
+7c8f256ac3ffce2786dd2bf3feccd751f896b78cc0e4b6090afcd98066bd8460  ./grooves/Funk/112 BPM fill 4-4 - drummer7 session3-66.mid
+35fcd7173794c554835e1a92c534b94a07b22ff9ceb9f07f75490bdb02702b24  ./grooves/Funk/115 BPM beat 4-4 - drummer8 session1-22.mid
+8eb83a1be6644c9fcc9d4abe773acdc97e53e047921de1037f938e4016cec253  ./grooves/Funk/117 BPM beat 4-4 - drummer1 session3-15.mid
+0256532d52cd8b00c43bfad7dd9c1d959e019dbe35e1e82dc46bb74898774f5d  ./grooves/Funk/117 BPM beat 4-4 - drummer1 session3-16.mid
+fd9b609285198f43fa25c654a0b2adba7f08d1ab94a9df831e8768171f2cefde  ./grooves/Funk/125 BPM beat 4-4 fast - drummer1 session1-126.mid
+c5da4977478c141a1694542d66b96b25023b44bdd39b6d92e078880e922eb944  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-127.mid
+6e7d32fddfb32728a2ef44f193ae7d676dc86f58e4daa85aacd3b20aa5ca33d8  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-128.mid
+7103e76d00190fec8029837161ee8dd6d0b30fd28c94bac1958bb9e6ee6633b6  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-129.mid
+69e50cee1702a309dcb4d9ee92071fcec413097217da600cfb4e7a1b58f7751a  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-130.mid
+1e670aa2f70d7f48299d53609be136f2f3753ced9e01e4b6d14bb6e971ddcb15  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-131.mid
+9c366bc52d97702e672ec2a6d21fd08f79041ecd653e64f83d806cca526fe711  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-132.mid
+78f9d238c80a77b13f909bbd860824afd69c062f51168ffe01b41ca09fb48930  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-133.mid
+4afc3fa9cab4d914b308900f0f9fd1f447fcd8c0171c52ae0a598300de053c93  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-134.mid
+beca111b1bccd90199b6d0430666f51bd48f2612596777f222feae002c64ae5f  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-135.mid
+06823f050b4ce96a661acec2fd858bd237affe2f04349d96f3a6732ae63d8af2  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-136.mid
+ad1ad148a36754bee0c04a987318fe766218b8ad6f438ef350e59b298f8f55ec  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-137.mid
+c20d36c85f647d0f6e03316af932ce541e5d4ca9f7ce0336c9fa9df22a4df213  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-138.mid
+c03cc6734b230cfac9cabf4600ecf68301de21b5ff050b3c66c72c27a3473e68  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-139.mid
+f07fa2f767af535a17b5d4b9d0a8f7ad0ad2530a1ad7d65ea33decf6e63000d2  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-140.mid
+d5a26e8cc0204c7777afb5fcbefead63272c71e71b1288c3dbe5f2897a89dd5b  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-141.mid
+dea61147bb4bb95d79613b38b64e28665430af705bb9516d4aa29e52fb9863c2  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-142.mid
+83e607bfe8b6a706f1fe192fba355c33bad36f3363278e5fb4764e62703a10a4  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-143.mid
+b898c3158f0bef816866bb7515e029a82cbdddd9d55207dc00f0c1da50cfeb5c  ./grooves/Funk/125 BPM fill 4-4 fast - drummer1 session1-144.mid
+0651903a105ef96c1d8227d6b0d2802a1c1483880ca0bece03a4d981820073d4  ./grooves/Funk/130 BPM beat 4-4 purdieshuffle - drummer1 session1-239.mid
+5042dc1307f6d72b3a64067bb842263c1b3144fd7751163190adecc55284ddf1  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-240.mid
+77210951f279669249aac3eb1365f0ec6260f70610fd60660869005bc78c821b  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-241.mid
+77c13518a68ceefeddc33eb6b751c14ba83b32b09d7b5e9b2f2288f1ed03a993  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-242.mid
+538c759df15743db8d96cc84f357da1df11d2b3f88c9ca4e69eba2036f255984  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-243.mid
+08517060a97b3ea10a83b8ad68266456f8eb970de5d9cf79f2e967256823e2d2  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-244.mid
+fa0246e1135634ce0c2257c81fdaf6fe3c69d2347c48b84df79001b953209953  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-245.mid
+e1606766d798893de8d0c3dd46f7fb7058e50093e9fa954aba82c4d80363466f  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-246.mid
+e830c7941e9e874cd3e5d7fbc6c303692fbd0c4750e5e47fcbd6a5736295367a  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-247.mid
+ca87b4958064d18a8608f76a9c7dba1aab98f39a67621456a3b7185b1aef2597  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-248.mid
+b20e4005ec0d1f4fb43e5bfdc25c94b65b5f61df9c5696130c5e2ac0feb8e1eb  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-249.mid
+b5b080ceac59e83011b865ba5af11537cd16a2479b6af58c605f0894f3d58c97  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-250.mid
+17286f032130fa8ff10ea77fe3f7ec771bc41b076c215739cdc14f35da8c1bf7  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-251.mid
+d46689c64c3debae291d418d574dbb48069eeadf2b62eecb13ffbe3f17a03534  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-252.mid
+bfcd8710a94f35abf799e4585c303662560fb402417c4ecd69e37189dab14ba7  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-253.mid
+7d9a41ba08de3b305eafc129df5850074effc50ce16834532ee78eb491c35ffb  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-254.mid
+e2009dd14552b4cb003320de1ea1ea1c37d6ac6505631768b13b64bf785775af  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-255.mid
+c3b225496287adab9e470feea13dcc5f32a1902a3ed093713ec7eaec6db9184e  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-256.mid
+7099ec5a56b790ec2926fbaebb73ab38926cdb05afcb66f82e46b4d0ba035924  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-257.mid
+2fd74b5e465d73a5b5a7311795c07d3fb24a7e7da6d4a89c0c571711ca2f5559  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-258.mid
+1454d29f3960c4b3ba2e927b0f62008997f82afe4e208a61816dd8c3aeeaa44f  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-259.mid
+8779cb0b440332677f95abe6a6fe2ed56f75e4eb3fbb9e2706c658754c764b2e  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-260.mid
+0b4a9216a68f4578f107ff88f1947eded859c4dc6d984f48de8ab1a864d54a91  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-261.mid
+ce288ee3bbb9268bdb1ef8344d43b871f9fa4ecef3964a499ecada28bc863925  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-262.mid
+52c3282aefc7ee9ba5524c7a00618195f0a41a1fb6cd4a5fbbe7072b4e29cece  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-263.mid
+f05babc21a063c1f6cadf7efabaa86fafcff1cebfefc79eb2d0818579cf36846  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-264.mid
+73c69d4a587be3421d1ca8b8376b450999d7ae57314736f9386b8be72212c103  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-265.mid
+140789cf3da78e42e73f5b4f2d46f4fa6e899225642429eaf7c716414facdfec  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-266.mid
+4b2df92b6071d9495706b8b1d3ecc4575784c1a2b167b825fba7549919c6c062  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-267.mid
+65e64b96c63fe3e8ec93e06db2f6596849a7be34d6e267cf80012dd1ac72c79a  ./grooves/Funk/130 BPM fill 4-4 purdieshuffle - drummer1 session1-268.mid
+1fbb12377a01cc87090459690288e08559374fe30d9ff53e12f8dd50bb906191  ./grooves/Funk/138 BPM beat 4-4 - drummer1 eval_session-1.mid
+59c1a01f5b5182ad6282bb89507fde852741abe2d3eac69cbc79b1f9ff3bfac8  ./grooves/Funk/138 BPM beat 4-4 - drummer5 eval_session-1.mid
+28c8310895a9ee324dbfbe496cd0cde2a1ac3c58d71a41b2442af1647b79b316  ./grooves/Funk/138 BPM beat 4-4 - drummer7 eval_session-1.mid
+9a44b2c293a615e5cfd28f0f126042122ea2f670011c38848b4749f3033efc33  ./grooves/Funk/138 BPM beat 4-4 - drummer8 eval_session-1.mid
+24fdd686c01300197bd45ff886b765ec6ab4e3a30a80734fedc10375e1268e99  ./grooves/Gospel/120 BPM beat 4-4 - drummer1 session2-142.mid
+1ac6ab45df113c98be84d2549eea6b85de96282047b10a7383fb6f0cd9adc1a9  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-143.mid
+9a4dbfa6478db653f751315ce13931859099a023f8dbe28d96471e46cf8ff04d  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-144.mid
+2f59761a02acc9a72d09cf99a4f7bd8aa232c1914331aa0793d8cc6c90b80a3e  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-145.mid
+a6fb250c02fe566b351f14f0237f8655159910fcb3a81155db601ffefa09f8ad  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-146.mid
+f457f0e517ecc065e4e91ddf6379451c2dc902a7dad1f2faa34b999306a9ff7b  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-147.mid
+a6ef143551266ce75ebaeb0d2b4aee5a94d6df13d03832c5fe7604eb3f8633a4  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-148.mid
+84d933a8898b2d1cb06b694f4e40b03eba222e1d6d92af7e370e9b9ca5cac700  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-149.mid
+3d62ab1767679b8bb80db58ea1145dd46abe6e85a831a9b408d6713bb80d62d4  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-150.mid
+48290d2ad4dcf702200dd690ca77ea6183b8b79227cecc746eae7335f60df4b3  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-151.mid
+75cfe9e2a5825bcca492152ef47b9878207627817e5806cbbc256bd9e8402773  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-152.mid
+ab0d1635c34915c3da137ffd54a1946baac4d9c45aa96419883bbe15a70e95c7  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-153.mid
+0f485c367e125ab567e0861d485b3d68aab839762e0015fce369e7bf1cb0be7d  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-154.mid
+d1e85862f09347e678b82a36ca87d534a233aa65e4f60b13adc3eb0ebde8f3ed  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-155.mid
+a9754c6155740b11b89b661abcf12462d9f22fa6efe67a9f9dfccf6c5dab5b29  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-156.mid
+bd5a7eabdca519f698e1933e9fdaca9bf12bfb8c1079fe8a8aa2716ccecc0ded  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-157.mid
+e5b90e64a05cfcda9b43f5536ba44c437596dbd913daf3f337a6f7b009e87d5f  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-158.mid
+14215177cef28c5c1fc2bc04745db639c70ff2a4bbfc6ad8512fe0c90d0330dc  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-159.mid
+4dc71f211c498133a571ab152816b6e7e2edc74edfbcd89035a96cd6972710a2  ./grooves/Gospel/120 BPM fill 4-4 - drummer1 session2-160.mid
+45e21258d940c1b28cf8a9134b4c791bcc9c7b088dc509d312f49735214703a6  ./grooves/Highlife/126 BPM beat 4-4 - drummer8 session2-41.mid
+b543650123ec91a0efc0336b696baa5195853abce208cd33cdb57d71e3130b52  ./grooves/Highlife/126 BPM beat 4-4 - drummer8 session2-42.mid
+06639934829adc697669fe327e9c786896fcab65e33d79214a5d46c14f56e7af  ./grooves/Hip-Hop/067 BPM beat 4-4 - drummer7 session3-24.mid
+6cc9cb9d954f98f5af7836882c231b59f50d66b8d1466d73f9aee67c366b0f39  ./grooves/Hip-Hop/067 BPM beat 4-4 - drummer7 session3-38.mid
+df30a3bb3a4d7256eb0ac28e004fa7791bdc3fa1d57266bffb3e0cab22f3d3b9  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-25.mid
+02a3d706dd1fa0289cb25486b2a50aa89aa13829edbcae377fc4e18feeedd11b  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-26.mid
+1844ba5d834c135e2afde96ca3c05cf0b6a1c4b317f0a7c9142e38ad61129d92  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-27.mid
+d15a28ea8807d92cd6edeba1cd1a7fee3982050c08459c2b6c8896eeb3b12b76  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-28.mid
+48c717768dc2a0f3730e75387385b71a7a4793596d2db51e3c234bbccb5e5589  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-29.mid
+a6db6162f7f5b78ea72a50dfcf73374f7fb4f7246aa2f1a49a15f30c45299558  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-30.mid
+df7eeee22b5218982d4232bcacc0d8a4eb78159836f71b591867729ab4430b7d  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-31.mid
+274c4feaa3b38ff3b836a7b51c35514ba7b2ba130fc1cd0b9ea37d0cbd76178a  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-32.mid
+80fcba73cbd9df18b9c7494de06aa70bf84d2e8a77a227ed3196210673b2dd62  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-33.mid
+6e1d8aa95e0f9d235fe2af0896f84b6ff1c8c474cf9bb95971c15979541c947c  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-34.mid
+c6117361fa27b56606c267e9259e802c9905c665414d7aa09b8aa0688a4f5da3  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-35.mid
+6b306f365c42d0524031da4631368b38bd2f97127f6c01221527fd584f382d82  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-36.mid
+ea6a2c1d7a7d2d9d0ab46d434504ca2bbfed7d532de6e9907561d3f8c00f5ffb  ./grooves/Hip-Hop/067 BPM fill 4-4 - drummer7 session3-37.mid
+60b26462c7b24f03a16409a3b7f6e4b331372c585e82ddd591cd571919a20cdf  ./grooves/Hip-Hop/070 BPM beat 4-4 - drummer7 session3-106.mid
+3ad920488daa573b5fbfe83c268a310ad914264a0a577ee1d922c551b1a9e405  ./grooves/Hip-Hop/070 BPM beat 4-4 - drummer7 session3-92.mid
+e8f96df44f4092100a08fecc67f0e7ba400d14a83ea66d00048fbdb32e2b8e29  ./grooves/Hip-Hop/070 BPM beat 4-4 - drummer8 session1-23.mid
+43ff5fb49715480080c4cd2f009a2d05c30ad897fd95bba1a057d58429978ac6  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-100.mid
+70a854111f93442c0dc580ba5720c6dd7b07e3cf8fddfdc8b1415a91fd63a8ce  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-101.mid
+1847dd1cabc848223bf0887963cf8a5abd6028c4a6ff120a2e9d8b3ff397e58c  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-102.mid
+27a6acebe7ee38be002635b33fe948718c8558afe0acda7ea9549dc8bff19f6f  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-103.mid
+d39d8591159b46184c4e0f8bb1e4af9ab8ad1ac7f34103051ba8418c8a0cbdf9  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-104.mid
+c616de62d4881fcd8b6bbd2ae79a391a11ee49610189ed85946a5cfab0094387  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-105.mid
+df89ebff7cd2dc343049246a369cfcf556b91e119afae0d53c60f186012b3c59  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-107.mid
+c17cbf6c1bbb82625ce201b30a67d9d3628f813740f2da83b7091acf5c24ae31  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-93.mid
+35c8565218cca78caaf3434f2283c9e8680b7b1b26ea5a533b1cf174df5a27a8  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-94.mid
+a97efa292c5c9337a9deac863e106a88b5d79aabb596e54b42dda3ec589d543c  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-95.mid
+c3baa552c2b40f2fd03532c806cebb82a7a8c9d788364e8d9995076f5106b445  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-96.mid
+523d5c128d7b4bd587d776d0357467604998b373a69c358f2da7013468dc4f3b  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-97.mid
+c7a65cb5ed2cbd855edfe011c9c9aa2a9b9cb611fb8fae7fc5cec01f5d1c586f  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-98.mid
+f4f8223a94080be3f990fb1917ebd36ea8a430155fbb2a17d81d458589fcb819  ./grooves/Hip-Hop/070 BPM fill 4-4 - drummer7 session3-99.mid
+f2338cbdc70ce2f60273246208b85f1f5d0335efc7c239eb025f578d091a47ec  ./grooves/Hip-Hop/075 BPM beat 4-4 - drummer7 session2-87.mid
+eabd38c553cdfbbb6017df1de89dbd4ced480165a44e622f181d31572a1e1e90  ./grooves/Hip-Hop/075 BPM beat 4-4 - drummer7 session2-92.mid
+ae6c84c2509eeccbb844a28b17969fc8f165a453dc1f2a5374ad069f9d056ef2  ./grooves/Hip-Hop/075 BPM beat 4-4 - drummer7 session2-93.mid
+cb3185e6c11d8f534440e939b36ff2ecf678d8a26b48c53cda2bf9946d4aa4f8  ./grooves/Hip-Hop/075 BPM fill 4-4 - drummer7 session2-88.mid
+11f06c663137304ffa0952a8161d67d4f64de1204244703ee13e36f858a634f6  ./grooves/Hip-Hop/075 BPM fill 4-4 - drummer7 session2-89.mid
+4673e46d6addbf5b5e43e9305a2a6971959e24d7ee8f199ed5983d79ef4dca76  ./grooves/Hip-Hop/075 BPM fill 4-4 - drummer7 session2-90.mid
+bb7cabfa27f54b0707b1906917c1a9c49cf588ae6725400056afc84ad02a38c8  ./grooves/Hip-Hop/075 BPM fill 4-4 - drummer7 session2-91.mid
+8798b8dba1b484f1b514511323e698fc7020040aeaeb8a258b3fc8b5a1f324bc  ./grooves/Hip-Hop/075 BPM fill 4-4 - drummer7 session2-94.mid
+ef52f31c57b99db3d5347a67db8cc13b8ec2a663e7719c84eb0270645a833063  ./grooves/Hip-Hop/075 BPM fill 4-4 - drummer7 session2-95.mid
+2c78c8d18c724fe337a14ae322fc74b4f2f21c240fcd6401ac94e90fddaa39ae  ./grooves/Hip-Hop/086 BPM beat 4-4 - drummer8 session2-10.mid
+5194a4401ef929875a437fbbb539cff5e4d6a2c44e04d51ba34262625f8dcfd8  ./grooves/Hip-Hop/086 BPM beat 4-4 - drummer8 session2-9.mid
+499bd424f1c8d69877c49f110dbe8351471b4270cfafb3e5fa3cbda698fd87da  ./grooves/Hip-Hop/087 BPM beat 4-4 - drummer1 eval_session-6.mid
+0535d2e3b5cc32906d56dad1f36ac5f528ffd6255af2271a51a43054bf1e2456  ./grooves/Hip-Hop/087 BPM beat 4-4 - drummer5 eval_session-6.mid
+d3f014dae305f4235ea3b6c093d3c85a7cd85365cc967849060eb72f7b72dbfd  ./grooves/Hip-Hop/087 BPM beat 4-4 - drummer7 eval_session-6.mid
+37c1d5eb930c213723cd4b717a08626bac66723c4ed4f8f665da3344645b2f68  ./grooves/Hip-Hop/087 BPM beat 4-4 - drummer8 eval_session-6.mid
+2baba93c93486103620156740a9f807dd958b18b6e4ee596769f88b7f5ee4c14  ./grooves/Hip-Hop/090 BPM beat 4-4 - drummer8 session1-3.mid
+6d3548ea6e96252e38a70a5837523461e13a84873167c7ab4b36acf75ea7c1ad  ./grooves/Hip-Hop/090 BPM beat 4-4 - drummer8 session1-4.mid
+ecf36abc6bead986571ab07919eb36dc5ccee6f9236cfb46060770d9a570522a  ./grooves/Hip-Hop/090 BPM beat 4-4 - drummer8 session1-5.mid
+410a2d0880d17cb07a8fccf4c6af5f7e3794a863da16cffa350606bbd9842408  ./grooves/Hip-Hop/092 BPM beat 4-4 - drummer3 session2-25.mid
+a763622e58c966f9637b22d4955d020588605ac2af57b291b0a4191c19c07150  ./grooves/Hip-Hop/092 BPM beat 4-4 - drummer3 session2-26.mid
+e464025c94e3a22e9c11b63ed31b1441ba89666e22ecf6266c31da03497d771b  ./grooves/Hip-Hop/092 BPM beat 4-4 - drummer3 session2-31.mid
+d056313653fde284ec64d0da3354f59b50b435ba26a5b2cc73962c2e42f2e9dd  ./grooves/Hip-Hop/092 BPM beat 4-4 - drummer3 session2-32.mid
+50712521ed67a0fcede57dcda2efb1eb073a58952cdaf44445d554d1bc8458ed  ./grooves/Hip-Hop/092 BPM beat 4-4 - drummer3 session2-33.mid
+ad3870b391805c61f2cd7a7bc9fb0393313047390da5e7279012a574e2105063  ./grooves/Hip-Hop/094 BPM beat 4-4 - drummer8 session1-14.mid
+0697f55bd5027b1fec82a65b47c8f822d54e036fb5ed30382defb92481a378ce  ./grooves/Hip-Hop/094 BPM beat 4-4 - drummer8 session1-15.mid
+41dbdd8e4d0d10f579cc7ffdd6ccd28fdd4ff00c82635503432e6f597862a5fa  ./grooves/Hip-Hop/100 BPM beat 4-4 - drummer7 session1-16.mid
+2440db7781d0e5c77876d73a68f691e02151734251afea6bee48b6c4de3c9a76  ./grooves/Hip-Hop/100 BPM beat 4-4 - drummer7 session1-17.mid
+26b5b2df00ad419588afb56e11775c161d97a06d5db835f84e990300d4f12ec9  ./grooves/Hip-Hop/100 BPM beat 4-4 - drummer7 session1-18.mid
+cda13c9542f8f3958bb3b3f22e72622b153cd778c16f1483a99a7043fce4aa06  ./grooves/Hip-Hop/100 BPM beat 4-4 - drummer7 session1-22.mid
+955f004a43ec07e59169c19c3b4b8d1f30d3240b2cbf7506566d4e7486940e28  ./grooves/Hip-Hop/100 BPM beat 4-4 - drummer7 session1-38.mid
+56b0ad05f176da3b344fc9a15372e220f1ae020acb95c7c91f073b35e7009296  ./grooves/Hip-Hop/100 BPM beat 4-4 - drummer7 session1-39.mid
+fb3be6f91071a04d797f897b0c3667a3d3ef3e95769577e5528c1a03d5ba0fe4  ./grooves/Hip-Hop/100 BPM beat 4-4 - drummer7 session1-40.mid
+570305598b1283678e7aae91dd8b222f1510f68aecf2eab29819657051410329  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-19.mid
+ed22636c88eef7bef67acb96744980434986c24bc63db3df15308386f912de89  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-20.mid
+9ba3b3828112920f07ff3f0c5b34f6ec34ab85d8b193ca82db899f36ff2a2c58  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-21.mid
+93beaa14f88fd6feb781b8125df9006fe47dcaac5c71f06fc46aab3642d5d06f  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-23.mid
+ddb7ec221a1885fa466d79dddbc358d17640bd8d9c56205c04ff022c156ff975  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-24.mid
+e4de87242cd7fae52f5a01396a4b5fda71412cf33823e8924c11d97f9b5f651b  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-25.mid
+0dc0e5402dccd6ad880bc42e084bfddb9f92c56c4b358f760b07e899cf1339e1  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-26.mid
+590f2e7aa9aa91b8b5afd5924357dfeec810af6f428ff00f13af0bfe1d185624  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-27.mid
+48070f133ba6363ecb95343cc1f2b65971601b66c7e9cca31d6033ce035a113f  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-28.mid
+a5ce3f606b85533c2e30fb627393f8f11f4c880d40ca69529cd67c46a7fd3c4f  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-29.mid
+093ce3a2e66a3d668ebd20a01ad286431682f394fc3816894f87d032e4bfc8db  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-30.mid
+bbf4cc99c2f53d738c7687da81d4ac6a123bde7181979d8f355c0f197a953dcf  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-31.mid
+6b6cb251d570f6588206a36ae58175a71c3b39d28935f3cf91fbfb1371b6c054  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-32.mid
+f59814dfe1ed6d7e480fe5f99ccc852b9b8498724df164761b7f08b635806ecb  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-33.mid
+d77a6960f882b4b89e50db34890eb4dc322a65dc0242f09fb65f6eae9e2a09a8  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-34.mid
+5f54347ddd777ef03a777824689340f78a977e65926b3febaa026498b2013f7d  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-35.mid
+cf705b480f6b3f208e0eecd41cc1ab838109f1132bc2a6db85734b77114beb01  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-36.mid
+cc2fee3ae55f781a2fb616fb38a7ce119930ce3ed5ea85199b82b349bddefd7f  ./grooves/Hip-Hop/100 BPM fill 4-4 - drummer7 session1-37.mid
+c5bda1386bce0ecde08b82247ebf78a4cc56db17ca6df0d11a0c4c80b61c4c68  ./grooves/Hip-Hop/110 BPM beat 4-4 - drummer3 session2-40.mid
+e6b8aab79951085c6ea88eb758f7b9c0e16098c8bdf6771133cff73d5ece34d2  ./grooves/Hip-Hop/110 BPM beat 4-4 - drummer3 session2-41.mid
+25cbe0fea04fedb141d73adf38802e4b470a47c31eeedebc4e3af00ee769fbdf  ./grooves/Hip-Hop/140 BPM beat 4-4 - drummer7 session2-123.mid
+7e8a2b568ae843037331fed537cebca3308e76edc8229e762a870855dcbe173b  ./grooves/Hip-Hop/140 BPM fill 4-4 - drummer7 session2-124.mid
+6fbc7049c75077be99959bc74c94e4d3e8ee099947d2085939b41c3abd209b23  ./grooves/Hip-Hop/140 BPM fill 4-4 - drummer7 session2-125.mid
+ee5aa13a7a692d8cbd18d09e8690a8e46db948a41c4da55e8f5e3c48c15af8e8  ./grooves/Hip-Hop/140 BPM fill 4-4 - drummer7 session2-126.mid
+b8a0864992f9e3330c2d4f6bb95f80c79d40d9e7be39e56aefed33aaa5349ac3  ./grooves/Hip-Hop/140 BPM fill 4-4 - drummer7 session2-127.mid
+048e4b88d9c7cc1d8329ad9556b732ef34170f82bab6f7247a3af5272eb7413b  ./grooves/Hip-Hop/140 BPM fill 4-4 - drummer7 session2-128.mid
+868f7c32941c12a1d49844b1fa4ffb667ec5b8c1d7aa5f3669e70cf63e5ceeaa  ./grooves/Hip-Hop/140 BPM fill 4-4 - drummer7 session2-129.mid
+3db36ca4bb28c5e06534b94c899f550f17b607a85c559fa5f162f0114c8670b0  ./grooves/Hip-Hop/140 BPM fill 4-4 - drummer7 session2-130.mid
+cead60c242022f632e3291beb0b08cf5bf58d49fb6fa4b81719d03a355ec0eda  ./grooves/Hip-Hop/140 BPM fill 4-4 - drummer7 session2-131.mid
+f21deb60612b6fb1191abd4afb8274548029becdc372b5cd99ebd5985389f608  ./grooves/Hip-Hop/140 BPM fill 4-4 - drummer7 session2-132.mid
+9dc9f9178ad91fd6e37ae9185ddfb21e716d2d8df9c34ca9894240c8bfbee2c5  ./grooves/Hip-Hop/140 BPM fill 4-4 - drummer7 session2-133.mid
+280163db0d4a1db300692dcd67ef0ac10e5787829d6fdf10fa7088bd549196a3  ./grooves/Jazz/088 BPM beat 4-4 march - drummer1 session2-7.mid
+2a89632afaac3eb6416255dafe23de780fd183282fd0654acbe823e1508bbadb  ./grooves/Jazz/092 BPM beat 4-4 - drummer3 session2-27.mid
+39d5575d5cf682c620eff54c5c14ce4be3980295bb217e93435f8a4e269580d8  ./grooves/Jazz/093 BPM beat 4-4 - drummer1 session1-48.mid
+9180f1fcc694ed92818805ff5871b23f0421abe2fe14b85302c5c0de443cfbc1  ./grooves/Jazz/096 BPM beat 4-4 fusion - drummer7 session2-112.mid
+a2d8bd1a6c7359d09a34d54b4b9d5f12eb16c6a998f241d6a7172da0c116416b  ./grooves/Jazz/096 BPM beat 4-4 fusion - drummer7 session2-113.mid
+7eb84fc9f8fca4f1f4bb0ca37c3f736dd1e7e2bbed6b34dcbc3d108ef38665db  ./grooves/Jazz/096 BPM beat 4-4 fusion - drummer7 session2-114.mid
+693670a21141a7dbe59d0ff76965d6aa9de88c4639b5fc5d2e4880381aa2355d  ./grooves/Jazz/096 BPM beat 4-4 fusion - drummer7 session2-115.mid
+6a44167883cea128b175e77fd8cce85640df7710fa9bfd924f5db458503f322a  ./grooves/Jazz/096 BPM fill 4-4 fusion - drummer7 session2-116.mid
+4fcc26224673d3997d2ba97293522905f6e5b36612c8dd6b54aa9839fd379086  ./grooves/Jazz/096 BPM fill 4-4 fusion - drummer7 session2-117.mid
+dfe30394dfc2b07c9a2fbd375f40e434f177211a5d4479d1666fdf2751af0ee2  ./grooves/Jazz/096 BPM fill 4-4 fusion - drummer7 session2-118.mid
+258e975dce868b4716ab976bdb65eb14f46b75312ea71054861cb4d01a0700d6  ./grooves/Jazz/096 BPM fill 4-4 fusion - drummer7 session2-119.mid
+d2c5b0070524cdd04c7698b31362f062603a5ec4b851ed67c84fe94e21dc77d0  ./grooves/Jazz/096 BPM fill 4-4 fusion - drummer7 session2-120.mid
+dfcfc3e83d3481773fcd2127b21da89ce8f143a8a45cceddd6d3604d7af1c902  ./grooves/Jazz/096 BPM fill 4-4 fusion - drummer7 session2-121.mid
+e9f644ae628dbdb282d3aa6f1281c28132a25818ee0e8e7a45943bd540729e49  ./grooves/Jazz/096 BPM fill 4-4 fusion - drummer7 session2-122.mid
+e66eebdd69746542236cf37b33091986969a15a0bf159d85095534406cd0f6ba  ./grooves/Jazz/100 BPM beat 4-4 - drummer7 session1-14.mid
+a44c8ba0be9be9b99314ddadabb04b6657c9b3749a4ef7b7a585d07b1854a69e  ./grooves/Jazz/102 BPM beat 4-4 - drummer1 session1-47.mid
+f769eb9308705bb02c0e69a965cd9448123ff13c13134608ce4fd76f710f11b9  ./grooves/Jazz/105 BPM beat 4-4 - drummer3 session1-8.mid
+9f391782c54464a4f8c4385123b14f8fc04b9f20141e57e698e9a17d8fac0079  ./grooves/Jazz/110 BPM beat 4-4 swing - drummer10 session1-10.mid
+0a36fb8120183d816ac3a9e8cd00a6ec80b8b19cf365b27bce7bfcdc509ef1e7  ./grooves/Jazz/110 BPM beat 4-4 swing - drummer10 session1-9.mid
+d943b4107ba5a6e801f9517397f492956092846c911b1f8ec29ddd99988b8607  ./grooves/Jazz/112 BPM beat 4-4 - drummer7 session1-15.mid
+68221de08ecbb4ebcf90660246987ea3e3bf0a0cab8eb90fc0d43dbec875f277  ./grooves/Jazz/116 BPM beat 4-4 funk - drummer1 session1-4.mid
+9fdf558b75acf34052f8b9851788067be87c98f1ab69be2d7cef18b947974ad1  ./grooves/Jazz/116 BPM beat 4-4 funk - drummer1 session1-5.mid
+b1e2662bb4cb065669790c7f5df53f1f86222a87a70309044f6ac9056c22641c  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-10.mid
+a7a894607c077a238132bbfee52cb2cf4332e1aa2e1d8f6761fcf76a87cafaa7  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-11.mid
+07489d60fcff751fea0e5158f1206b57cd361f7d882e0dc1ec4c93af5d54a167  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-12.mid
+d6323a30f2acd140e9f77d925b426f817bddd5dd6cb4b266aa45f0f5ba999d50  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-13.mid
+1532349c24e81f28dfd16a63441af5df441fa3d286570c5c42383af99bc1a2d3  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-14.mid
+ef2bc4e18ee1db85d77cacce698ac8e52c834db27f808821055fab440e2e2ad5  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-15.mid
+c7585787b496014617692ca48ec6ce4751d412b993d02cafc13b2fc5fd8e0e97  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-16.mid
+36ce4e93bf7bf0480f3e11684edbc86649f8774f55310fecc0ce52a2a0b8bab5  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-17.mid
+63ffa7af2d450f360d27ec0d78fa37625a6ec05ed9275413b2bc038a69880b59  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-18.mid
+c8fdbb3260a8adccdf1b2e3eaaf5b9db4d9246683ab942d44599477bcb799fa7  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-19.mid
+ab7501bcbd15566eb83847410b23bbb56d98238d2e7adde6284c3c254c457e5c  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-20.mid
+6a11e3fc4a0446635445ea9e62722c4eeea4412c370874455a8897882ad202cf  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-21.mid
+120524a1a3aa1d31423e110137720226c96323e2f4b1bfbd7799a7a3913d1bdb  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-22.mid
+ddb407d8609bd1104a8ae66cd2fd082ce796e1b4b621961e6e6c5af85bd5640b  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-23.mid
+45bf6b78cbef0be0745d70bcbe1a5243757d8d99c7b164deec22c61b7ae1f702  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-24.mid
+eb3424d717edb5b4f80809abfbfb11dce6bf646c00e643f8e926733a96760bec  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-25.mid
+5c6f2b292bfc2e0276fa9a9bbcc9ec5463d35047b24d2d2dcbfa56191b7f2242  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-26.mid
+f7712097289058b996480ea7bced0365cd423fea49708710a5268c6597d4032a  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-27.mid
+5bdb943a67a8138d1d0e3549c48a6fbf2dd19766663af5f0502fec9bcffe33f8  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-6.mid
+af04dbcf5de61ad6ca38ed6d43a81a355cda99288db4928591533ada11c1c898  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-7.mid
+f0061e08844f5988dfa541393c93d7f6361a7d780eaf2911def1caa9236361f1  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-8.mid
+11cfc52afe5d028b5e527ffba932e7c6224a4785e61070189d57686fcb342efe  ./grooves/Jazz/116 BPM fill 4-4 funk - drummer1 session1-9.mid
+9e6341aae61a602fab0641766274aec5a424d0f0d4d261baa8c1d3af0b6f6343  ./grooves/Jazz/120 BPM beat 3-4 - drummer1 session2-4.mid
+07fd2f523f371ce4bcde623633cadb1be127265be07983830b595f7e16ecb20e  ./grooves/Jazz/120 BPM beat 4-4 - drummer3 session1-15.mid
+5a771958f49296f79499123751d419eaf26c47f6b95a2221c17425c795a6ab77  ./grooves/Jazz/120 BPM beat 4-4 - drummer3 session1-16.mid
+4bc13e8166517fc6c480879ff0ea6f835d2a0491921234063016662677163f8c  ./grooves/Jazz/120 BPM beat 4-4 - drummer3 session1-17.mid
+50b7b84597d2b7ac21a86cefe588bc35ce032df753630d5bca678bbfdb77f9f8  ./grooves/Jazz/120 BPM beat 4-4 - drummer3 session1-19.mid
+fb2b33d9827f30016f86c055b181bdb9172c3981cc87c7b344ae4f6430620b1c  ./grooves/Jazz/120 BPM beat 4-4 - drummer3 session1-21.mid
+494e84472933b8532753bda680a23881ce548323dfba88531fd5bccf6720d62e  ./grooves/Jazz/120 BPM beat 4-4 - drummer3 session1-22.mid
+2d29973536b4151f6995926c9776d392e88eab8c1e9c0801f144e2d727715586  ./grooves/Jazz/120 BPM beat 4-4 - drummer3 session1-23.mid
+a1ce45134a5ba2ebd431a80e04e06a2d8c8fe4f679c8a746a218dfe7d77afa31  ./grooves/Jazz/120 BPM beat 4-4 - drummer3 session1-31.mid
+33187a25afc450b44d82c69895d5f290d4c9e94c8fd0bf92245fafd5371f4123  ./grooves/Jazz/120 BPM beat 4-4 - drummer3 session1-32.mid
+193a24886e6473d6c71591267ff86c1c92a5734ff47228401502399e92741b15  ./grooves/Jazz/120 BPM beat 4-4 - drummer3 session1-33.mid
+caeca51b30e3e288ea6fdcc147d7275372b67729fbae60bee9d0cfcaef5bb72c  ./grooves/Jazz/120 BPM beat 4-4 - drummer3 session1-39.mid
+72cb1573ef3f893ba3404da3a705585063a39f90497c78c823826bf5c6c73d5e  ./grooves/Jazz/120 BPM beat 4-4 march - drummer1 session2-9.mid
+756a10e0c9319f6bdc26cd613afbdfba0df1c90b3ee06777286b0c8907c37bad  ./grooves/Jazz/124 BPM beat 4-4 swing - drummer10 session1-1.mid
+3b0c219bf97a8b23649434ad6f5307a8eeb5c8b1932e90bc11897e68591b01f1  ./grooves/Jazz/125 BPM beat 4-4 - drummer1 session1-49.mid
+827f27fd9b15e653138022b01ff924561ec68972e12a1d1fbd8da9d1015b5980  ./grooves/Jazz/125 BPM beat 4-4 - drummer1 session1-50.mid
+58120fed9e0c69dc7f1bf73168c9ac0b08a529c3fc8d46eb4b022137a56eda88  ./grooves/Jazz/125 BPM beat 4-4 - drummer1 session1-52.mid
+c9d05c49ba852ea562a257bfc94f79a56ecf8d267d32481b0e91a8bab377655e  ./grooves/Jazz/125 BPM beat 4-4 - drummer1 session1-75.mid
+aa9a4b4e5d2dbcf5278d12825db4bec55395f1fe26dd16976654bf1e3484fba1  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-53.mid
+07cf5f9a1b657258634bcd002541e0dc03d832be58849ad98b3a7eeefbd2f239  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-54.mid
+fa0ca3ad6c3c3c644012a7151562fb8d99401cae943cdabeada626a988d1d174  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-55.mid
+e330ccd1eb15c8c1e3cc78efd4a47f4cad6b96a5c17a3803cd0865f53b4621ca  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-56.mid
+f9ff5ccbe76c3bf7b9825ed600c4b61b58456ed8d9f2666ed3c9646683680c83  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-57.mid
+5f3d2e0ba9eb5d31615d1dd7c62923f73184950ed5367d32dab04885d37916e5  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-58.mid
+7961015940f06fc50e22163ce6847dbe8b1344edf0f06564b8cdcb6d7e8d5081  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-59.mid
+3387c78fd61fe6d8b79ea182f8e2b82e276b0e84ce8d771da41f05a4451fa61a  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-60.mid
+d08f0a23cb4d2fa8a676e7eee71b7ecc61d9f442a62daafadcf2d53cb21f8913  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-61.mid
+b0dbcb4415d7e1fa954dbf4bcb806bacad2701c8aee378b1f0136a8db0797253  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-62.mid
+1ecfa640f7581508828154993d653f753d7645a8720f44815ba7b809b8c5e181  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-63.mid
+749e7f5a44dd11d72ce568b49ad56ca6f2ce63b23da6400a93c041a555299c5b  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-64.mid
+eed241012423a1caf0a56b600f06350fc036bf5dc8a05dce7ad4e96ce76a91d0  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-65.mid
+8bba52c65e9ea00981e8917b218192cc478f22873d3670a7af5ed80fc6369bd5  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-66.mid
+5ae87845e7b5d23a416a8476418d53b907a26f2de013cb3459d274e64e2076e8  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-67.mid
+793d5a69e54cd33d2ca0f2d3b39a8f32df51afa83b31342dd0bea39692b822ba  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-68.mid
+cc7ef5e66726f024a12163a02da2aeaf9b2b6b9f77a5daf1a3f3abac0d38a1a2  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-69.mid
+517020d8136d4df3d02157f0f08ae581de9ca5ae33db62d9bd239d0ee4b51a9a  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-70.mid
+f8197ff2f82b64c5001fbe02e2e4546f74cecd2417c9d6807251cb0fc35620c5  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-71.mid
+e08f1feeefced2add6e507842e1cdd34491c522ca66f63d2b533bf7f398aeab1  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-72.mid
+3a9a219016963f70b12d873a945afb13393e497c289d505f1ea0c41604e70952  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-73.mid
+d9e568ec7df53fc2224f6ae6ce7359b2d807d18223567b83f2ed16ccde4a385b  ./grooves/Jazz/125 BPM fill 4-4 - drummer1 session1-74.mid
+670db8e99f6f24b9e69d2f0e360de015807e4849880fe073ae0ddbf43d34ad65  ./grooves/Jazz/128 BPM beat 4-4 linear - drummer1 session3-5.mid
+227832a6a01ededbe0dca0c024796851cbac4686abd073b642207fccce192e01  ./grooves/Jazz/152 BPM beat 4-4 klezmer - drummer4 session1-3.mid
+41c9fa7cf98fa5ec7a7293fdacac99aa0c05b7d5ce1570fdebc7a61babc5353e  ./grooves/Jazz/158 BPM beat 4-4 - drummer4 session1-2.mid
+51400105bb315e6636900fc366f45b8eb024e369690c3460b5cdd40f84811f88  ./grooves/Jazz/176 BPM beat 4-4 march - drummer1 session2-8.mid
+29eb9f0936e3759dfcd170a0929fdaad730f20ca775ecb0f1225fce4d09afa09  ./grooves/Jazz/180 BPM beat 4-4 mediumfast - drummer1 session1-76.mid
+e4a3003363fd0f9d9fd5402af21e1a78a3e45be101ae136a69213e20fa192985  ./grooves/Jazz/180 BPM beat 4-4 mediumfast - drummer1 session1-77.mid
+555f5ad6f2ae125aea2ecc1ff4a6c494d55fbfaee56198543fc8080befd30c9a  ./grooves/Jazz/182 BPM beat 4-4 linear - drummer1 session3-4.mid
+d9229e9cd096151ce1ca24b5b4db8fe7e3fe1b9d82fcb13c88232641ba35180e  ./grooves/Jazz/185 BPM beat 4-4 swing - drummer1 session3-2.mid
+4a78ac2d051c1cc1d6f75aaff6cd31391e1a46603b8d5563c6259fd3aefa2487  ./grooves/Jazz/200 BPM beat 3-4 - drummer1 session2-5.mid
+f2857b6ab0dcb8a1814580065df20879c5733e934ed298c32bcba4ccfef70788  ./grooves/Jazz/215 BPM beat 4-4 swing - drummer10 session1-2.mid
+4aa8429846e3abf5b9195d8a87f761e975818630cb1421bb1364650cce8a0a6c  ./grooves/Jazz/215 BPM beat 4-4 swing - drummer10 session1-3.mid
+e2e06c20d8009a13bcc3ebda92f0225dee0525e2d2ad9a5c7dc94641c4eb33c7  ./grooves/Jazz/215 BPM beat 4-4 swing - drummer10 session1-4.mid
+4936493734dec80645271005deafe9ab3054a5e26c629a25ebfc5f216d693307  ./grooves/Jazz/215 BPM beat 4-4 swing - drummer10 session1-5.mid
+3d6dc93f7cdef61b76478c5140b8ec927de969faa4e056a854a46a9975f5acb0  ./grooves/Jazz/215 BPM beat 4-4 swing - drummer10 session1-6.mid
+4f30a362c495f66ed8a24a0ddd51432a7329503c44a0fff93c2d5074842c545a  ./grooves/Jazz/215 BPM beat 4-4 swing - drummer10 session1-7.mid
+c71d1b07b288f00674b211979b2ecb181390d1c2a1af70df4dafc768b94efe61  ./grooves/Jazz/215 BPM beat 4-4 swing - drummer10 session1-8.mid
+2b2c75aed38b371a7baa0320cec2e05888d707ffbd62c338b82f31bc9512a36c  ./grooves/Jazz/290 BPM beat 4-4 fast - drummer1 session1-78.mid
+786cf84c3584676c6f23b72dcad37d6792c78a09acd7a475a9204eb86b806595  ./grooves/LICENSE-CC-BY-4.0.txt
+f122f43eb1498e504e69d21940bac459727134c7b0641d880ec285c955644612  ./grooves/Latin/080 BPM beat 4-4 venezuelan joropo - drummer5 session2-15.mid
+64216bdcfed5222cded9cf2a4b698a6bfa3d42b3d5ae93619694432553a65df8  ./grooves/Latin/084 BPM beat 4-4 - drummer8 session2-24.mid
+612c1e81ce893b49861cd018085ba1111b15baca539b527cb772f99b5bbabd5b  ./grooves/Latin/084 BPM beat 4-4 - drummer8 session2-25.mid
+663c8fe8e0ec981833f1cd0adefeeef9196552cb41418b40d0640fa533c37a2d  ./grooves/Latin/089 BPM beat 4-4 brazilian samba - drummer5 session1-3.mid
+4e4a7daa70062c4846f01ebb099ffea853d658cb1b0756124896144e2c68d04d  ./grooves/Latin/089 BPM beat 4-4 brazilian samba - drummer5 session1-4.mid
+cd9a4a1cb10ae6c97ac5b785de02c3ebca102392d65e96796c29b441b5fae292  ./grooves/Latin/089 BPM beat 4-4 brazilian samba - drummer5 session1-5.mid
+847d80494e6b0fbdb48963fd3210d126471e348e1b83156c5508ca2ffa899995  ./grooves/Latin/090 BPM beat 4-4 reggaeton - drummer1 session1-79.mid
+1c261bf3dc7ec449b21c808daa5cece873d1bcebc05ad7a95d9698805564d56d  ./grooves/Latin/092 BPM beat 4-4 brazilian - drummer4 session1-4.mid
+81f041f5ad48f171fdd2ddedb273cdb966084b1cb3375b273429e4e25624c0ea  ./grooves/Latin/093 BPM beat 4-4 brazilian samba - drummer5 session2-18.mid
+f283a52293faea869e4333e9c7f5fefd8c64a2ba088bc93dc33206913dd16b19  ./grooves/Latin/095 BPM beat 4-4 - drummer8 session2-7.mid
+fa1065663afe6d38791546e297531d90307e92c9e603cae661344562d01ec590  ./grooves/Latin/095 BPM beat 4-4 - drummer8 session2-8.mid
+6628e33ca8db2c1cd6dae976be349045cf2179c0f0c19dfdcb5351dd8ab0de6a  ./grooves/Latin/095 BPM beat 4-4 brazilian baiao - drummer1 session1-145.mid
+5a5dd1155733f5ac6226a129af9b434cc55657f1c3e8d816ac53ee2eb2176d20  ./grooves/Latin/095 BPM beat 4-4 brazilian baiao - drummer1 session1-146.mid
+7a145c0b121944d91b03d9b1af5ed5b79d9c0d3e266e86fa2c2b5c32e20c0996  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-147.mid
+9539d93e4a2fb0ab3dff11db33b063fc3017b4c2900c8688a12d55c6d3a3284a  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-148.mid
+674dbc45fa35e95e613c9bd0162ffabb0d890019f63a4e562d4e69f5d1bededd  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-149.mid
+cb818c13417e1278bb0c54b30f94f1666255af0c5908c831850dfa0d45831270  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-150.mid
+c33a5f124f7da05a9b9f25fcbedb8b700145e4a6dcda4ae780ca71ef3a2f58fe  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-151.mid
+480d54735c5c1d13b158ecf6039eaae66c123e616e0e3ed6f5ea8ac504cd801d  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-152.mid
+323d30a4f1424f8424937e8db57bafca82ed3fff88adae94cd9f7f2af8d9be70  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-153.mid
+d11525cd592c74a7eebebc2f543ac1d6037f7b40d3bc8ec79b1f5f3e4077b27a  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-154.mid
+975409862319d1087546719e8b85364890eeea29bfe40ada0653ea9f393a0fdd  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-155.mid
+82c63963208d6546703584e1fe3f6c317b6c6e93a51fdd651606f066ea469d70  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-156.mid
+d83cd9ea7cfbeb40f9e489e47cca7b74de710c9baaf22d7704960b818d019b97  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-157.mid
+d7a5f02854ecc16346757fa65abaef64ac467b3c14537f866c3b7117acedf16e  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-158.mid
+309a8415fb1b3c10e40c9c745935c707f9bc33a7f0ad1659801d643af66f5643  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-159.mid
+f18298162c91a956897676fad2e2fa7786b09296cdac9c449ba4902e300a36e0  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-160.mid
+4fa493479d012846779a8552eba296789dc59b9068467b35e52fbbf59e0f25b3  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-161.mid
+408e13e06c5115ced568a30b3375bd16ef5eac9c797ba6508b331d12323c7331  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-162.mid
+23c33bae2abe9f263e3a0dfe61571358ebb6e30ad0331d91372d32069cea67b6  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-163.mid
+f6344226a51d7f27cd219bd30ffe82887a7af4b0b060ee501f309aa0574300c8  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-164.mid
+a2fb116f7de851281664ced4f34edf81596315c438278d6495ededd0407ead5f  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-165.mid
+7fcf1fcd874d963bad59cc72e2262d2c912bdc90e70d08aaf83d8b5feedce02d  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-166.mid
+c3266bc932d1bf9051c5c6e2e6e9ebc092774fe6c7dea9c258c4f17e68769791  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-167.mid
+eb01d98f105eae9ee5ae9c134a19973a20cb17fb9545de8a11a6ea18aaaa698f  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-168.mid
+bcf2114cfbb291e005ab63476c7dfde0c7dd966d5aee27937809d5f0519ba10f  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-169.mid
+de450c0e6ddd808ebd817f0a6e4549baaa403823cb33fa98960dc6940822cdc4  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-170.mid
+42f0830fad3e8c787e0216a2824863fcb2887db6593e9eb719a0c0b7b9a34f51  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-171.mid
+533bb0b20bdbdf7b29b4b09fae05ae8856b8e06d5a5c42b21a8cbed0d03a2bf8  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-172.mid
+69319fd054ad380f079b4b67e8cf2bb4a8e68033831063978d5acf235c693926  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-173.mid
+c661d94e7be09f66d2ce2043808087a431d1b7c08e7c41fbcc51576e8fc7a7fb  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-174.mid
+9868af5ec5e706c6dd4625e2298f72b3359d7d993e4d19c41e4cb233000782dc  ./grooves/Latin/095 BPM fill 4-4 brazilian baiao - drummer1 session1-175.mid
+ddf3f886f2bd7aff82966b8677e0adf2efd86e53e9b6873687f11a9feb45365f  ./grooves/Latin/096 BPM beat 4-4 bomba - drummer1 session3-12.mid
+007212abb4092bf1eb844de499f50992e32f77155af016091fd62f14467f887a  ./grooves/Latin/096 BPM beat 4-4 brazilian maracatu - drummer5 session1-6.mid
+de995f957fa8baeb6f462e8cbf56dbdea2b0c89f1ec8d187628774125b0a7e6f  ./grooves/Latin/096 BPM beat 4-4 brazilian maracatu - drummer5 session1-7.mid
+62b3a7eb0cd591d3761f8b3bc3913dfe1fa4a15566e70b7b8019cf94a1b2c110  ./grooves/Latin/096 BPM beat 4-4 brazilian sambareggae - drummer5 session1-10.mid
+af00171d261b73b68bf0c180d2719632883297451132657ce8aae3b13ac72bb6  ./grooves/Latin/096 BPM beat 4-4 brazilian sambareggae - drummer5 session1-11.mid
+cef3798733f37daee77e91766dc155b6019831ef549f90d42dbe00d4407e6328  ./grooves/Latin/096 BPM beat 4-4 brazilian sambareggae - drummer5 session1-12.mid
+b6ae6d56171cd5e28a15d37743abaf14ef7bdf34ed49ea8cd7982b6b422c0321  ./grooves/Latin/101 BPM beat 4-4 brazilian - drummer5 session2-2.mid
+6c14cf43eb53551fae962357673045f3e1b888974d7f2fa18979a76aff25e081  ./grooves/Latin/101 BPM beat 4-4 brazilian - drummer5 session2-3.mid
+2d2ed2c41eae239a752f1c0d481a2267a6af0f39e5def9ffad3e0156cdf96df5  ./grooves/Latin/101 BPM beat 4-4 venezuelan sangueo - drummer5 session2-1.mid
+0c990e659123c17c10a0678671407c3f1ef05a423f3e603d489b9e402d825f75  ./grooves/Latin/106 BPM beat 4-4 bounce - drummer8 session2-28.mid
+25675a5a5802e9b5315fac3ff6baf855de1676dc5b2bb3ed73733e23c541d17e  ./grooves/Latin/106 BPM beat 4-4 bounce - drummer8 session2-29.mid
+a503fa51a96a7ae9f4fc74e8cd95aa4f127641821dc9046e0c75297e4ffa4102  ./grooves/Latin/108 BPM beat 4-4 brazilian ijexa - drummer5 session2-19.mid
+774d20978bb8a9c5d46f11d314673fce4f18415990b9a5d091a6b0a3da714f4a  ./grooves/Latin/108 BPM beat 4-4 brazilian ijexa - drummer5 session2-20.mid
+99527bf7d6d0364a9bb6ce9903144138264138ed951488e2b7018bd9568221ba  ./grooves/Latin/108 BPM beat 4-4 brazilian ijexa - drummer5 session2-21.mid
+45dce6468ead9a03710922dcff99a45a1a93d0e4124c619cc5928719d846ba70  ./grooves/Latin/110 BPM beat 4-4 brazilian baiao - drummer5 session1-20.mid
+0beed975f83443b7928985c9d139a9bba320bd093ce1a08a459c9fa19ee732ec  ./grooves/Latin/110 BPM beat 4-4 brazilian samba - drummer5 session2-17.mid
+98f4a2d4c0dc9155ec4ed6072cc19ff6c8f3f9eb3251e3a482dbc8a542326573  ./grooves/Latin/112 BPM beat 4-4 brazilian songo - drummer5 session1-14.mid
+90d4f126461dc25fae3574be789fcc0d91575339445a933b72e0e7bd80818b66  ./grooves/Latin/116 BPM beat 4-4 samba - drummer1 session1-28.mid
+acf8def9797b677931f6d32c47d127157164e1dbdc1cf0d0a9c95a99361e942d  ./grooves/Latin/116 BPM beat 4-4 samba - drummer1 session1-38.mid
+88110dd70fe8d8994e0b0c87ce9f1fb9bfc5bd7f2e0d30c23adbab6414dc31e4  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-29.mid
+f5ba5b238afecca131acc6904de7d90fb6987a54c54bfc913415d8505ef74e23  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-30.mid
+308de7e70d9d6dfe73e48cdb28a0e0d6446ee06ee0cf46f4f1ebcab898145a52  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-31.mid
+fff2fff3adf86aa456b0673dc5a122e55aecc66e188196b63bafce5f8576ac78  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-32.mid
+b4bc67ece5c991d4101f6636ed64e9108c9ad120790c82720204a62142cb5cb6  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-33.mid
+62ee08f5e97f2fd79717609460c98054b660f7b31f9d93dd688f5dfafec037f5  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-34.mid
+312e9a974b8a26fc2c9952cc08669cab61ca42a8933d704ff25a7ceadf7557c1  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-35.mid
+ab3babdc53a781f1133cd89d12b7bc198922edfb3537bc363575eda5a73a1bcb  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-36.mid
+5de8fd6d0e23b516668e60c50216e383556926fe625f77c5396614175d63e0d7  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-37.mid
+eb73028ca5f74e046b461d2e044ffa2fe41725b3fc8cc5f661765bbfac3527f0  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-39.mid
+cf6abf3deafbed569c32824e358b98f4cc34ea7a8ad54352e506d07cfb9242d2  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-40.mid
+e10a8e17d4b2a9727b8b6c0763eee5afc82db11317b9a0b42bb9898f28d1746c  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-41.mid
+532f2b6ef6aa4b388220058cfdc65132145e262a5ab3e254d4ac1593ab79e308  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-42.mid
+3291b1b75bbadd4701a2fc433f6b2048ee2acbe195836dd674999d81baaefeba  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-43.mid
+88fa387361d82fa3ae3bd6eb073c3e19ed685d8f6ea31f0d14a64120602547ff  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-44.mid
+7479717a1b8847913194cdd8fb45a900669b636097ba0906ad45b38f637048e7  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-45.mid
+057beaa948e8ccd94113f48de33e83616025cea74e4f5bba6fd678a59300b351  ./grooves/Latin/116 BPM fill 4-4 samba - drummer1 session1-46.mid
+9e8ceaa5702308bddbbfc850a060c8b367d7be2858c54572781ff1a4cdb61d43  ./grooves/Latin/118 BPM beat 4-4 - drummer8 session1-12.mid
+b07c2f163a0f55e0d15dd37ee5405c181a085b02c148547e37b661e9e38835ad  ./grooves/Latin/118 BPM beat 4-4 - drummer8 session1-13.mid
+5dcc2bb0b6703cdc641024f46a4366ea36209a4d3aafe23d37271aa1502f8548  ./grooves/Latin/118 BPM beat 4-4 - drummer8 session2-36.mid
+8df42fa61aa7840565f62962b09a5a9588339175fe5dbcdc91855f8ef363843d  ./grooves/Latin/118 BPM beat 4-4 chacarera - drummer1 session2-2.mid
+c3a462f0c38d2dfa15e79c361b0d5751bf9895df057bb46911342e0f7217aa7b  ./grooves/Latin/118 BPM beat 4-4 chacarera - drummer1 session2-3.mid
+0e978d18fdcf30a9fac77878a36ba7b0dac2e1aed88d6de701e9bb6f0feac557  ./grooves/Latin/120 BPM beat 4-4 brazilian songo - drummer5 session2-23.mid
+14b8b406698b9787f05a97544cf26bc22604671b50c6b24fdec03e06bc3f673a  ./grooves/Latin/120 BPM beat 4-4 brazilian songo - drummer5 session2-24.mid
+2f478219e74f46176eb4b8dc3810b491ac554a8d7f49bd07a9d831240f1ce826  ./grooves/Latin/120 BPM beat 4-4 brazilian songo - drummer8 session2-34.mid
+e2e9b77674438752da62bb599bd257650b7eea163bc9c52e8b3049fb275804a9  ./grooves/Latin/120 BPM beat 4-4 brazilian songo - drummer8 session2-35.mid
+c47b6d6b4fa045fc7f7bd6fa210549d2758b671cfdfe1a389bfaf8bd9b2eca47  ./grooves/Latin/122 BPM beat 4-4 - drummer8 session1-27.mid
+856d5cf036da15f46c4b11e4d23e7bd398375235b8e3f06c4817d6f25850e9cf  ./grooves/Latin/125 BPM beat 3-4 ando - drummer5 session2-16.mid
+9cc7e290fb2f816995d5ab7aec285c70ff0cc56df1239d67f77c712a7e5ad7b2  ./grooves/Latin/127 BPM beat 4-4 brazilian bossa - drummer5 session1-1.mid
+774c3dbd26d6f74616a62725991b92a5f067f2f5bb95111d7186ef0fe6e0d5da  ./grooves/Latin/127 BPM beat 4-4 brazilian bossa - drummer5 session1-2.mid
+1d60dc177af34a441755739692564b5c8fe2f76b92370ad9ff03e9427c7e8ab4  ./grooves/Latin/130 BPM beat 4-4 dominican merengue - drummer5 session1-9.mid
+a27b2e47e2f0771576ab8cac2acc15e949d97c4a9fda955330f8f5806099da5b  ./grooves/Latin/133 BPM beat 4-4 brazilian frevo - drummer5 session2-22.mid
+2f68080675fba48ff6a7c2d37a0b4f4554ea99b7da4aea9a405e442876d61943  ./grooves/Latin/157 BPM beat 3-4 chacarera - drummer1 session2-1.mid
+ce732b2c212e075ca6420efa36ca67d3273e5b99e1cbddccae2dea6b7a7d5e9a  ./grooves/Latin/158 BPM beat 4-4 merengue - drummer4 session1-9.mid
+c77e5d03adc1daad2f1e88670262fe4704b7c3cc98cc527934640560f3acecd9  ./grooves/Latin/162 BPM beat 5-8 venezuelan merengue - drummer5 session1-8.mid
+a3b20cd34a34d73cddb60347ab21bd54466e0904daef34afe64570edd11b8c87  ./grooves/Latin/184 BPM beat 4-4 brazilian - drummer4 session1-5.mid
+3792dbc29d9c0bb0ca8e034080499d68d9eb07c6c2172d34669f80662e895bba  ./grooves/Middle Eastern/126 BPM beat 4-4 - drummer5 session1-19.mid
+851afd6d7c9946cb942d5167f3fb9810f99b63c2252367070b80cb7e73e5c01b  ./grooves/New Orleans/082 BPM beat 4-4 funk - drummer8 session1-10.mid
+1a94d8918b5a85694293a0c82f7ddeb1ac0f7b6655cab096e34fae1393b54a15  ./grooves/New Orleans/082 BPM beat 4-4 funk - drummer8 session1-11.mid
+6b3663010a19babc1f6069792a50f690d942b08d9976e5f07fd78ce6c6884978  ./grooves/New Orleans/084 BPM beat 4-4 funk - drummer1 session1-82.mid
+b475b148bea61dd87523ab63863d0a20a8da1b3305ab7777bd693ad81a79825d  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-83.mid
+9a63bd4bc0142530fc3ddf6ca21e9c3ffe1642d6c188bbdf1f2cbc02515be273  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-84.mid
+87d0ac602cb7a6d13acc924a52b5de585522c7a348235d8f3c0a6ec696259dba  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-85.mid
+e9de1f77a993d4d84e01b1277362a89fd029ae170e6eaee1467a61f31d2c8fe8  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-86.mid
+37cd9c62f6674d2545f7234c8a496de5b18322f0faeadb0bc59da6cb22b0b100  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-87.mid
+0cc5c00f7a2c9fdbe07ffd6f15e9a23126620bdff9aad12f00d87c7ea27332dd  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-88.mid
+e76397fd228c72e8e06656cf2c3c393471234d7aacacc518d3e24f6a665162da  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-89.mid
+42671b523df6b1a1cb3e1df1846a0b597417f20e6a38361a1c29ba25d562f42b  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-90.mid
+ed3ebf9a42039c82f72d1fccef343a85cfaa8d3d2bb4aeee03583e0c855f0957  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-91.mid
+746071c18c399f7f3867a539c50224e549d8383f91cde4c4c947059748d257da  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-92.mid
+bbad628afbe4dc0cee587ffdad8475c5dfdc0d97043fd314acc370d0b08263aa  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-93.mid
+2fa6e75349163dbda0574d7a8e5d050b421d534b6eece272549bc54c6d87b770  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-94.mid
+9dbb02017ed1e42eac25c990b33f04a1695e8c57d0294fc3436bedbc9dd1d2e8  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-95.mid
+021c5190b92a151b96bfdd07931f9089dfe1438376ad4e1336491b322840b7bd  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-96.mid
+d153bc4ea3cc9a91fa6f8f08b55ad8d34c7d638fccb76748811b423f8aa0cd80  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-97.mid
+888196bc65a5091bd96f02cd0d0b5289f870fc78a524163d4663cde944a641c2  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-98.mid
+ea4bba00765710be09d3a64239c320c0801ff914e3bcb753465d29d444f0cc08  ./grooves/New Orleans/084 BPM fill 4-4 funk - drummer1 session1-99.mid
+fc150520aac230954767d9337aa20ac2b485e849398545f90f655435f80e2669  ./grooves/New Orleans/090 BPM beat 4-4 funk - drummer8 session2-19.mid
+d76c94f4f109bafd68ae90d978f57ea9a1384cca15de11938cfaace2cb04be54  ./grooves/New Orleans/090 BPM beat 4-4 funk - drummer8 session2-20.mid
+66425229ec73f93e0e1ae4e66becae12723705abab2aef1435d38d51b3e84f56  ./grooves/New Orleans/093 BPM beat 4-4 funk - drummer7 session3-67.mid
+1310ef6ac06b7b643206cb93892d5424a37dfe412cb8f65439e8cf375e53435c  ./grooves/New Orleans/093 BPM beat 4-4 funk - drummer7 session3-91.mid
+3e7722f08f762d7b5a600aac6f0764fec516d05b749936c914810f0e4a4df962  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-68.mid
+eb01fa3662458c0d8d5082b1fd72bd8b889ba30c87386cea337c7febe6f61821  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-69.mid
+f819f703997d5743ec2434c946581b765a31b71cb4e191251df5cff3ddbc4f0c  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-70.mid
+4ddee572a1395930a269b06b29b6aad10d4d7d5c8f7af0a0d2d360f9998ffdef  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-71.mid
+06713c031faca1383fcee2c449fe60411f0883d93f2b4c098c05986afff6f02a  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-72.mid
+ee52335b06b2e0858aab4ee104d453094c634dc3d7c536c6d3b59d0b85aecbba  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-73.mid
+22e963781678f900d15222c9f7b931a12781f064430ade7e4771c9edbd342af9  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-74.mid
+84592437b0f11f2c11a420fed52acac2c507d6c06d57e25152a987751cacc1a0  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-75.mid
+94915f4a114e828b6e8d2c596f0ce9ab51a23ef604df9b7857ced77734fc0b92  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-76.mid
+74667505946a1b874a105f8e40970fb6163a641590740faaae347c17edadf6ae  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-77.mid
+272a27a9929594a5dc6e767a1b35b5fe93a123a1d8e4fcb228c079aece1b6c16  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-78.mid
+85c568897eee3307f0e489ba379fde934948062d8e8f741378838197ec92128c  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-79.mid
+d0e3d2c5d6d89834aaf1f262c41693d74b591b66e2d1c3068bc903b55939b7f3  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-80.mid
+8d318de87b6edbbe5f6e6224cfd26e35d04c20209f0af4a1a40d42795934efeb  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-81.mid
+9cc16872a20bf33948c3ee8995ee1c7130008839846881a0a770c19cd85c79bb  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-82.mid
+3098baee9895b280652cca35e12f1f2addd8fac583c20106edbcbf79ac1cd09a  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-83.mid
+281fb88852acdd86a56da4e803403a5bb1dc195f80b7b5c03fbba94ebb4567da  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-84.mid
+7993449a260b107d048eb111ef5260b9cab3a77cdef3f5d166f0589d6e7832ed  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-85.mid
+bdba390f30c80bfee8413078e0adb3534add15eaa365508fead0342aab25b1c7  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-86.mid
+53dbcf35ad2877d528dd68da1fe1ea99c4646e1e5abf2acf63d66aa9624aa536  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-87.mid
+60f46e4bd923a2be491f1a5c0114f5a85cb3a43ce9a3132a341c40168e1240ba  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-88.mid
+9ca26a306183ee3eda8c7e6a84241a18219bd523a9fe4ff1994ff81f20cd65d0  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-89.mid
+0705394dec01045157812646a0a93f33b495eef2579576c71b70a12e1fbd2493  ./grooves/New Orleans/093 BPM fill 4-4 funk - drummer7 session3-90.mid
+704a83e49f107ec36ae3d0f019184a4e030ce46b87e0bca89e5bfc02e23ea158  ./grooves/New Orleans/094 BPM beat 4-4 secondline - drummer1 session1-100.mid
+da4044d152ce04952481176a09aefe21126bff312e5763f9e9b452097abff1e3  ./grooves/New Orleans/099 BPM beat 4-4 secondline - drummer5 session2-6.mid
+f4ae03a26b09a8b6b61c203d14d491a4f45b5d285df9f5c43369297dcf8d6301  ./grooves/New Orleans/102 BPM beat 4-4 funk - drummer5 session2-10.mid
+1bbc195360c6b83542a4e780524291747daf9cc05cfde4a0889b992ca39bc0de  ./grooves/New Orleans/104 BPM beat 4-4 shuffle - drummer5 session2-9.mid
+7b6ce03208ab8a2e48319dced7a805ee86b822fda5ec6ed0257edc67e2a37321  ./grooves/New Orleans/124 BPM beat 4-4 chacha - drummer5 session2-8.mid
+5fba5806e282a1789cff5966a0c0fdc7f83a078c0f2db415292e98346faea079  ./grooves/New Orleans/124 BPM beat 4-4 secondline - drummer5 session2-7.mid
+a3d9d3eb73028211cf18f9c55c1ad906aebf8bcd73311761c4cbfe7ce19ca681  ./grooves/Pop/083 BPM beat 4-4 soft - drummer7 session3-11.mid
+18fba3a09feafbb4fdcd9a40ddafcbc1713d63e5e423d28ab2e15c4292aad606  ./grooves/Pop/083 BPM beat 4-4 soft - drummer7 session3-22.mid
+193dac498d90529166e2ec19782d8873cf96040be190d5be6c9b0dd68e2d9530  ./grooves/Pop/083 BPM beat 4-4 soft - drummer7 session3-23.mid
+298bc7302458d4e89a2ff34e2d6b5d4e64f9aa9c4793da2c418d7654722a02ff  ./grooves/Pop/083 BPM fill 4-4 soft - drummer7 session3-12.mid
+e15cadc1ae1b8c808d010de2cbc57d440d206ceed211764c62ecaa5bb86be225  ./grooves/Pop/083 BPM fill 4-4 soft - drummer7 session3-13.mid
+5e4d27e2e48312e83ecb377d6fa80cf1f9352b6df9fcaf8c481b78d624875538  ./grooves/Pop/083 BPM fill 4-4 soft - drummer7 session3-14.mid
+acb513f299e8bc9f5edbd370e08b3c40c6c2ae83672c2391b93645670d2af4fc  ./grooves/Pop/083 BPM fill 4-4 soft - drummer7 session3-15.mid
+ea36c631bd7cb3a0ac117756237ab8c72712250fe2ea43e5731fb709b3941df3  ./grooves/Pop/083 BPM fill 4-4 soft - drummer7 session3-16.mid
+d14e556b8b5b7edc5f0e5471921327ee0fa041f0d0628e48343fb028909894ec  ./grooves/Pop/083 BPM fill 4-4 soft - drummer7 session3-17.mid
+3762250ec36ef29b7c76fcab20e8b470a6debbd28bf037e8627a560035a8220e  ./grooves/Pop/083 BPM fill 4-4 soft - drummer7 session3-18.mid
+01c82df9b66d54980b0fc60c9799005742445e2452e4f0c254c9e96b9a8b0370  ./grooves/Pop/083 BPM fill 4-4 soft - drummer7 session3-19.mid
+0a3818174f695e9780d0257fe5299ac99ecf722908c54f2e062e1d1e357602ba  ./grooves/Pop/083 BPM fill 4-4 soft - drummer7 session3-20.mid
+c70ec573fbc8cb190554152cce8441e0e7699e8313690adf0c54d9a1b1330067  ./grooves/Pop/083 BPM fill 4-4 soft - drummer7 session3-21.mid
+acf577fb554e0d7775fa5e706f7480c14f15da669579b6e5b00a82d05cbeb902  ./grooves/Pop/132 BPM beat 4-4 - drummer7 session2-102.mid
+9de1895994e0251531040157614b3e8261b4804a8fd6505aaac35e042f59bcd9  ./grooves/Pop/132 BPM beat 4-4 - drummer7 session2-103.mid
+970b4c23474f1577982a4c04e03988fb77ab0c3485d63653b365285392d89719  ./grooves/Pop/132 BPM beat 4-4 - drummer7 session2-104.mid
+ef25734d2aacac5e1276c0918ec819221c90de7e4424d2a036e267652b65f920  ./grooves/Pop/132 BPM beat 4-4 - drummer7 session2-105.mid
+d65fbd6b773c84859701167094952464632575ccc2a35c7442d457dc5d2e4745  ./grooves/Pop/138 BPM beat 4-4 - drummer1 eval_session-7.mid
+e578e33b5349eea8a087a1e57ede32f05667df61456f2bf26abbf07fba8105a3  ./grooves/Pop/138 BPM beat 4-4 - drummer5 eval_session-7.mid
+6b890e3578b848fdc2f7c7bb90f6cbf17b519c97149d08ab2a6fcc88d20cf7e1  ./grooves/Pop/138 BPM beat 4-4 - drummer7 eval_session-7.mid
+e374db71ee5861723e8e017311a8924f8d58e1612dd922198179320ef8e737db  ./grooves/Pop/138 BPM beat 4-4 - drummer8 eval_session-7.mid
+737536433d7e894d59b18451741c5c1492f6681552640f01ccbf06bf470d2461  ./grooves/Pop/142 BPM beat 4-4 - drummer7 session2-100.mid
+3f1897aaff37b2528bbef5a8ba4a52f377b958e454600659229b568c10403f4e  ./grooves/Pop/142 BPM beat 4-4 - drummer7 session2-101.mid
+dc455e3350e8248e910fae6b20fdc779b9e086de03673cc6abfebd160a9d87e4  ./grooves/Pop/142 BPM beat 4-4 - drummer7 session2-96.mid
+ed5a1911c7aad717bea0b6d8db67113bbf2eceb8c242d035cc890aa03163b742  ./grooves/Pop/142 BPM beat 4-4 - drummer7 session2-97.mid
+df6c521d9b958b096c06b47472f0823228697e892d89b7ce126b4a38546e7966  ./grooves/Pop/142 BPM fill 4-4 - drummer7 session2-98.mid
+a568b4c0a7017616e12ab56473c3a143a646e4fc742b6d7c5e2b9a4a7a7f6bbe  ./grooves/Pop/142 BPM fill 4-4 - drummer7 session2-99.mid
+3fe2bf1624981784c5acdff21f022db88411e6d81aad3e501510e3054c293caf  ./grooves/Punk/128 BPM beat 4-4 - drummer1 session2-33.mid
+ebe4be0a0f9614a4727df6b9aeee7deee85f3542ce9d31bcf52506c72b296237  ./grooves/Punk/128 BPM beat 4-4 - drummer1 session2-34.mid
+4f0eb3b9db3086bce478571c83d9ba3a37d421e3894d3e88c0e387d3eb425961  ./grooves/Punk/128 BPM beat 4-4 - drummer1 session2-35.mid
+8a4ff1e2dd1b45ce3d354f627798cbbbf27325ca9dcad479443a4d491f3db85a  ./grooves/Punk/128 BPM beat 4-4 - drummer1 session2-36.mid
+95bfcafd77ea407abdf2fa9c2a7cdb7a41825492fd481cb842c259bfd1b2311c  ./grooves/Punk/128 BPM beat 4-4 - drummer1 session2-37.mid
+772f1e634f553a24bc834963245f38e30052b9961fe8aba9ed754b4cfc7c984f  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-38.mid
+372c153b492a0dbe9541e8334e719c5013edabdbb35178c134d701102a44c51d  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-39.mid
+8a094caea4ff720a8efdfe6b4a4c9ef5dcb564fb8323c8ec05f40eab16a4fab1  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-40.mid
+2f09778c8eb507acd0f223dc9a7748fe5d89725d9e60d9b7fbacae159f01cf56  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-41.mid
+cef24942e3d4bfc866203495c664418fd4e3a800f7e264165e02ae29eba66b7e  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-42.mid
+07bf930739fab07caad165768eca951a7563f9891117c41f0d079e11567840ed  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-43.mid
+9d32e491a869f7999e131eb424362b71431c05b9772ba9fc0bb73b359cdb7cde  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-44.mid
+7d859f3268dfcc77a0f0f35034e49d85d1c6506d9961071e3ee859a62bd84d96  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-45.mid
+614d5164af53a7179f53d4ffdf4814133056b5abb18705f343b4dc5a1eedeb4c  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-46.mid
+69184783c686eeae42df3570ff95f4921b0a95d86230356c1ae7ff6e125b3c03  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-47.mid
+4c5afa9b36312f79ed37226bd01d4bfae3b98cfec9b19fa66a1b68baede40d94  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-48.mid
+120b9cfd31bf94f758bcdb9458638b65ce214af4690ab9207544636c683295a2  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-49.mid
+6b5d7c70a045feff69baeb896162d422a11b1f008ac2e4d11692cfec7c5a48ee  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-50.mid
+a4f6ee4e9ea20e43b30748f32b35d2d36cda06c26b460ce69e21f442c8c04686  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-51.mid
+7b2118d641c1c0a2fe5adebb399344373ab603aaf80a23234e5fa52e4a5756c3  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-52.mid
+bc3062d1d8cab030de2b8dbeddbc5b643c496fa9377c53ace48fbfa2176e5b0d  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-53.mid
+c728e5638c35755de20080d44d7301d5e7b274929d11311b77f8689597415238  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-54.mid
+d23abecaa5041e03def431bcfdf5dde20828e7ba1652637cfbc165248880fa38  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-55.mid
+22277a3101ebe597d7ec1e59da763191581dd3487ae585635db84ea21ee7fda1  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-56.mid
+bc494ce5965ba18f0bd36c0dad1fe7abcf81781ec7e15a9282577a169147f81a  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-57.mid
+94c5236cc2aa2596d132899731aa7805fb2601a600758298c6b569a06d7c57be  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-58.mid
+06291760cb2d9f77d12b367810d4503ae28d48539a5f620d526b7d7dba32228e  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-59.mid
+f83354d96c2f75d0a07fb050ce3cb0f20ff4d6f79ebd24a7c5e1fab6e79cc35a  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-60.mid
+5049d3473a009736179a4211fd3cb66c03609b8a7015bd92d19013ddd076d17b  ./grooves/Punk/128 BPM fill 4-4 - drummer1 session2-61.mid
+fa2c809791210c0491955efc0be512278b497e0178ce86ebaf3d5e2ac4fa1529  ./grooves/Punk/140 BPM beat 4-4 - drummer1 session2-32.mid
+620ccf57bf424f23be801f36dc07c47aedb5145f247b2621be7fc4fd8c4e244f  ./grooves/Punk/144 BPM beat 4-4 - drummer1 session2-62.mid
+60f51c337d56555d2e6b5b0c9a3f1c9f3fd8f4c69a2d59808e9fae4ee3ecacf6  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-63.mid
+406bcf561962266ccd0330807cea9295427880b4d75edbfcc25da42d9f24f4a5  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-64.mid
+6b1663f6857394fc0053070f64d6dbdb3ec7d4f39bf44c02f99e48eb898564c3  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-65.mid
+5e420fc961255882bf066001d3dd4d2535127fef3a6e1d1bb7e7637e60ea4400  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-66.mid
+03f653716c7a06a24d52bccb9ebec159c0a93e993fbfe3677b94109580f17320  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-67.mid
+d00bf55629a44297e8a540cbc50cbf21e560889f22fc8f30388b8a6528a62a91  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-68.mid
+3b901b0f5bfc8d76198d3429f4f7b88576563be977381e4c0d895d0262dc473f  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-69.mid
+69243e07e6bf0449e3423778d0162acc55f48e65cf4226d957a690b969a26cea  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-70.mid
+60e8caa6d31b89331e0679dcf0149f66df4efab78e12f497cde5142ce0eafba5  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-71.mid
+c9bf1553b1eccc781d0aafc26da1715e179b66718e8c6be9d6ac1bcf4032676f  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-72.mid
+fc1f6e34ffce7387335ee005dd8d49192967200ff37f3765566455ca87f19c45  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-73.mid
+7fb4cab660004e36d251071800904bf3b1eee19e3bc19c2738bddbb55e2df99a  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-74.mid
+da23e1e12d4b770b363c79bcc334f8b075e5efe0258979b79b9cd71dda9d8ba3  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-75.mid
+dcdff9a965390b902dc98e6783f6954c98ae479a3be05ec02d3c32bae8fa2b8a  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-76.mid
+e1f9def7e23cf647e6dc57178758a176c664fb93b9b11a0e00d8e333eb8115e9  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-77.mid
+e0387ea7cc306c754a09df89fc64127190ef4afb7f17480b69dc822cec370776  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-78.mid
+38cf67619f144cc7393920f06af38bca597ec21efcb8ddc2436463f7908f7c20  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-79.mid
+dc8eb1182eadd9a580e0105aa7adb8f5c12bbc07ab0b7e68f53587b397c66d58  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-80.mid
+60ecf852215191bfeb9cb6742bf1f5507855a5bd505d2d3f705d35677dab3ab9  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-81.mid
+8fc194fe9115f84bf7fb89dc573d737df7c78522bcc72ca031165f63941a4eeb  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-82.mid
+ac4730ecc0fa137cea8912b75d37c99b114e4ff44749fce8c4b240b1051bfea6  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-83.mid
+e154db46b739a31a1718c9facb1447a24b5a9429912c85d13334c3d31949b363  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-84.mid
+e72f140a8103ad220716dbb9550513c2c4cdd0a7a4d47fdfd4c78d147ec17795  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-85.mid
+035cddefcd8dff691dd535f6f1533d8ac34703a7e3e8bc89aab7aa0c1db284dd  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-86.mid
+75da6b669686099bf2f28a04993e71719b213f425f2fbd013893b878cefd6fc7  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-87.mid
+f42995081cc310676e64d87ba440fe80b3ab0e0ab65d81d295c663f8511ec5a2  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-88.mid
+69974539074e52fa976063b612fb0c47ed2c473ebb66f7ce835f87309bc6dd98  ./grooves/Punk/144 BPM fill 4-4 - drummer1 session2-89.mid
+e485aacc3052e7f2bbcfdff3be8fec1cac7322fff8f7a1eeafb27bb13a167100  ./grooves/README.txt
+cc699b1945783de9c4835a4028d3925164b901b42471d3d2afe4c87efbf34ebf  ./grooves/Reggae/064 BPM beat 4-4 slow - drummer1 session1-201.mid
+1da84fe244d39d82f9ca2a2ad983956a724beb1c3a6fe1a71c04c73c3a089a0d  ./grooves/Reggae/078 BPM beat 4-4 - drummer1 session1-184.mid
+98fa93c9d9d0d4760fe23cf39b8eca504a745b1b3235dbb024a816cba43cca24  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-185.mid
+543e5c8a2d6f752c1d7333cb4a068270e85a6ed105b7f649b9a1fadc8661805b  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-186.mid
+ea26b5c2b8ce269c066f416fe2b95818c42281dab79976073a34b811685152f1  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-187.mid
+2f004b2500afc7b779b91715975ea64de2c860aafe6d6a45575eec0eeb8d4a11  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-188.mid
+686ae4ab2f565f988677c704a1507bbe100b6b5aa9976a9ca3e58915cc0997a0  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-189.mid
+f7ea8238d8bf9c6513c6360522ba22377d0cc8e015e17cceb7d22cba30f5a152  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-190.mid
+c118030c4104bf2c452ad582c08083046234619179e9dae1ab905b73dc260dc5  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-191.mid
+380505ecee12a7c8dcdd6301bfd6210402cb5f0e7a7122f81073c330430531a0  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-192.mid
+2066b1a3a9862c6cc4e80ea1b2d9ef105092c9c43016d011b99644f07e2cb3c2  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-193.mid
+a5b5aef284917877b3233c445ce6ed510d36b6ce0039e4733d819a52044145d3  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-194.mid
+22e4e856558d0bfed05cea67df7c1f960aa4fdfa5b6199217af69062dcfbe049  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-195.mid
+950a90879a445bf5efc1751c26d9a226a2d89afc662068bae271f002f0ac636f  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-196.mid
+69b54bebb09bdacc930f684832168d4d129933a65173845b28b465e3adc97a62  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-197.mid
+0668813d70a0fcdf400fb2f0856924b2c62ca61a2ee459913871ca0d8d6cda31  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-198.mid
+57d76f8b29bdad4e9545e3bc2d93050b521331410ea460b6e1dd3636de9755d8  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-199.mid
+4c3fff18018a0adf479818ddb46715ff6a8c986e152402ffb83bee57b5eeb56f  ./grooves/Reggae/078 BPM fill 4-4 - drummer1 session1-200.mid
+4127154e6639b7cc924ecc728b85d1345604a9f8d6771cd2c4ee74c3554a04b1  ./grooves/Reggae/126 BPM beat 4-4 - drummer5 session2-5.mid
+e0a5904f263873bf04b848d90d574f1d750429ec7bd33d95a371d476d5ce703c  ./grooves/Reggae/141 BPM beat 4-4 - drummer5 session2-4.mid
+85400471d8286b624ae7e0c35799b970af88ce73780bb3253d8ed333d7455e85  ./grooves/Rock/050 BPM beat 4-4 - drummer1 session2-180.mid
+1eacd6f37f079350cde63318ce2179758ee6470aadffd4d86918ac71a5348b6e  ./grooves/Rock/060 BPM beat 4-4 - drummer7 session3-1.mid
+a06ce9bd08e1587e30f1206139d892fe0fe7f2cf2bac4ad5d1878a6628026b25  ./grooves/Rock/060 BPM beat 4-4 - drummer7 session3-10.mid
+d882a95ad14370b654aedb458e0251daa53b2396be0d6f2f1fddaf4929f67241  ./grooves/Rock/060 BPM beat 6-8 - drummer6 session1-5.mid
+88768c2e067b5d7561406d7879ee0b37f55b7e41fb0d4ad4f79a1b47b82a5995  ./grooves/Rock/060 BPM fill 4-4 - drummer7 session3-2.mid
+64d37309018f8edc128f3274dd67aff776b36ec1c8f8cde0787cd210c2b5ffed  ./grooves/Rock/060 BPM fill 4-4 - drummer7 session3-3.mid
+63319cc68b706ee667ff9f01871446709fc5eda8e06024085740cfbe7d4cde5f  ./grooves/Rock/060 BPM fill 4-4 - drummer7 session3-4.mid
+5c546a1bbfde194ddf2bb80db155c79b729b8e3d2478efde4d063bcb6b517437  ./grooves/Rock/060 BPM fill 4-4 - drummer7 session3-5.mid
+70d2574a09618bb9b447df093260735b9ecce8cd943c066c73c642374f52060d  ./grooves/Rock/060 BPM fill 4-4 - drummer7 session3-6.mid
+d58636b6e8bef597ba1b9f75e4d556928a2f6944590b63aa018c193e834a682c  ./grooves/Rock/060 BPM fill 4-4 - drummer7 session3-7.mid
+bed75bde279589633feb50a94e8d4aa116a080fac34f5cbca0072003999cbc22  ./grooves/Rock/060 BPM fill 4-4 - drummer7 session3-8.mid
+2c7628dc133429496243ad51dc45fdab4b3e2ce2cc5f5f50116c2d000378048e  ./grooves/Rock/060 BPM fill 4-4 - drummer7 session3-9.mid
+36013d86dd403fe0a3ba29cd4616acd36a6d237615555959760f11a3bf55cee6  ./grooves/Rock/063 BPM beat 4-4 indie - drummer7 session3-39.mid
+eb038b03ab50f902c14ad906603e858f710fb1fd44d00a967a669cfe481eecfe  ./grooves/Rock/063 BPM beat 4-4 indie - drummer7 session3-46.mid
+cc5d29ea2a2f70bcf862b44c1e280e2e42e02b3fb6dd799c902192b12cf14cbb  ./grooves/Rock/063 BPM fill 4-4 indie - drummer7 session3-40.mid
+3f4eee2c6a7be45cef984b65887ee176ba0513cf1208998a8ded3800f2d8f753  ./grooves/Rock/063 BPM fill 4-4 indie - drummer7 session3-41.mid
+564f169b796255bc6fa7fa8dd7bfa142e119b6f0addf71420b959810d28cd6c1  ./grooves/Rock/063 BPM fill 4-4 indie - drummer7 session3-42.mid
+3fd98ceafd7f96d68ecaa79f807b76d2a93d022ca22ebf87e2fcff7dd2ffbf92  ./grooves/Rock/063 BPM fill 4-4 indie - drummer7 session3-43.mid
+e7e8db9341d5830cd61d18724496fd9e52a9662d57c52ad404d0e63fbd92a551  ./grooves/Rock/063 BPM fill 4-4 indie - drummer7 session3-44.mid
+915ef6a9382818ab0d3a826b2c5981da6427c40bbcfe1d429633c0682d48800f  ./grooves/Rock/063 BPM fill 4-4 indie - drummer7 session3-45.mid
+c67c2340fd5301f31edcdf2d5c638e1582495b5583fa1d22cd2dd26dcc543f91  ./grooves/Rock/065 BPM beat 4-4 - drummer1 eval_session-8.mid
+91b7bcc6ec3b6faf2ec12b9d115eb973dbd0df765a013c0ba86bd9db558c9e91  ./grooves/Rock/065 BPM beat 4-4 - drummer5 eval_session-8.mid
+1a6500be66d1fee4f107e2ab6b67bafc27162a20f9134ab5f4119517da59b1b3  ./grooves/Rock/065 BPM beat 4-4 - drummer7 eval_session-8.mid
+b2c5ac0cb36dad922eda9a85bd0ee0d00447c2c8eb80b4bd0e1b0a50f03c43f8  ./grooves/Rock/065 BPM beat 4-4 - drummer8 eval_session-8.mid
+275a1f99a46de2a560a7ec22e269e00df80b6dc79cd98d2a15ff80dcf1267c64  ./grooves/Rock/070 BPM beat 6-8 - drummer6 session1-1.mid
+0b66b65c8b4e0ee354bf63d51705e36c421cf150ea183d539ba6d68b0a88d9c2  ./grooves/Rock/070 BPM beat 6-8 - drummer6 session1-2.mid
+30ecd73780f2747bcfadd6330a6febaabd4de6ba22260037c2adf4d3c6960d0d  ./grooves/Rock/075 BPM beat 4-4 - drummer7 session2-27.mid
+17bc6832d49acd6eb7e2c42e942e1f3de3a41d738b366f455571c4aab32d6ea3  ./grooves/Rock/075 BPM beat 4-4 - drummer7 session2-29.mid
+a5f2902b967d8a3db00b85e50ddc2e666dacd7b91a400e50dc45cf3e4d4b0a4e  ./grooves/Rock/075 BPM beat 4-4 - drummer7 session2-30.mid
+0afcbd3b976bc60292a2e0e03886c058e0200edcbd2a317f6466f71b3ae94c73  ./grooves/Rock/075 BPM beat 4-4 - drummer7 session2-33.mid
+3cda3743d2bacf6e4249084ae32fed0c5d54f6495c01d373d9cc5e307b9f7811  ./grooves/Rock/075 BPM fill 4-4 - drummer7 session2-28.mid
+2dceb9102ff116946cc040ffd67b4a55360b374dd98bb24895e59888e345d6f7  ./grooves/Rock/075 BPM fill 4-4 - drummer7 session2-31.mid
+c96d398a1b1b6ecc089d7f762e521e967659d2326dee832026cf15c2a93dc38a  ./grooves/Rock/075 BPM fill 4-4 - drummer7 session2-32.mid
+29f6796055b204d09571cd8ef02625a3b952b8ee844e7f7362f9c98c284e89de  ./grooves/Rock/075 BPM fill 4-4 - drummer7 session2-34.mid
+1d09fa480535e8d5e85cf3b80e820aaaf1fca4081ebbc627067e8bfc9e141e27  ./grooves/Rock/075 BPM fill 4-4 - drummer7 session2-35.mid
+cf01af66f8301cdf8df025d165decde2ddaa8280dafc9e634977e074e2a31f79  ./grooves/Rock/075 BPM fill 4-4 - drummer7 session2-36.mid
+942578f49eacd75d8173d7fc862b45d5acfbe55832637e444f7580de44eabeb1  ./grooves/Rock/080 BPM beat 6-8 - drummer6 session1-3.mid
+ee91468ba8938ce80aa729dadc5dd8c09bc5cdf3851b23fdfbd376cb820870e9  ./grooves/Rock/080 BPM beat 6-8 - drummer6 session1-4.mid
+3caf8ef1f11810a1db2bcf385f1c4b750f4539e787bfa427883dddaaf687cbb0  ./grooves/Rock/085 BPM beat 4-4 shuffle - drummer2 session3-1.mid
+ba3c6aa42ce264886e48d2e0a4601b1bf192c78e906e122798a75281687c4b68  ./grooves/Rock/086 BPM beat 4-4 - drummer7 session1-1.mid
+dae8e8480ffda1f0f940009b7e5ed7edf12cdc4596c485fe38ce563240e34ae5  ./grooves/Rock/086 BPM fill 4-4 - drummer7 session1-2.mid
+f280b84f7d2dfdc74229b67b4da2f4fcee6501730ca4ebfd914115fd9f9bf66e  ./grooves/Rock/086 BPM fill 4-4 - drummer7 session1-3.mid
+fb2f91bdbcce53a7cd7556e06555a669c9222e72b00f6362f93431f3e8c626ea  ./grooves/Rock/086 BPM fill 4-4 - drummer7 session1-4.mid
+a8db79e225c5ada9a1f3c6f2b03bc729dab3284f9ee4a33cbaed213bcdabb4c6  ./grooves/Rock/086 BPM fill 4-4 - drummer7 session1-5.mid
+d0c465ff9ef3dad63a24798dfbd349f02d44210b0a8b1f31eac5689d68b0699e  ./grooves/Rock/086 BPM fill 4-4 - drummer7 session1-6.mid
+7b4ffc6650fd7bd66e8b7b2c5496f169ea51d165bfd26a58aec8f9a55e178ad1  ./grooves/Rock/087 BPM beat 4-4 - drummer4 session1-1.mid
+db01d5e09f2c107cbb70e5a875e185ef0ea98848853439c005f329d6416c09d9  ./grooves/Rock/088 BPM beat 4-4 - drummer6 session2-3.mid
+3eea61f2064125ff011996d9c409bd86eb1dee2623e759a776780584774e53d6  ./grooves/Rock/088 BPM beat 4-4 - drummer6 session3-6.mid
+03d5404a101fb3c04773f477dd1a90f80c115a92528fbacf46e7166582ec9666  ./grooves/Rock/088 BPM beat 4-4 - drummer6 session3-7.mid
+897cd5bf411b62cc1eabffee3e566ccd53ce4e8f0b18247fc08eee45a6cdb197  ./grooves/Rock/090 BPM beat 4-4 - drummer6 session3-1.mid
+468a493efd733e5c905308a0e727341bef1fdb620146b28f38ff0732cb0fde44  ./grooves/Rock/090 BPM beat 4-4 - drummer9 session1-24.mid
+a5de6aa217b8419b661251e3dc1ae8817b5c44ad1ae01afd9f39d0086c38f4f9  ./grooves/Rock/090 BPM beat 4-4 - drummer9 session1-25.mid
+f1c5f20bce0c9b8237d742d678b40bd951cb277de48ce9abfaa96bf481d5b567  ./grooves/Rock/090 BPM beat 4-4 - drummer9 session1-26.mid
+f717dfc418cc19a63afe253435b227e1d3b2df0cb94bbcf139c6127c2c183a1f  ./grooves/Rock/090 BPM beat 4-4 - drummer9 session1-27.mid
+3987b4a5e2e1104805710686484050272ee3639bfa6c64a52a2273cd5b45520e  ./grooves/Rock/090 BPM beat 4-4 - drummer9 session1-28.mid
+8e4a90500a2ef1a780789e70f4c5d076690ed8b79fa50f4694731adffcaecd9a  ./grooves/Rock/090 BPM beat 4-4 - drummer9 session1-29.mid
+69d009b9807e2393ad0b4bb0ecbe2f6c35706c3d8d75eac17c51f95fe581ad6e  ./grooves/Rock/090 BPM beat 4-4 - drummer9 session1-30.mid
+4e2ef81c702363a02d51bc7b7a976352f8362456b5ca21330a589c09d40619ea  ./grooves/Rock/090 BPM beat 4-4 folk - drummer1 session3-10.mid
+31d2843b4d2523c01f3c64e443ee5d093cef73f099263f375ebcdcf5f9289739  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-20.mid
+a3d844a0cdf7245480831643e181f37c297796f7557ec12c1cb84ed68605ad83  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-21.mid
+57fbd4df4f964735d19588c59ab4bfe237443371f1feb945721f8c5d08d4635c  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-22.mid
+5dbbcb86f12b424b901ad12db96c1ae07fe8afc47da39c14dc47a619da412e9f  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-23.mid
+90c136087c7e89130c838bf37630b7c22f16d4e103307316db7abcde49ef320d  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-24.mid
+ae138bf44e1c4d762f5b789c57cc7118dfc682ef745af114ff37ad7b2221bcf3  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-28.mid
+91b569430d5f53163615d53b07363d5db760916deef28d804e5a23f366c9bd6a  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-29.mid
+342bcb9e01436f7dc0c7bf74ce2fb550bdba3141e8c7b93d8b065ec927e9b70b  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-30.mid
+4582d98fc286d0e699572d00eee7ad09347869b0e27edfa8447f6a5fadcca8ac  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-34.mid
+8daf26e5a08c28323394bcc5817d905f838d87d31fcc90214b54b3c4b153be72  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-35.mid
+0322a67e7fd37ed62d5ed91b27f33970ba8bfbf8faaf889d16b7a98c7442fecc  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-36.mid
+2c58f85cdfb3117286e261e2718b9e186ea5025542d847c84ec1bcc34f3335f9  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-37.mid
+04a772e35de0b42baeab10ef16fdd10ab704c9f74a8debf3a0a2a1b791821b9f  ./grooves/Rock/092 BPM beat 4-4 - drummer3 session2-38.mid
+ad0ddbb41957b4821ed7a6c9725216d8151096b232d6cc76d2a78653ba54b362  ./grooves/Rock/092 BPM fill 4-4 - drummer3 session2-39.mid
+86d8034ab5cb9efc232a5d8cfd42ba120022ef7bdf351c2b7a6799813f6ad472  ./grooves/Rock/093 BPM beat 4-4 - drummer7 session1-10.mid
+ed49d2d95e9232b25543a4873f49c191e470c3a4f0d2b367adefc267a9193a7c  ./grooves/Rock/093 BPM beat 4-4 - drummer7 session1-11.mid
+709dab2f83a7224335c89d98da51da7b5f658ca100f02d3e3db8b9725897ca3a  ./grooves/Rock/093 BPM beat 4-4 - drummer7 session1-7.mid
+24b9ab5bb617fbb76c9211402b494a0d4a4a257d3aecefa45d9fdaa41928c914  ./grooves/Rock/093 BPM beat 4-4 - drummer7 session1-8.mid
+228935ced4dffc1b0edf215cf2419601c4a06b46a23a02a9e2256eb8e2f5c8c0  ./grooves/Rock/093 BPM beat 4-4 - drummer7 session1-9.mid
+f5bce90a1650bc90253fad7633849e4fbb4913ff0750b866fd532defbe468091  ./grooves/Rock/093 BPM beat 4-4 - drummer7 session3-120.mid
+b47ee2f4b54b94c3a096a628298377408c58b0b3ddc7e180810c481db4774cd5  ./grooves/Rock/093 BPM beat 4-4 - drummer7 session3-129.mid
+6fd9ee62cb9ddf1d5c2cf15d151f3b9b8805d1b93e5793e34dd2372c4c7453eb  ./grooves/Rock/093 BPM fill 4-4 - drummer7 session3-121.mid
+ed203b3b5f7805612f5d862c22bfedba722769f99d9c1f7111456d70e6f299c7  ./grooves/Rock/093 BPM fill 4-4 - drummer7 session3-122.mid
+2193a94c7e731c3f3ea50e03613c7ec83c92226f932b6beeb92f070cd9883d22  ./grooves/Rock/093 BPM fill 4-4 - drummer7 session3-123.mid
+636e57ec59d64f871124888d48b68f591151dc42f23be7c82f218091e5e31def  ./grooves/Rock/093 BPM fill 4-4 - drummer7 session3-124.mid
+ae659800046941a5445d9b68a001bb5e43e3950a7a8d3a8089e3df3a794b1e4f  ./grooves/Rock/093 BPM fill 4-4 - drummer7 session3-125.mid
+f64a2bfc9ea6e00ba611f48b209efeffe1aefa3d6b119e76dfebbe2e767fe4d3  ./grooves/Rock/093 BPM fill 4-4 - drummer7 session3-126.mid
+dd7a55dd0fc214385e30f0d725e548bf230432eb6e198c4ca167b7d7d8676675  ./grooves/Rock/093 BPM fill 4-4 - drummer7 session3-127.mid
+26daef74b62e6ea0e6800c7f082da051187e2b68d789462e5e7fd5bbfa350319  ./grooves/Rock/093 BPM fill 4-4 - drummer7 session3-128.mid
+271010045554d6febde233f57ceebbbdb1bf127c127dd70a81ca47d4b5b9759c  ./grooves/Rock/094 BPM beat 4-4 - drummer1 session3-14.mid
+d05e287a5c1502fd6369d620511333ec20dcbe0f0d4624fbb7d79e490e9b2cc0  ./grooves/Rock/095 BPM beat 4-4 - drummer6 session2-1.mid
+14d77d634f4f48c171a3f6ae5cdba00c8edb3236d6774f9e1bad95f2359c8efc  ./grooves/Rock/095 BPM beat 4-4 - drummer6 session2-2.mid
+686bd1db908a1adde5504380a05d2628e4d86c0d5e228bbba4a6ba4456a7b880  ./grooves/Rock/095 BPM beat 4-4 - drummer7 session2-12.mid
+104feb47de2f62c4076f0c187939444d10d8833720471219135911298f3b0c25  ./grooves/Rock/095 BPM beat 4-4 - drummer7 session2-14.mid
+d95407129dbe74cd543b987c9ab9414f8cf9b2b611cac6a93e3bbc26f720a6d2  ./grooves/Rock/095 BPM beat 4-4 - drummer7 session2-8.mid
+c9289754af13e9922be19440ec97bb4851ced32f1e934a6affae4a41d13d82f1  ./grooves/Rock/095 BPM beat 4-4 - drummer7 session3-108.mid
+86ce40fde25adb78b521d37d3cdbec483df65b2650217dca49a1c584ca4b3fd2  ./grooves/Rock/095 BPM beat 4-4 - drummer7 session3-109.mid
+b5534337db69b52ea072090f323851ab2be38edc7d85e66a58326316cf7bdbc9  ./grooves/Rock/095 BPM beat 4-4 - drummer7 session3-117.mid
+c0ea9dac9cea081522dbc9b72b847f0bc5fcfab6097dfe07ceb029c4fd590d32  ./grooves/Rock/095 BPM beat 4-4 - drummer7 session3-119.mid
+88e7deeae43f722caa4427cff591d07dd04099332b43068d41a0e46dde0a66e5  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session2-10.mid
+759c1c2d7757c32583e77d0c40814feb83e7088f4b32108f3d31730c269610d8  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session2-11.mid
+adf67db86d5941778311740da4b530633a36401e9f30be4be1039dcb10810d67  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session2-13.mid
+82ba7bf333c168d6d5b6caa7f6b54161132fdc4f475863d2336804cd6ea2bcf9  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session2-9.mid
+61c12998c5dc6dfe53f3c0c8142026a1ba0540be863568169d644ecb8ac8e9f9  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session3-110.mid
+0c5cdc14a3e5206614eb26addbac21baae6a4633412c124d3076918ca0b034c4  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session3-111.mid
+3f6c1b6d9fe8b7be8bf499c8956eee0be337d789cd9ee84772fa6c82f802b844  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session3-112.mid
+9e3482b43495c6c5625eb4977f36bc2687c97883c5229028b987b51ea5481f91  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session3-113.mid
+ec3cd90dbc72285adf3487cad6958b9cc6c5118c36d2eecdd62e998bdae2b024  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session3-114.mid
+8c19abdb6075cca807d1819552a3f16d6bcc7bae10a07ccedb9d559fa30490fe  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session3-115.mid
+84d96ea780b6bb33b89e7fddb4b77b543529c8bd50acaa8f6a20c9e96de26988  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session3-116.mid
+828ec606225fb9049c3a5f70310fb7116f9f3d6ffd152ac3029231edd08ac4a8  ./grooves/Rock/095 BPM fill 4-4 - drummer7 session3-118.mid
+4c7b0723fdde51606152284b7dbf1438148ab473822f8f6b081b2b9c9c2e296a  ./grooves/Rock/096 BPM beat 4-4 - drummer8 session2-22.mid
+b00b5b32f2936e8e5a24c733362fba664dd6f5367e1c9d908516c331ca686ee1  ./grooves/Rock/096 BPM beat 4-4 - drummer8 session2-23.mid
+7029341c1a2fc7e45dc47eea95ed8a5c778e6540f093b219d3e1e0c3246fe0d0  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-1.mid
+cfaaa5dc59e4d4a974f8569610dff66f2daa9eec888f449ee14c892cf5c35bac  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-10.mid
+26906e263271dfecdc0674f665a606d524badbc9ec384cd177e9fffe5e3e6c50  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-11.mid
+efe20d7325b352aeb86adc39dbd9a981bb276f2a1338b7eaff32c5e602d6ce58  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-12.mid
+04cb3b758b253e97e177a5ab180e6dad46989750d70c49397d1e51396499ec2f  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-13.mid
+6eef9bbca5d4444603521c25aa7ea0f16029e86015d0d0e2bdf81a8788028e16  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-14.mid
+1d3d9b796e134673116009a6afd2263b03ee299cfaff7fbd3656583545257055  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-15.mid
+6d1ec4c3e2ee0280ab3f775d3af5b7d53dc489ba623a104323e8304342e03468  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-16.mid
+5e113bd292f7cf54af1800fff506421027ce55366fc111d53ef64b714140d2ff  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-17.mid
+0a9cc0ee93bbb20b4e1cbc78dbf68196379a36e4e99cae70a92ccb5fdb7be4e5  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-18.mid
+effc1a416b0c1c20f9cb01732b81acd42c0487951aadcbe7a5fa87e594144b22  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-19.mid
+0dc4a19f164f846b86610f1c71f6ff3c6ff7cb98c8715f451947c93845075796  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-2.mid
+5f30c08f5f28e3989dbbcdbc881c93b3438cfdb2f855a8163fab4bb4bd38b916  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-3.mid
+35a45f9bd21bca6ed7968de5e3165a197d22f925e36e2d53f8913f80c1f28ebc  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-4.mid
+94c94eefd34a826f52be34aaa3faf48b03188cf502c1b578a9124e549decd422  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-5.mid
+8fe62e3aeb16afbfa61c94b709eb9f50bb68e55ecda0bf936fff3f98eae7d428  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-6.mid
+1d2d1ed5bb0c54c6a9fc6c0e555de749577bad612fae738c5af2410517a13663  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-7.mid
+92cbb60906b02ab8dcaeda81cb377e530eb6957d8a083f467fc5c4943e4e58e9  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-8.mid
+709b748bb79d45c7356262bd11d5dfb2f8f18cee624f2ae111d8cb86003a7068  ./grooves/Rock/100 BPM beat 4-4 - drummer3 session2-9.mid
+95da09e34cdd33da1d71d54d30175606a59ba6de1bf4a19421e910826f4f9608  ./grooves/Rock/100 BPM beat 4-4 - drummer6 session3-2.mid
+450f434a4ed505db91accb2c02c601cbb9fc38210cccc876692e5266d1346772  ./grooves/Rock/100 BPM beat 4-4 - drummer6 session3-3.mid
+161aababeadc209e5ecf8854e16189c7578c0dabc7946687531eb785d5668b6d  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-1.mid
+361c359c30041f5d7aba009eab1cb9bb44492479806d1416858cd86b26534a59  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-10.mid
+56a41b096974d3bafa961cd9403247d692b2a4461c581a42b6789567e47e3f7a  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-11.mid
+5a111a4271c2113da7ad8f9248f8f7e6b368e6f0c07ceb750e3b320c40241e86  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-12.mid
+7f23bdcca7b2380fc4d3e5f3d377601598825b825bd682fb71c0ac61f23909a4  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-2.mid
+5db6a77a355d6b45fccd3a41dfc74c79cee31ea7438ceacc7f11b36c9a1b1f39  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-3.mid
+e2d1d24d0f5aaeed648ae6b176b526e36dae661b54813033ff8d865a69f133ae  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-4.mid
+6e510cb3108f503f710fee26fc5307fac721cfc5cc65a99be32df9a0f38af3a9  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-5.mid
+16e34c539cca6318bfc9b89a86d43d54a7282be1adeb266ac6018ac8f1a51c0b  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-6.mid
+09b8c67ea1a78b9a34ae6b77fab50e573cbb10adcae1c80b75f796f2ff0a5973  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-7.mid
+bb368ea4a76a704b28df51273f2138a6aa36e855abb86bf03cffb1aa4b3d39bd  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-8.mid
+ae7aad3d7e27bfceab9d2854735501d9541421e3b257627204515513ae80ef5f  ./grooves/Rock/100 BPM beat 4-4 - drummer9 session1-9.mid
+1018df51311728dbe79ea88d63da5068f6275b287ccde24d9c9d3e9c67b0a078  ./grooves/Rock/102 BPM beat 3-4 - drummer1 session2-6.mid
+df7475dfa3a4786f491a2ddefb27c5f0700bfc8a3fff9d7a3f88d538e5720127  ./grooves/Rock/102 BPM beat 4-4 - drummer2 session1-2.mid
+ff750a17b8cd884cc23d19727a4207db46e15ef80cc053b3590107f7f71ecd3b  ./grooves/Rock/102 BPM beat 4-4 - drummer8 session1-28.mid
+194b1676ccc5dfdcfb7c0944793881a97567ccdab3e294d811425b3b51182b56  ./grooves/Rock/104 BPM beat 4-4 indie - drummer8 session2-39.mid
+cfd8a1012832872736aae08cd8d8f248f10d1c9fb8b0ab9e2401d79340c13ce9  ./grooves/Rock/104 BPM beat 4-4 indie - drummer8 session2-40.mid
+7e3226aea4c9f65ec4347af6a5c91136ad318c18400f775b650dce94e7b719bb  ./grooves/Rock/105 BPM beat 4-4 - drummer3 session1-1.mid
+1202f245de4594ee34c98778e4cb9d898a010db3d14ef484d78ef1b0f848998f  ./grooves/Rock/105 BPM beat 4-4 - drummer3 session1-10.mid
+5b05f7b1635ececcdae10ea58e88652b6f0d693d71e4ef400d3393da41640725  ./grooves/Rock/105 BPM beat 4-4 - drummer3 session1-2.mid
+b2f1f11d38980903414bab69ab1c72413954ca2f3e1d358276ed6b5814cb97b5  ./grooves/Rock/105 BPM beat 4-4 - drummer3 session1-3.mid
+f59952b7b6fa778ec1d53cfdeebd9c483e21b64136db608ff80aeea388bb321e  ./grooves/Rock/105 BPM beat 4-4 - drummer3 session1-4.mid
+98b061256bef6b44a8b6e02ae88a7ac0607fb7c2476af82f43dda481e5c2da90  ./grooves/Rock/105 BPM beat 4-4 - drummer3 session1-5.mid
+a20b4279adfff3d705e06f98976d4c71ce973411e509a9c9b5720d332d803d1b  ./grooves/Rock/105 BPM beat 4-4 - drummer3 session1-6.mid
+b6a5e568a5082536f8552cf1001c92b40e6d6312f6ba0695eae3e00b8aa367bf  ./grooves/Rock/105 BPM beat 4-4 - drummer3 session1-7.mid
+ff9a392f8e5a16529dfffa4a67e392cf854a0ad66283d6cc76f423b0189bd350  ./grooves/Rock/105 BPM beat 4-4 - drummer3 session1-9.mid
+11c04eef3ae8da3c97ea163bd54e370f733774c465792bf9d1c0f5f8816cb4e7  ./grooves/Rock/105 BPM beat 4-4 - drummer5 session2-12.mid
+37337f338d8dd862e6ead3ac043d8fea6a025fc23a04785af6335446b13a7583  ./grooves/Rock/110 BPM beat 4-4 - drummer2 session1-1.mid
+39608cee06e959f16e12ad2abf359ee8997a817571d0dacc7a2a4ff2276fbcfd  ./grooves/Rock/110 BPM beat 4-4 - drummer3 session2-42.mid
+349cd7f700309df32d8953c7486507a3a1af0d18290a25df0c27dd7bc3754e51  ./grooves/Rock/110 BPM beat 4-4 - drummer3 session2-43.mid
+e07331af3338a23707379fb2fd7012672fc1f3ae0cc395bac84e4f1e647fb0b6  ./grooves/Rock/110 BPM beat 4-4 - drummer3 session2-47.mid
+39153ffacd9c919104c59cc31d16e2eb7a47e0e82028d5184e76ab7a2a5cdd10  ./grooves/Rock/110 BPM beat 4-4 - drummer3 session2-48.mid
+c90ed7a823a422fa5ce4b332b58e47fcf71a6ce41fb03ef8a6d0857b69402ae1  ./grooves/Rock/110 BPM beat 5-4 prog - drummer1 session2-111.mid
+4b2e740803d2d476f4c38c14f3bfea7ce13df9916c93cdd1c45afb697932e9c3  ./grooves/Rock/110 BPM fill 4-4 - drummer3 session2-44.mid
+05dc772c8ca8f5bb2f20bf8d93cb486447f9926917b84c021b406bfd0e485b7c  ./grooves/Rock/110 BPM fill 4-4 - drummer3 session2-45.mid
+96da1130ede0cadbce71904eae73411a289d03886dfdab7176ff1cc4dc3e19fc  ./grooves/Rock/110 BPM fill 4-4 - drummer3 session2-46.mid
+e6b00ae532922723211af088ab9dcb7d9f5c8c1550f7eff0224e472609fcc0a6  ./grooves/Rock/112 BPM beat 4-4 - drummer7 session2-37.mid
+36e2e39d50981c9247957abe40108a2c8c0b457eda50b515061d8fb3c286a563  ./grooves/Rock/112 BPM beat 4-4 - drummer8 session2-37.mid
+c9d57844f0b171dd98e520e792490601ed2f56010175df679ddf1fa6f242351e  ./grooves/Rock/112 BPM beat 4-4 - drummer8 session2-38.mid
+bc57238a211be9e3101f195228e1b8193b55b21e90067b8c4cf703ffcacf8b3c  ./grooves/Rock/112 BPM beat 4-4 shuffle - drummer8 session1-20.mid
+83ecab62947a3f87611a2a3ea1d16d2ef7a3a88b08a5edb3645bc043a36642f7  ./grooves/Rock/112 BPM beat 4-4 shuffle - drummer8 session1-21.mid
+99240e5b6e633dd2bd53293e0942b096805cc72395bdd730b02fdbdd7f7a045e  ./grooves/Rock/112 BPM fill 4-4 - drummer7 session2-38.mid
+cf1332c510dc57cdd0d37287863bcef9e29734bb4f55e16a305c71b90a4eff45  ./grooves/Rock/112 BPM fill 4-4 - drummer7 session2-39.mid
+18bc64ba66069f4af652b784a73f98e129dbb36ea516b8d1aa63195dd38d9561  ./grooves/Rock/112 BPM fill 4-4 - drummer7 session2-40.mid
+529391f21741a6bb69ea0370a3b322503ceded5706561be83bf61c1def55a388  ./grooves/Rock/112 BPM fill 4-4 - drummer7 session2-41.mid
+3d45d4295a4bb2be14693f72343994f1601581e76d229c66be266b7006085c19  ./grooves/Rock/112 BPM fill 4-4 - drummer7 session2-42.mid
+2b01985a9d45c821357b472461376adcd140d35e8b2b9c62ad3ffd294e81300f  ./grooves/Rock/112 BPM fill 4-4 - drummer7 session2-43.mid
+03c9b0f40bfce8ef03fab7fcccb79f5b537e702378a04ed4d6b14b2e3dd006c9  ./grooves/Rock/112 BPM fill 4-4 - drummer7 session2-44.mid
+c579b17dee6abceb484e94fbd58b374d7fee5ab6f696232a62453e636ba30260  ./grooves/Rock/115 BPM beat 4-4 - drummer1 session2-181.mid
+aeddb3be25573a6f19e3e6afa937b2f0970e8b71b494e7b6a3051c9cde3e3f25  ./grooves/Rock/115 BPM beat 4-4 - drummer1 session3-13.mid
+f335df74214e691aee148f895c185ae67ffcc4534f2f200707bbe084bbec2ebb  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-182.mid
+3781da961d449824b61f779e4034627cf124471ac85113bc6b45b161e82f8986  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-183.mid
+0237792913d0bdf648ed36459ed2a971d6f8e9b2ef91f99c0c23fb7727ddaaa5  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-184.mid
+485a40b3671273bc23c308dbb907cc5b4091078f5defc0e27eddc12c32896999  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-185.mid
+6da9b48cd81ce4e3a76a1f3b9847579b94b5701b776df90193a1057a58a224d2  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-186.mid
+2c6c5e34adb4fd842233beb282433e2ec81663d2a96b8b0ba0bd2646282637b2  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-187.mid
+8fdf3edf84d82e448a7876ec6a6074aa43d73c7d04592e93299d0d1b262a9cc8  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-188.mid
+07bee3bcf0b4a794234419a9f46e36d2092de6f4f7b085303ee286ddaa1dd248  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-189.mid
+549cc3cb3f6954afa58705eda7a88003bba9e69f8b7623978500b1d3cb36e3a3  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-190.mid
+393983818fa2d8f5303b14c9be621095808411c54282b5030d2eda02151ebce7  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-191.mid
+727830a6f4421f06e85fc2a214aeb08c7b7595adba5758affd13f000ca711d92  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-192.mid
+a69d8c95ff36623336899e144f43e1352e4017526e2dd66e63e268b862609364  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-193.mid
+6a612fd989a68b2d4d04737514a664bce68418f19669ff708605b95a60494fe1  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-194.mid
+628e3fe2505d06f1d0415cb25d4d1106b9390559bcaa5829d7de458139fc7788  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-195.mid
+51259f0fe08a4d50e3ccf51cf7e515740ccf33500b72841e03fe297bf1f3e8a4  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-196.mid
+13aef4ab3ad98dc2c86ef039c2fb6855cf854e261ccedb5a6612318836a7c495  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-197.mid
+2c369abf39e7a1a6cb42fdbf12a22a00d8a3ff17363916b7a9d97ca6f5fe7978  ./grooves/Rock/115 BPM fill 4-4 - drummer1 session2-198.mid
+03050211b7376f073f2b8cef854085ffa8773a403304a2367cf991f4674d3bcd  ./grooves/Rock/117 BPM beat 4-4 - drummer8 session2-32.mid
+2eb278d8c1e3cc4fb16f7b0757df6cafa67443c42c681784cbb595c3298fb6a5  ./grooves/Rock/117 BPM beat 4-4 - drummer8 session2-33.mid
+45099e11d91e6445a29914015881e973d2ef6ffafa6973d082fa9ee2d2f8d1d1  ./grooves/Rock/118 BPM beat 4-4 - drummer7 session2-15.mid
+188d6f723e9a44c10cd11eb8c7e26f418d721a86329d3496f00f6e66f951bf4e  ./grooves/Rock/118 BPM beat 4-4 - drummer7 session2-22.mid
+7cd016d1a8850ec2cfce71db6f1b1ab0751f4605ce89fa9b7396ee911455a882  ./grooves/Rock/118 BPM beat 4-4 - drummer7 session2-24.mid
+991dc19ae16de7148b6d45168894cc43e1d7602937da7f657892ffc9e4470361  ./grooves/Rock/118 BPM beat 4-4 - drummer7 session2-26.mid
+2af4c829583d90ed9bf072480a661e048f58851264c4b65689a44cc2904c3722  ./grooves/Rock/118 BPM fill 4-4 - drummer7 session2-16.mid
+304d8171d9555f1c495f5591b66837253a8f67d523c50e8b94e15b58280ab6c1  ./grooves/Rock/118 BPM fill 4-4 - drummer7 session2-17.mid
+3700294087ad4c6fc590abfe4ad36a34b0be468f8db97c71df30eedf2272c836  ./grooves/Rock/118 BPM fill 4-4 - drummer7 session2-18.mid
+a100b8b28a2d64dfb2fbb7979479f5c48fe3dcb0dd91908f38af1f8842dba8e6  ./grooves/Rock/118 BPM fill 4-4 - drummer7 session2-19.mid
+94ff99f1ef9158d6d2a6fde4e652656c608a0798ca401c14d33ade285bb6b976  ./grooves/Rock/118 BPM fill 4-4 - drummer7 session2-20.mid
+2017a6c5042cf42aea997b1933cd5dc9fc2c5cdc4ec589459555cabda146827e  ./grooves/Rock/118 BPM fill 4-4 - drummer7 session2-21.mid
+d8fa95393e2d6d2e37beb3d0fe0ea5a32b6d24612e63ca4edf3daef2217b2b32  ./grooves/Rock/118 BPM fill 4-4 - drummer7 session2-23.mid
+d7f8849f30647ff36cf5873619a8f3e73e081770cfa6013c3996db18476f6ec0  ./grooves/Rock/118 BPM fill 4-4 - drummer7 session2-25.mid
+cf815f8e5c34dc0a6e5182a06d93d3360e45036f846b81037d4b82565abaeedf  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-11.mid
+5b3556d1e9c9ad36c67a34e94ed151241bd8f5ccd07af7121078345bd558673b  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-12.mid
+4a148b7a5e97198b35759c40cfebb457122ddab84d11a3845e0684de18a39acc  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-13.mid
+707f3b488655bdd2b2128906b185c3a9c4c9c476b797218bde914d33d33b25db  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-14.mid
+f189b325406d58996212577c78b1d84f8000cd9d6f18c8d308d01d9bd12a9222  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-18.mid
+ed8bf36659024a9887e28fdb447d38c13b148e976f07c04fdb217dbf1a64869e  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-20.mid
+d3d08392d48253b3038f15968d370c5e41e44800e4402a4ac185f3f4c0ff6e46  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-24.mid
+2ff8ad460e0438ed66987738af604fd0f6809ab104ec3dacc7d08573792bb9b4  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-25.mid
+53241e0a6c442debaafcdc75bd54366ca8574de7a4b9b88d51cb681b50594d3a  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-26.mid
+4c75192aedba50496425cb6ab684511b5e7e7a46d3bdf73b53291e8c75549839  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-27.mid
+7c5c1bf23cc4dedf1084bc3ffb3e4fb4306ecba4b24d705bbd7c59af752eb02d  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-28.mid
+b739857d27c91b4940ae7eadaf9b2301ce039be3cbb445d4e73e96f71aa65fa9  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-29.mid
+094f0b7343248feca59092105610102c7781621b7b964c8e6a3076ce8dc235f1  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-30.mid
+21b1fe636473fbd9b04678e95c98106736b1031d45d6b25d3457dc88f30740ee  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-34.mid
+61e397b59fc151bc5362fe5d7ae8c9707388b305c759d213c2dc23179d5c6e33  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-35.mid
+8d947d7539bf7ac047b383e85b7dd80e901c667af1e48c35305bacc0d345f518  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-36.mid
+1bad7b62c39d8c055a24626134d81a2dc9e3e6d4360c8e71c549d8a9ade70812  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-37.mid
+d5d7b1ccf469469c97bd7cc6fe833a2a6d5491b4c73bff1c826b7f103b20e1ef  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-38.mid
+5d3fa79e365c550b807724fd5470bb439491f2ecd50d3952c700949e556c9d9a  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-40.mid
+c80d69dbba45a89e186658eacc3ff7265a3655eff0617c8e742af013979235f1  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-41.mid
+edde8b07c5854bb3f943ce559d073fc48ccd9531c63df6f27081338af4718018  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-42.mid
+f98cf28907bc2cd83340be2d29fe242447e0006d58f6541a4c942797f6e84ac5  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-43.mid
+915b6636ccac0f07575849989f5068d6046e53304ff3cdb8d25f5c19c6585c6f  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-44.mid
+fbe2032b6ca99d7a19b4f2fccce4edb0002d0fbcc604f81ead66f2525da5b6a0  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-45.mid
+f86247ef760df85258572e74e42e41c169a9a440a74104ce8da213fce712ca0d  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-46.mid
+a75c9315693f39de131d3388fc9cf9bfa83cf4d8d128d1d53f83511bc3ee4048  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-47.mid
+07192148811cd32a20bd037bbd9ed2af9a175d5be73bbcd8feaad2913d1fd900  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-48.mid
+e73521562800f26db9de1234e0bb57a85de3f15112cce4d2be85ea4596b1a587  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-49.mid
+435ca92a507480d8f1de2871cb13a6c259932b39d086d1ea2dd44c951594c1ac  ./grooves/Rock/120 BPM beat 4-4 - drummer3 session1-50.mid
+884969d81bd14458f6f12029d2c7ca8d934969f639512ef0a0653f041c857b3f  ./grooves/Rock/120 BPM beat 4-4 - drummer7 session2-1.mid
+a1413a89d3c45434eb2d524c3220c4d4342d1dc8343318ea6c7e3378273a2483  ./grooves/Rock/120 BPM beat 4-4 - drummer7 session2-2.mid
+118b2560c8c2eaf5b1eee27b8ffa303c2ea7017a0155dfe63dc77d26b4913627  ./grooves/Rock/120 BPM beat 4-4 - drummer7 session2-3.mid
+b9a3bc08e2fec9d9ab6b51ebd09bfcc23544262c4403cadef49bb42236677455  ./grooves/Rock/120 BPM beat 4-4 - drummer7 session2-4.mid
+772516b26b46cd8b73eff2752381b60000cf0b6c23b6a0caa3f88c44e371d35c  ./grooves/Rock/120 BPM beat 4-4 - drummer7 session2-5.mid
+2ec9ce6dd776d7c9b55819de9d3c7f8905876a24af33a807885edae005559d5b  ./grooves/Rock/120 BPM beat 4-4 - drummer7 session2-6.mid
+44d70807444308b8bfb585969824f3f737a7de64119b80cfa210a73a991860f6  ./grooves/Rock/120 BPM beat 4-4 - drummer7 session2-7.mid
+743f1c711a050104229c2aa8f460d85b7b70986afb8c587acab116e586264aaa  ./grooves/Rock/120 BPM beat 4-4 - drummer9 session1-13.mid
+fddac248c9077828dd42aa116a8cfc41633bbc12ec1e5d116c571bfbf7cc558f  ./grooves/Rock/120 BPM beat 4-4 - drummer9 session1-14.mid
+8c991ec736fa52036ca2893a5af598a4a2500294444c5f9debe353249d1fa85b  ./grooves/Rock/120 BPM beat 4-4 - drummer9 session1-15.mid
+7d4a695fd60e1a21b79ccc7bdbc01b67df252dffe3fb14b89ebc8e2eab4e2375  ./grooves/Rock/120 BPM beat 4-4 - drummer9 session1-16.mid
+dac01f346e2b4eceeac8cad0cbda427e35963f9535e90374442ec9dff8c43531  ./grooves/Rock/120 BPM beat 4-4 - drummer9 session1-17.mid
+a30d25ff80766b1af97e6ed3b89fe75e4261b9f73711ffab2994c3fa7db2d5c3  ./grooves/Rock/120 BPM beat 4-4 - drummer9 session1-18.mid
+d80a36cf8d5efbd7f77e0f1fb87a1826a9c12b63be7c0e73f8f36a187c8f8fff  ./grooves/Rock/120 BPM beat 4-4 - drummer9 session1-19.mid
+2e7b2f1bc4314023f7c983f902eca9c7d3291150a4ca561f66c55f72f4fad62e  ./grooves/Rock/120 BPM beat 4-4 - drummer9 session1-20.mid
+a604ffa91489b97e6bf89444fca50fd73b72304dd569440aaa144eb894e64ad2  ./grooves/Rock/120 BPM beat 4-4 - drummer9 session1-21.mid
+4f08ac4ce61a232cf62b99da0e6b698006c9a6cecd51cdf4dfd8fbf3228c972e  ./grooves/Rock/120 BPM beat 4-4 - drummer9 session1-22.mid
+0b96cbddbfbc9c66469da1f44c11a28aa2564ba59f74e6ad127f07799d7dc95f  ./grooves/Rock/120 BPM beat 4-4 - drummer9 session1-23.mid
+3d83928da5b72c0b9ba7a34af08dee3036a5295340ef70a59a2d057d76c57900  ./grooves/Rock/125 BPM beat 4-4 prog - drummer1 session3-1.mid
+bf317a0b33b7f84f49f71552375f170f546143313ccacd24cc72e0877ddfcfd9  ./grooves/Rock/125 BPM beat 4-4 shuffle - drummer1 session1-51.mid
+e686b3a90a904628493292fe16ececc40a344269df7955b7f3f192c99ff548e3  ./grooves/Rock/127 BPM beat 4-4 - drummer6 session3-4.mid
+5a4a997d389c65a5e0d8b277fcbc76df6cb931c0b7988fc7feb758b41fc1111f  ./grooves/Rock/128 BPM beat 4-4 - drummer1 session3-18.mid
+999c1a353ccc69a691d7f9f319ee395814358d57748c2fa2f3a0486329819593  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-1.mid
+cc407232006d6fb40c21d20cffd214f33e0bbaa549f7ecefa77ddd1a3bf3b791  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-10.mid
+1b775f88b0d30f8648577ccf1b80959093a2d7698e24b435772b70ccbd79da0c  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-11.mid
+1415fd419a29c612c6bb2bbb7895ae8501e77100055955b13d180f5cb72b5c95  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-12.mid
+fbc94ec863ea598e05ab421da4f42c02d83b549a586bd54c003b4a99ffd02829  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-13.mid
+cdaf88beab4668ef617b13b40b8230eddb2ac6ccdc0edadc0d044af5d1b82132  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-14.mid
+60abf99161e7219416419fd039812d2bfb8b3c1068e1bad9b89f1e63be4bc276  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-15.mid
+7f7567772b5b3a8f93733d1b78fe3918b84884af5c361ac5b96948b9253aed92  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-2.mid
+df7792865f44574aad6aca8486b8b9c6e7c05d0f7e3b45e0c5c2fcb4fd13f57c  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-3.mid
+9b3305cc6a5e697810b8dad6c0cb51760c05a6827b0d959e6d42a59b23ddd3d9  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-4.mid
+9b1b66270e45736b15dd9d29bc90c7ad0105b74d509d89379131e5f73028eb85  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-6.mid
+c6abcc726fb14f5df5c38b411d74fc9c93ca2cb29ab03989716ee747eed363b5  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-7.mid
+c6abcc726fb14f5df5c38b411d74fc9c93ca2cb29ab03989716ee747eed363b5  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-8.mid
+94ba3f081ca969fdc127e49f3142d4a72157c97a6549c03c6e8c5adc0a72c8c6  ./grooves/Rock/130 BPM beat 4-4 - drummer2 session2-9.mid
+59ea79c5a6bee9d12e138c1e9b37b2160eadadf108d231996cda9daa7b5c5ec0  ./grooves/Rock/130 BPM fill 4-4 - drummer2 session2-5.mid
+e4bbe8eb2272ef27e5acd56e877d169d3691bea06aae14cdba60c5f8184fd2bb  ./grooves/Rock/135 BPM beat 4-4 - drummer1 session3-8.mid
+e9b566ee7d1e17320e52af90bfbf8b2e4053b69243255373b76975b2ceccd35f  ./grooves/Rock/135 BPM beat 4-4 - drummer1 session3-9.mid
+10ef6f59d20b7b7de7128bf5f0e62e496c467185bf0a2d01af9cca85bdf20706  ./grooves/Rock/135 BPM beat 4-4 - drummer7 session2-45.mid
+4d87b138e84ed2cec6d4bda90c8ff4021e0b22fa4d8c9d1ad7a8f3772ed12782  ./grooves/Rock/135 BPM beat 4-4 - drummer7 session2-46.mid
+ffc05f904e0749d538e86a45513bffad9660c6cfb53c6a0a141770db168883b5  ./grooves/Rock/135 BPM beat 4-4 - drummer7 session2-49.mid
+09271f398d0b8397cbc11687cab0a9a826dafa0ebf577d5c8a53b03637a2123c  ./grooves/Rock/135 BPM beat 4-4 - drummer7 session2-53.mid
+4c842d6922fcaec16693dc78a2239117c4ba73e2d6acd218889a60b7f786d394  ./grooves/Rock/135 BPM fill 4-4 - drummer7 session2-47.mid
+6f510a33ec6b3b59274bab3bff8c83bb383bfe92d82ccb2bd992940825320a5d  ./grooves/Rock/135 BPM fill 4-4 - drummer7 session2-48.mid
+2aa1890a754edbdb6ee02534ffcfa80edaedea6dae8513c2271d2ea2af1ee634  ./grooves/Rock/135 BPM fill 4-4 - drummer7 session2-50.mid
+f5e1af5044f4944b236547bacffdd4d3eb4472b81dd15198f290ec6048312504  ./grooves/Rock/135 BPM fill 4-4 - drummer7 session2-51.mid
+b1fc9bcea22c2f403601b620543d73bbd809a352ee0751d208ed1c4edc72c7db  ./grooves/Rock/135 BPM fill 4-4 - drummer7 session2-52.mid
+dc888c0860c4662879e25511ea07330d3122f71917d5970c6834d3eb35d2b8f7  ./grooves/Rock/136 BPM beat 4-4 - drummer5 session1-16.mid
+a8920a8e3513d55be2715da7fa87284d2bb4b0a3716427127b1fc09f36158108  ./grooves/Rock/140 BPM beat 4-4 - drummer5 session2-13.mid
+07c888979c9d11e5fcd9cec6c838ebaf15dc2d1d07108709633211e410be9b4a  ./grooves/Rock/140 BPM beat 4-4 - drummer5 session2-14.mid
+12b4524de52647819ff716f57fca990edcc475db03ae9b7241ee01bf8a17cb0d  ./grooves/Rock/140 BPM beat 4-4 halftime - drummer1 session1-202.mid
+b5b2fddb967bc08f5f7dd9eb165525f782987fbf13487d7617aa5ffa7f1fee53  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-203.mid
+a8a58934cd911fec4f403464d1dc18483e3d12593adac7d6cb0071f57dc5a803  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-204.mid
+1228beb3b43a925d49604cf382bcea0439297f4aea609dd4ed301a60901caa8d  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-205.mid
+585876b6e08edd44718dbce770509cea5e8d1399f9938c294c2281749329588b  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-206.mid
+06c77fcf6b835fcbe9959f92a015cffe8daf9be8b6616257c5e9dd66435590bb  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-207.mid
+6c66e84f3a61aafd60b55f202c49a0242a1c97f4c46aa2099c3c3fa8d21e51eb  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-208.mid
+8259dfa53ec5264b071e80c68f52dec66068701abcbd043281c5213f2a4d57ca  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-209.mid
+8a769f6f3e0972d0f566c9ede71a628a7faf4b2e6384eaa05ed162e46b8bfe4b  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-210.mid
+cb837d28e1d3406c397e86bae4e212c70c443520b90b64e72bb5459a9dcab310  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-211.mid
+ff6fe54a6b22352c6e88aa5e21c6b13da434f34e3d4e6bf38ab117577a86ae8b  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-212.mid
+c7228fd73fead7a0c78076009c7a9b6c1e2ef5838b892a6a062a6b33c3c2e8d0  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-213.mid
+0a19db445777d995b78eea8be164b0d487e54b9d20108899b97eb4a026ebfb01  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-214.mid
+294adbb783f97c9832499917f428cb2c408a2b52f3ff4d33b25ffc06b26f53d5  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-215.mid
+0b2db7c31de2538ecdfdba520d43bdc789e5f29fa1a6a504168d57b51606861f  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-216.mid
+681e5dfb98e175c1d0ff0436760ecd638767a5890d6cc481944379239ec11291  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-217.mid
+3bc1383af9ddd95dee277ad9e3a2ea360a867651818908c2a8a80b8ad5c72f1d  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-218.mid
+725de542bccc7afe6210a86e8a077981502c051b9729d363dd75608efeba8bf7  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-219.mid
+21ce1277facbdf00286eb98f658299b7fbdc23cfcbb2bf3afd283cc2044fb53c  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-220.mid
+82cea86b40f2b1183bb33f5424a220f7f5e5cb7292085810456aa6fde1ab645b  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-221.mid
+3528297260d0fbccb71685ff94cbdf5f90535c142ca165541a58f546582284a1  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-222.mid
+77b742178952353c1018051cef9676fba3f13fcc494fe4a00f92a84e8609110d  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-223.mid
+1ed8ffb537bbf29490dd6b7bc918af9a937f0be2c25fb183f2fd17d16e7aa8c5  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-224.mid
+014b25875393daa9c090dff25bc9f03144a6a5961b10786c9b3dedd64982dcc9  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-225.mid
+8f61dbd9abbb4916b1ad737942b38b96fa73b9d8d64b2496117e5ddf7cccb91e  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-226.mid
+e4e3221229569856c54b32a8efab84b2efd653a3123b77e9dc6e0a4454e520c6  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-227.mid
+f5bba74dcd3aef9011c9243d1ec55743ddf72d601de2f225fc17768ea349aeaf  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-228.mid
+08750a020d0efd7e78c4d1010023bc8e083c6e990f5364c391ae58eba4c1e343  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-229.mid
+5bd4f0f7f9cb20e142c7db1f46dee685a382ccc6e6b4caca3b77f94e9995f84b  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-230.mid
+3e356b42339770f38ac7cc9a31e656a9a91833010f53472098f21e740f682c61  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-231.mid
+90892bd1277f61cc896a2d734e1e41e2af1ea17ef907827a6c0850ab99d45f04  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-232.mid
+a06bd760e3f2e761f1683d44addf6bdb19399acacebdf2604cd0a5b79dafe967  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-233.mid
+b868ce15986aeb4a9ca4539af8ad2967de60ecd093b2371c1751f0c403533c4b  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-234.mid
+6d9719d3a0e476c443c7408f75d0b1aa7079faae8aeeb50ee4f843cdad990510  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-235.mid
+0137965a4c82d04517d916c32cd1b7629a8465d4473ccecda5f2160ba7f2d47c  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-236.mid
+8fba671d7b55332f9324a7307ef8e2f8406c918028b1c3e776b5c8a228457c57  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-237.mid
+69ef6414f011cb6d7d23d6e934eb1e3fb2ad028693b00ff6cf34a9fd4a07c55a  ./grooves/Rock/140 BPM fill 4-4 halftime - drummer1 session1-238.mid
+9e228da9c6decccbd45936b52eb97be5dbd0c48345ebf2ae58d724cae083b573  ./grooves/Rock/145 BPM beat 4-4 - drummer7 session2-64.mid
+7d89d6e0c7f8da6dee13c4eb9e05a18fc3c7362525bbc8b8908df86306c6ec82  ./grooves/Rock/145 BPM fill 4-4 - drummer7 session2-65.mid
+f4032dc6f40fb853cf29e0d1ff47f7285e2b20f4ccc99c61d59ae3b564cdad88  ./grooves/Rock/145 BPM fill 4-4 - drummer7 session2-66.mid
+f77bea63814e12d61b46960d37463118391133054178f0d8f20c1060f0761efd  ./grooves/Rock/145 BPM fill 4-4 - drummer7 session2-67.mid
+b835078cf673de0dd9daefd415c040f88dfd52518e43f0d7fb1c0e559716a22c  ./grooves/Rock/145 BPM fill 4-4 - drummer7 session2-68.mid
+3f8ccdc73128aa4f850886e62dd51b5732409f660c80d16fbc5caf4613a8dd90  ./grooves/Rock/145 BPM fill 4-4 - drummer7 session2-69.mid
+92f1e5270245297cc6de380a9571613bda949ccb353cb8a195a0d0cb9af40136  ./grooves/Rock/145 BPM fill 4-4 - drummer7 session2-70.mid
+dbf04463e39b41880a89cd9903b27fb7dd9da10b76d3d390c416eadc14c66b74  ./grooves/Rock/145 BPM fill 4-4 - drummer7 session2-71.mid
+4e09a0ed0e0d3a3d05373ccc4a6799542a622fbffd6bf52ea3c19e1020325cf0  ./grooves/Rock/180 BPM beat 4-4 - drummer6 session3-5.mid
+37c3184bffae1926ccbf2389f7c05a2c1e89361e8a42b32b18d1e5210b913dd1  ./grooves/Rock/190 BPM beat 4-4 prog - drummer1 session2-110.mid
+82a043172aa87ce94aab83a4aeeeb48c843b6d94610ce06eb45dbbfd3d17c5a4  ./grooves/Rock/200 BPM beat 4-4 rockabilly - drummer1 session3-3.mid
+05706ccb3c0088c84b02dead16501772d487deb4fe59fc1746a304ed6d1ac581  ./grooves/Soul/080 BPM beat 4-4 - drummer1 eval_session-4.mid
+27334cd175427e19730d055727f130556178bccd0cb4210f29e8b477ff2f89cd  ./grooves/Soul/080 BPM beat 4-4 - drummer5 eval_session-4.mid
+360b162635cc1ebce16107d06ac17ad1e97ab4034555de36e0204f2e2fdbe014  ./grooves/Soul/080 BPM beat 4-4 - drummer7 eval_session-4.mid
+48e301d293f57aa82d9f5c8ce0f45901efc61f01a6558442ecf1582815a8a0ba  ./grooves/Soul/080 BPM beat 4-4 - drummer8 eval_session-4.mid
+ea5fbefae1c925c192ba84affe836d78fab7c2905ab92f5c2c89a20cf992fe2e  ./grooves/Soul/086 BPM beat 4-4 - drummer1 eval_session-3.mid
+2be32e5e5b0cd20d6d1fd5639c7f385322aa6a1d0c662d7a6d9d6a59dc28748e  ./grooves/Soul/086 BPM beat 4-4 - drummer5 eval_session-3.mid
+4f3b84815e9f60bfbef4d2f2c14c2d91dd88c7415f7f86990f275efaa1956dfc  ./grooves/Soul/086 BPM beat 4-4 - drummer7 eval_session-3.mid
+bd8fb1675502bff4f71b2e8e757f36879e362b94ecda7e9c8bf6bba6bbb35a08  ./grooves/Soul/086 BPM beat 4-4 - drummer8 eval_session-3.mid
+8cdb4f460984f0b69bd3a94fa9f5a5e4587670102df577706df2bfe0640befa5  ./grooves/Soul/096 BPM beat 4-4 - drummer5 session2-11.mid
+0d4cde13ccddebe2d1819066861d3b8adbb54ab582f0df17a1c61449997bd7f7  ./grooves/Soul/098 BPM beat 4-4 - drummer7 session3-151.mid
+d303aa9c40aa3d6b5ef4be6ddbe9733c3aa82f8428bf56a7e64e9e54685d8c41  ./grooves/Soul/098 BPM beat 4-4 - drummer7 session3-159.mid
+b781bb79fcfc242f0d319de64e70bf7a49f66a70ccb6c74388f77b8aab6f4a3d  ./grooves/Soul/098 BPM fill 4-4 - drummer7 session3-152.mid
+da27b4288858e56064d8aac2e2c3a33f9da45115d6cb5b041b12c1bca189d1bc  ./grooves/Soul/098 BPM fill 4-4 - drummer7 session3-153.mid
+ac9d1a01f014f18560f68fd11c27eb3628db1baa7ee52be1b3550d798599c45e  ./grooves/Soul/098 BPM fill 4-4 - drummer7 session3-154.mid
+747d677bd9cf441cc8c940a49c4b700b966d4593b8a267a915f0014a64c94cef  ./grooves/Soul/098 BPM fill 4-4 - drummer7 session3-155.mid
+758130b45cbbfed4502d63d3de861710367a918263c81b07b8dfa5b260bdc832  ./grooves/Soul/098 BPM fill 4-4 - drummer7 session3-156.mid
+ec277125e0356c2254c4db0b0b1009b3f8db62b4a9358cfe18131bdf690fa37a  ./grooves/Soul/098 BPM fill 4-4 - drummer7 session3-157.mid
+52cdeb6bc4b32c0c2eb1d6057ad845aa26983c5bff124d010428f95ceb77e071  ./grooves/Soul/098 BPM fill 4-4 - drummer7 session3-158.mid
+2bab54ae3e51d41d917aaa083267c3978871bd75b331751bb8fea981528d4e61  ./grooves/Soul/102 BPM beat 4-4 - drummer1 eval_session-10.mid
+74d8c99fc98a9addb8a6e731eb14dcca97696c6af7ae6e44bda7cb7ee4bd6031  ./grooves/Soul/102 BPM beat 4-4 - drummer5 eval_session-10.mid
+eb7b0ce58d51d8c20904aaf9f885dc83354a44984e3095a2d2d3e2f6642439c2  ./grooves/Soul/102 BPM beat 4-4 - drummer7 eval_session-10.mid
+703e028340709e9ac50fdeee16b7cf360bdc6ec1530d4fec3a5bb48c16aa780e  ./grooves/Soul/102 BPM beat 4-4 - drummer8 eval_session-10.mid
+d6998bc1c76e2d00069e1f54b0a2f796ee3b65d11c4e3f5d7fa7ba0e07c5f16e  ./grooves/Soul/104 BPM beat 4-4 motown - drummer7 session2-106.mid
+308139435fdb7be547479f9571dd2dd487e35417748dcad0c51a4ab727a0ebc7  ./grooves/Soul/104 BPM beat 4-4 motown - drummer7 session2-108.mid
+b7b276e8953f14a4a33f2b139f7624458ca1ec1fb0426b3bb56e72c4d31a2908  ./grooves/Soul/104 BPM fill 4-4 motown - drummer7 session2-107.mid
+bc3c4536731604326569468812e023d6a01d888886b16ee0621a4f42f2921210  ./grooves/Soul/104 BPM fill 4-4 motown - drummer7 session2-109.mid
+779c2c68fcf4f0e3561ae6c5f3b759fd5571b88e602f2f496def0798852c9e28  ./grooves/Soul/104 BPM fill 4-4 motown - drummer7 session2-110.mid
+c1aa6c0f60ea7005981837f1b5ec61697692c2cbbe354eb45bc45e9619143542  ./grooves/Soul/104 BPM fill 4-4 motown - drummer7 session2-111.mid
+0d8d0ce0656541ed589b06b017284c987084707e2255555283cfaeb4aaeea055  ./grooves/Soul/105 BPM beat 4-4 - drummer1 eval_session-9.mid
+03b755ab8f63cc1bea16756bb1cbb8f8057442cd5d63a1d16ca4edd9317a2318  ./grooves/Soul/105 BPM beat 4-4 - drummer5 eval_session-9.mid
+09fbbc2705ea2171c44d077fb05ff5e3a2fd9beeb35fd2364d22e292817ed53e  ./grooves/Soul/105 BPM beat 4-4 - drummer7 eval_session-9.mid
+4d697b39ab892e650956e3c6f8d26fc84e07d2840fb84c84cefd286c4dfb9f45  ./grooves/Soul/105 BPM beat 4-4 - drummer7 session3-130.mid
+3435c92ebacb4694ab430b2a5e2c17c2821513f114fdf5da48df725b86459a27  ./grooves/Soul/105 BPM beat 4-4 - drummer7 session3-131.mid
+be6ef0b42f80c39252638c4fd1930fc46200122ee7f4b73595a128bb0e38134b  ./grooves/Soul/105 BPM beat 4-4 - drummer7 session3-132.mid
+9012975d5093c178f5fcb6031abfcc950dcafca2759cc64f6bb7c2df5124b40e  ./grooves/Soul/105 BPM beat 4-4 - drummer7 session3-133.mid
+903ca3084702687b315dbdc4ccd4360d60c8996335d0f808e679399197873b1e  ./grooves/Soul/105 BPM beat 4-4 - drummer7 session3-150.mid
+c42924ca4dbad66cf1e3dca24c421b80c2390c536a4d2eea6e70a70401b0f0ce  ./grooves/Soul/105 BPM beat 4-4 - drummer8 eval_session-9.mid
+90d8c4726b095cbbe9bc2e9801445fa356631dc9980592051f89675a84cde6a3  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-134.mid
+48b67480376eee6508b6f778788557d81b26b51dbdd50f67c3d45421347c18a0  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-135.mid
+d14d2d2adcf08c3beeffc849c8e4ce7d6c1736975ebc2c38b92a6b21e98c5f8b  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-136.mid
+74062ea664d5dbc0033e45f2aa63a2b8e4df4cacec8e7559c1ba01c4ad96a17d  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-137.mid
+b9f3614f107ca53950a9056076f32d1dca1852007d7bc7cc139f0cb81fd63826  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-138.mid
+1195f533b5a686afda2d6767572aa6221788d1df56e47e51dfe4800721b09b32  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-139.mid
+09660ac2f121f264032ddcf9106f937f1578a572d1b96b248908a567377413dd  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-140.mid
+a12b1db683f4d8382d63a3b414447876c0f1aaa69b8eda61b93d188483649378  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-141.mid
+91ff66e043aa7da262d9522e36e1774d2cbda526832e11e84e883ecbd0bbb783  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-142.mid
+dc6e6a2b1ee0f25abbe5444cdbed5b930e560254b6e12f54f72b82763eb78a6d  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-143.mid
+0e70203d908afe05d83a472e490d3d945d0ddeec899d308f06940e6f19411392  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-144.mid
+82123776a74c6f3c95c74a73721bb60c7b0c7fc8d80b75e370bf808b42696bdc  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-145.mid
+ff622ed4b0dc2a20e6081374ce3276d1c94875e583c6fdba0ae411b0d0a88e39  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-146.mid
+ae68333591727d0dfde472cef619a1c4d44cf17b0953f269e122bbf7faf98c22  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-147.mid
+89936fb71f413e4877cc093ebc2e7350bca34c5d09a9bcd14cee77b4c2980afe  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-148.mid
+b19d0c2b85f31a14a3c33a92068987523bd14e2804118d8c0683107c235c16a9  ./grooves/Soul/105 BPM fill 4-4 - drummer7 session3-149.mid
+310e0c9af0407b125ff92c6ddd807ea3b48f78aca2b12ffe17c5453ca6110e62  ./grooves/Soul/148 BPM beat 4-4 motown - drummer7 session2-54.mid
+97ead2ca453cc74409b10babdfd9b125b46a65048a207e8bdf61c566fa80141f  ./grooves/Soul/148 BPM beat 4-4 motown - drummer7 session2-63.mid
+a58b14f463422be892649ac589f21b92a33e6704046bc8250715a3255fbb44ca  ./grooves/Soul/148 BPM fill 4-4 motown - drummer7 session2-55.mid
+a243a31530dc13d70fcbb479de4169dc041a21a1ee3f6b763703488b66f72a04  ./grooves/Soul/148 BPM fill 4-4 motown - drummer7 session2-56.mid
+e4b0e6d7f584547b3606d80d9ab7806f0d4126227ccf0831c0fdecc5da9c48a4  ./grooves/Soul/148 BPM fill 4-4 motown - drummer7 session2-57.mid
+81bdb7b0b7356bc36504b6953883d0e08d269b56d2aab0c296fc685960b2f2c9  ./grooves/Soul/148 BPM fill 4-4 motown - drummer7 session2-58.mid
+ffd8b145178dd6ebf78ebd86dcc552851108e39d6bb6239198abdf93ed973a4e  ./grooves/Soul/148 BPM fill 4-4 motown - drummer7 session2-59.mid
+089a1eccff22d11db640089d22e481ad78db7f4a60ceaeee730ba5f7f97ed83a  ./grooves/Soul/148 BPM fill 4-4 motown - drummer7 session2-60.mid
+281fa6cbd4791f7272fc5b187ba3289374173ea42428b89053d2af88d68ddc41  ./grooves/Soul/148 BPM fill 4-4 motown - drummer7 session2-61.mid
+48a801184e7d90ef64dc6689b3381c122843f8dfb58224a28be99defbe3a181b  ./grooves/Soul/148 BPM fill 4-4 motown - drummer7 session2-62.mid
+a15040ef107941a20d1cf28b22c3806429eff3966d54dfc5b2b11ea45b9219c4  ./group_bus_lib.lua
+d9fc6e8e19492e5ce16dbf42430601c51dd0b4e662163d7bd7bbe6e9edb8743b  ./headphone_lib.lua
+43dcbd9a4029e7ed3fc196336945c99fd6525da4e13816de016acf2411f18e98  ./help_lib.lua
+fd585c544c2fa19a7bfd6380e746a7ed0b6b278642a19495f4512e65b5ec0c7d  ./help_lib_hu.lua
+d4e5d839bd2c1ad16992a903e47e9ad668e253d2bc3759bc0f2591f06bf3370a  ./helpers_sign.sh
+f501a2904050f350d640bcd8266caa1f85f41c1bfbd445cfaf17e4bc7ade62d1  ./img/flow_logo.icns
+c0aafcbbd4b088ca0f345338cb2c5500290b8ced97a36a0157a1f5b6c2758a75  ./img/flow_logo_256.png
+e21563d7d3ecc243fbdae89f1fa17d69d672f3bd549d9bb164d5827df9eb5f13  ./info_lib.lua
+de6ebc15ebdfbc98a69cc4e6d31ae4f98b48cd1ae571af52de3013e6a24b6c5a  ./info_lib_hu.lua
+e7b5bfdbf7b1cb5b65b5eddcfa25f1bb7f7b4173104baa2c6a16e8bf4052f345  ./insert_lib.lua
+11ee23be443794ac3044b20621d5a4c23b7df25f407a509b6749de7a432c9560  ./keymap_lib.lua
+de3dc8024ac9e42c739d75008dd0db90596744f5364746820bcf9c8ab1259ff0  ./lang_lib.lua
+230dda96e5406739b3a0dffaf7e88dbacbdd484f3ed6d9d49dc4cd19de33ba93  ./learn_ui.lua
+337283594e6e38057f09ebd2935967a5f634180fe51a6b0105df2f53d0166196  ./listener/ConsoleListener.swift
+b1c7602b1a688d64a9c9f4922dfec7aa4daa3d8e4dc8c9b96aa0f3ce1b844fbf  ./listener/Info.plist
+f87928f97d534a25b97e379e5bd5a118239b1fa3f4db9c06132397f47b3c7c6b  ./listener/build_listener.sh
+0cf60d28779da1b4ebb3f8fb6417ad3fa80b20a17abf03035a122b9a40dafff1  ./look_lib.lua
+2f311b5c0263555c2f1c5208aeca27b8d461c38612aa943395c3ec1c0401c753  ./maker_lib.lua
+a2795ccf3be74065a03977bedfb532cb62d4e79673f61d9d1df914cf206261fa  ./manual_fetch.sh
+a62c766942ffa5418c18ef8ca1181cd0d2f7d0d9e0438367d48f78db7128530d  ./manual_lib.lua
+6b7e489a3ce0e3a399b83d138c0552c1acc6725e94c15a7b56a109f64fbe46cb  ./manual_read.js
+1d60d6a9925cda36a9baf8681d8b864b247c7f4e91d4c69f9fdb8ccde618c485  ./master_channel_lib.lua
+6e2776864664fedd28b021f13b7be6f214ef07c532e64d7aa195ad8680de5f2e  ./micfig_lib.lua
+25f5062780e4aafb3a2685bbd3991042e039282f38a5842d67a38a59788fe6fb  ./mics_lib.lua
+aa2786ce31f374c9fd152b3b411a443d93a44a744e736d2b63e16be6192fea3a  ./mics_lib_hu.lua
+7f4bafcb153f7e2015b8ab762df1647bb0f9b4f9b0cc4f7ecc065908096969b4  ./name_lib.lua
+74d5ad890feae19cda3f94dfb369dab5a5a2102cda15e10715f3d2d597457f0d  ./notice_lib.lua
+7eafeac6ba38e906d1f7ab432e5a66871e1a551722ae5e466122036a90562c1d  ./playlist_lib.lua
+f4f8ebf0eff9f1426d980b71319837b3fdb32bdafd80a5b8e1cd265c93fccc19  ./plugin_info.lua
+50e7e6a61ed1e419f6a18acbebff4c959171d79ba92241c467a5686e90bc5398  ./plugin_registry.lua
+527f7d9deed3f2170ab1df14b58d5ff63d07347a321a03be45a017a64ba7ee7e  ./plugins_lib.lua
+5c568bb7d91a59a4c1a4916896e36138852ace17515910a2d0f962f51dcc1168  ./preset_lib.lua
+64492d61b34e065dbff8f239647a9d707832e2c2afd5c82e3e095e7c380401a4  ./projects_lib.lua
+90e323c0daf104b6bdb4795057f51cc37482ae3a6e46eed4135a60d55ffa897a  ./quick_lib.lua
+3eae7f56421ca9597d83565a7b282e533573f83f37616b30070cb02a80f6c476  ./quick_lib_hu.lua
+4beffbd15118aa43c7b6fc535fd1a7b2ff33bed1d34aa5eae65d55789bcfecef  ./rea_ui_lib.lua
+e7e8abd19294b68d234fe53a187e68bad7737489334cd5c08975b7444166d926  ./reaper_update.sh
+e31a96b7f9cdfc178017b4a0715019e33fc79f65076277e7a5aea9ba3586c1be  ./release_key.pub
+200cd2103c4bd3c200468d60e3d0305d93ff74ac6dfd0cd1acead08d096ce832  ./release_sign.sh
+96b45527150ca3be4f1e4480948dd36ed00b8a90ffc63f1dbf344f51a9c2fc48  ./report_lib.lua
+ddb3ac41e3986b511ef11cb66b72b2194950202991f85da4bdb5152b8b87434b  ./restart_reaper.sh
+f387e91e831b5ce824812f33d23307580b8aaef1b8770bf816e41005a06a25c9  ./reverb_lib.lua
+7c4e45eb4f4bc771358cda7ba162bad9aed9051d216cfa18b572637469ec5010  ./selftest_lib.lua
+dae1c8c1bcb4006b422c39e85bfbc6759f061d3bcb94b332d4775cd0a106d2ee  ./setup_lib.lua
+88fc4c429c4eb9a356741dee900df83244c7858bbcda2cc36ca8290586852237  ./sidechain_lib.lua
+ee8a4584699b66f9928ff65d1e4001ea515f7cae888f971a25d9dfdf08123a07  ./signed/ConsoleListener.app/Contents/CodeResources
+b1c7602b1a688d64a9c9f4922dfec7aa4daa3d8e4dc8c9b96aa0f3ce1b844fbf  ./signed/ConsoleListener.app/Contents/Info.plist
+dcdc2c9a2002dde37f6c9494d6172f11e3651ee3c7334a98db37f901b6983f10  ./signed/ConsoleListener.app/Contents/MacOS/ConsoleListener
+6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b  ./signed/ConsoleListener.app/Contents/_CodeSignature/CodeResources
+6310ea50a52df975fe45826b7ec0f2a834d660a4d9a061521c760e6d745fff39  ./signed/SHAS
+3f9a985c0509d0e05fa378cb6e95c99933d5c1a64458a76bad0fd3f99d86872d  ./signed/TEAM
+9caf270d71853e3f68ec38b9da649d6b8edf4efddb6fe70cdd01dae35878a4a9  ./signed/flow_ai
+af45fbfd6e4e4b85742c6ed9ccd0a79cdf1aea63252a3ef07e37988e94c0f64d  ./signed_lib.sh
+6af1e2b5b96f777141a6fecf20c22332877bf281179d2ae68f822146fd3c641e  ./skin/hw_fader_108.png
+24f1e950e81a9165e20eaa0978de4730d45d8a9a712cc9dcf7075b1f2f3f0439  ./skin/hw_fader_144.png
+ad294368cce9fb1f3291ed0df0b7348bd85c90b058967b43ab6063a3de68d1eb  ./skin/hw_fader_36.png
+8fc40f2612e118eecce02b314a2dd524f2bd3c58f245f33150a6073059e87d10  ./skin/hw_fader_54.png
+00941fad34fee1658e9be96eefb6675402708d6f04876c585201dda1d8b2b0a6  ./skin/hw_fader_72.png
+cb1a046c71f991fb8a3b3bddb66271123b9f3596dfa565c5e4bfa2020b2306da  ./skin/hw_iylav_100.png
+dd8c48b29a754953ff18dc4a062b52fbb133b2c996f770cb3d8139c7f6eb8ed7  ./skin/hw_iylav_150.png
+bb755d56b729e9966a1c6430352f8957141b65db08029f8eeec2fbe481da7580  ./skin/hw_iylav_200.png
+14aaffce89ef29b338fec2903086f05ccc6e418760a0c09b5b3855f506003eb4  ./skin/hw_iylav_300.png
+9c1fa6bb6d9f2143c8faae35cb56b2367e9b7272cb8c6d55458ead364ce97724  ./skin/hw_jog_128.png
+3c191047f460825c05099b598c9625ca2caeee9c66da717add6d6647709f5837  ./skin/hw_jog_32.png
+b3324838b5c9730d9d9980a01ee72f87fe7800a524d5694bba90a0f12a42ab0f  ./skin/hw_jog_40.png
+2fa774aef3701eb45feeae325e4ee62dbd7230fbbf5ab4967dae8db93c9be987  ./skin/hw_jog_48.png
+a8071224ffc5a32fe94eed24b8a0f1e967a2aab0460b0372facb2fb24bc50f19  ./skin/hw_jog_56.png
+c53b3d90bae3ebdb3a7da800c8baaf0d65f9b2c2606496c9aba0717d92ac6b1b  ./skin/hw_jog_64.png
+f4c3ec6ad8d7f37e92d4214e0acadf906797fbe670712c292c847be1cd6733d7  ./skin/hw_jog_80.png
+d19e413d10de3b6b7deef4a13566349baa71c2b77a3a48d8a0a92d8203c0e75c  ./skin/hw_jog_96.png
+9b370833428ffbbd4a023388685b0410574058ead5e1d0acc4e8463c314ef074  ./skin/hw_jogdot_12.png
+f492f2253736677379dafb2ab3e00b8eaf901cb03bb1effe1c9599230cd6fd76  ./skin/hw_jogdot_16.png
+e54e95def77c139ce28353432041b37b890f50483f5a1bde27058c6e5afe560e  ./skin/hw_jogdot_24.png
+be2b702973adaf0fbcb899af02bae1851997d5498525a890578e032ea8334364  ./skin/hw_jogdot_32.png
+244e7ce1f3d626cabc193cea3e8a5a7ab3e14f6a1f87354f503ee52a8b1faf92  ./skin/hw_jogdot_8.png
+cade162727b44e6ea94fce7bd1afede7e50ed797a9dbc76bf604625f8e4c1690  ./skin/hw_key_110.png
+2ab914f51b88132940f6ed7753c4a05b1373277fcafefa815e0ac12cc1c508b3  ./skin/hw_key_36.png
+24b78ff73e0e0ad671d4a0cff9eb405263a8510ff6eb46ea5439cc95d2170bf0  ./skin/hw_key_44.png
+52dacd2b9fa2abb2342cc8560e1f145707058283bb443016706eee458b64b263  ./skin/hw_key_48.png
+a066aa1d15720682c217de87a1e59245f59187a2b4a309e81972e45c96005c40  ./skin/hw_key_56.png
+f7b055377f939d4f32ac6d4889624c8a2478bd3fe420d3100b2a085b85a4805c  ./skin/hw_key_66.png
+bf63f4a4e48c8c54930d8db5d6b5cfca35437c50aa668ce0cbc48e45d2473a09  ./skin/hw_key_88.png
+c4be858d5eaa6f5015aabe9cab5eb53a2021334d2cd83c2300d2adb64910d1f2  ./skin/hw_kico_110.png
+8af2225f127c21879e038f57d0677b8af7fd32e888213e57298e34d1cb143737  ./skin/hw_kico_36.png
+312b3c8348433f4d901481d53cdfe0185849320dfd7e48527a8516e106246c57  ./skin/hw_kico_44.png
+25061a8122d72f63acb6ff76963af08e82fea0f779029d1fde172d84484cfcff  ./skin/hw_kico_48.png
+ad4f10e2844639bb1660dba40b1e0db1ffa4cca903d112b4a9a1488d3fa723e1  ./skin/hw_kico_56.png
+4d08b77e85f6e8ba068ea7ec08df368e92f7044f130132c27276b1fe02d668bb  ./skin/hw_kico_66.png
+60b7e332b04734a69ef8ccfac5b9caa0493471374008def82b6e0edc8f0c45d7  ./skin/hw_kico_88.png
+cb0a8dd40e269e6d10ee43d9aebf603d2af56f680a2fabc2dced8d542d1eb818  ./skin/hw_knob_128.png
+7eaf104a4eeec34fefca99a81e9f6c48940c986ad6035398fca9cabe3b629133  ./skin/hw_knob_192.png
+e12a0df1e77ed6a78570a3865774aadf46289ee615a807d123e68c3a174997c8  ./skin/hw_knob_256.png
+316ec8502c0d1a4e8bd79ad1f6e36aef258b2b8e9476f2f591efbbe7eb4d1a99  ./skin/hw_knob_32.png
+bbfe229e6380a2f999ef5cf8af95df4f5314ce7a2760cdbf42d67e28d2254cba  ./skin/hw_knob_48.png
+8748b75d942bb9942edaacd9eae0fdf5de7f445a122920288316cb0be82f43fd  ./skin/hw_knob_64.png
+ad262fc55e7eb07bf1266e29fc3075187d2473807aba5bff0ca1ad7691777390  ./skin/hw_knob_96.png
+27c3fedcb3900be5e19e186cf08ec69e1d578888c814b5a7ce3dde5e466c1a9b  ./skin/hw_metal.png
+3f9bd69127a105b19a1fcf47d400b6a39c9d9246bc39a370f0941c99a6834a79  ./skin/hw_nub_128.png
+03b8f5dac19649e697775a9d1d810deb6f06b62dd3656fe1b5b8f73b806fdfcb  ./skin/hw_nub_32.png
+fefcbd06384e9e4f3a06e83ed21e004234308a3249ecfe952a32387d4bf43def  ./skin/hw_nub_64.png
+7d347edfb9110dd38a35eefe3f955e984f4f15a5dc6454d3e55266da4fa2e48c  ./skin/hw_screw0.png
+8bbeb4f673d913d08032be05b52761f4461f020d81db21d122478a34d4dcf11e  ./skin/hw_screw1.png
+8bfdf27422096b6d58ee8be81b40bf80a77517f3c38fd591f45bfe30b21b0571  ./skin/hw_screw2.png
+15aca39015edfeca2b115676527d2011726a9b28528eff369b59a06b94fed0cf  ./smdrums_import.lua
+1e7da36fba7c66ce0d3424c178b7ca0638bb98ea1d1e89e0419fa377144514e4  ./song_lib.lua
+814cd0f29a82f51d584b602643ec3f479001941a4eb8bbe153874fb87a4d5fc0  ./stem_model_lib.lua
+b1dccc7d516c8de6433f10471847586a210bad9e63a7dac02218f057d2fbe522  ./step_lib.lua
+dbea8e32ba2185000b2a09413d07d53e81672c66d183855dc45e51ad5b2659e5  ./suite_download.sh
+6ebb5cd0bfdaf0ce1683098e9f145e3bea78b3ef29689100dbdb421f23fa35c1  ./theme/Console_Modern.ReaperThemeZip
+5749785c8bdefafcb5d798270ed0a967036fe2ca63dcedade1627565dfef81d2  ./theme/LICENSE_LGPL-2.1.txt
+23000b0e7065d755adaeb4e1de4b8b6f6141bc4b3efa5961fcdf44b23d4a493a  ./theme_lib.lua
+2585a784ae0c92cd76be204981aa0c1d8f46764bcbd7c8b3eb868b97a00ead98  ./tips_hu.lua
+167de98e6159346c622f0f2e14355717891da4efb58a53d6166efd360889a1da  ./toolbar_lib.lua
+d226cfbda8acae88f4d0b0e388ce85c9fced432978024e7babf604e55bb9de95  ./track_delete_lib.lua
+02efeaf872689953eb342ed9437fd038fcdab3b7b4b395292225ca63ccc4f12b  ./track_lib.lua
+03db6f816b8842883ea6e2158a3624eb7393fec07ebabd9db16f795a2954eea3  ./trainer_lib.lua
+685980ed9798ac34431fc4c1b8ac3e00b1a060038452a789bb8486ed1048079e  ./updater.sh
+98581773ea0a9131c30348076549a7871d8689ebcd8c9cebbe0d0526f6807950  ./updater_lib.lua
+72b09de7d7f920783798b2d12f43be3b9fb85163c339e105644f9207b240e98a  ./wiki_terms.lua
+5098028d650a7422ec496b0aa0586c2509eed00c5a80f12d495c59ac06e3e9ab  ./win_lib.lua
+b10b980dad0305d1c71a9325a2753951ddd6395af40dbe371aa499b6a6c219f8  ./window_lib.lua

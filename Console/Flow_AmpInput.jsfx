@@ -1,0 +1,90 @@
+desc:IYLAV – Amp Input (sets the guitar / bass level an amp model expects)
+slider64:0<0,1,1>-selftest
+// Sits in front of an amp simulator (NAM / Gateway or any amp plug-in). The Console's AUTO GAIN puts it there and
+// switches Learn on: while you play your loudest part for about 4 seconds it measures the peak level and sets Gain
+// so that those peaks reach the target (default -14 dBFS – inside the range amp-model makers give (-18 … -6 dBFS), with headroom: enough drive for amp models, without lifting the guitar's
+// noise too much; up to 0 dBFS for the hottest amp-sim calibration). Amp model guidance: hard playing near full scale (Neural DSP, NAM calibration notes); an amp-sim
+// "learn" feature that brings -12 dBFS peaks up to about -4 dBFS (TSE X50) is the same idea.
+// Part of IYLAV AUDIO – Extension for REAPER (licence: LICENSE.txt). Zero latency.
+
+slider1:0<-24,36,0.1>-Gain (dB)
+slider2:0<0,1,1{Off,Learning}>-Learn (play the loudest part for 4 s)
+slider3:-14<-18,0,0.5>-Target peak (dBFS)
+slider4:0<0,1,0.01>-Learn progress
+slider5:0<-120,0,0.1>-Measured peak (dBFS, from the last learn)
+slider6:-90<-90,-30,0.5>-(retired noise gate)
+// slider 6 does nothing since 1.101.480; the Console reads it once to say so
+
+options:gmem=MasterChannel
+import flow_look.jsfx-inc
+import flow_ui.jsfx-inc
+
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+slider64 = 1; sliderchange(slider64);         // IYLAV self-test: the code compiled and ran
+ext_noinit = 1;
+g = 1; gs = 1;
+lr_on = 0; lr_pk = 0; lr_t = 0;
+last_target = -1000;
+
+// what the controls set. REAPER runs @slider when a parameter is changed from outside (the Console, automation, a preset),
+// but not when a knob in this window writes it: then fui_changed is set and @block does the same work (1.101.469)
+function fui_apply()
+(
+  // moving Target peak after a learn: the gain follows at once (measured peak → target)
+  (slider5 < -0.05 && slider3 != last_target && last_target != -1000) ? (
+    slider1 = max(-24, min(36, floor((slider3 - slider5) * 10 + 0.5) / 10));
+    sliderchange(slider1);
+  );
+  last_target = slider3;
+  g = 10 ^ (slider1 / 20);
+);
+
+@slider
+fui_apply();
+
+@block
+fui_changed ? ( fui_changed = 0; fui_apply(); );   // a knob of the window was turned (1.101.469)
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );   // IYLAV self-test: tell REAPER the code runs
+slider2 > 0.5 ? (
+  !lr_on ? ( lr_on = 1; lr_pk = 0; lr_t = 0; );
+  slider4 = min(0.99, lr_t / 4);
+  lr_t >= 4 ? (
+    slider5 = 20 * log10(max(lr_pk, 0.00001));
+    slider1 = floor((slider3 - slider5) * 10 + 0.5) / 10;
+    slider1 = max(-24, min(36, slider1));
+    g = 10 ^ (slider1 / 20);
+    slider2 = 0; slider4 = 0; lr_on = 0;
+    sliderchange(slider1); sliderchange(slider2);
+    slider_automate(1 + 2 + 8 + 16);
+  );
+) : ( lr_on = 0; slider4 = 0; );
+
+@sample
+lr_on ? (
+  a = max(abs(spl0), abs(spl1));
+  a > 0.001 ? (lr_t += 1 / srate);        // only the time with signal (above -60 dBFS) counts
+  a > lr_pk ? (lr_pk = a);
+);
+gs += (g - gs) * 0.002;
+spl0 *= gs; spl1 *= gs;
+
+@gfx 440 300
+// the panel in IYLAV look (2026-12-20)
+fui_begin(440, 300);
+fui_title("Amp Input", "the level an amp model expects");
+fui_card(14, 40, 412, 168, "INPUT");
+fui_tip(fui_knob(1, -24, 36, 0.1, 0, 80, 118, 24, 1, "GAIN", 0, "%+.1f dB"), 1, "GAIN: input level into the amp; LEARN sets it for you.", "GAIN: bemeneti szint az erősítő felé; a LEARN beállítja helyetted.");
+fui_tip(fui_knob(3, -18, 0, 0.5, -14, 190, 118, 24, 2, "TARGET", 0, "%.1f dBFS"), 3, "TARGET: the peak level LEARN aims for (-14 dBFS is a good amp input).", "TARGET: a csúcsszint, amire a LEARN beállít (-14 dBFS jó erősítő-bemenet).");
+fui_button(270, 96, 130, 26, slider2 > 0.5, slider2 > 0.5 ? "LEARNING…" : "LEARN") ? ( slider2 = slider2 > 0.5 ? 0 : 1; slider_automate(slider2); sliderchange(slider2); );
+flook_well(); gfx_rect(fui_S * 270, fui_S * 130, fui_S * 130, fui_S * 6, 1);
+flook_accent(); gfx_rect(fui_S * 270, fui_S * 130, fui_S * 130 * max(0, min(1, slider4)), fui_S * 6, 1);
+flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 11.5); fui_text(270, 144, slider5 > -119 ? sprintf(#, "last peak %.1f dBFS", slider5) : "not learned yet");
+fui_help(224, "LEARN: play your loudest part for about 4 s – GAIN is set so those peaks reach TARGET.",
+              "LEARN: játszd a leghangosabb részt kb. 4 mp-ig – a GAIN úgy áll be, hogy a csúcsok elérjék a TARGET-et.");
+fui_tip(fui_mx >= 270 && fui_mx <= 400 && fui_my >= 96 && fui_my <= 122, 99, "LEARN: play your loudest part for about 4 s – GAIN is set so those peaks reach TARGET.", "LEARN: játszd a leghangosabb részt kb. 4 mp-ig – a GAIN úgy áll be, hogy ezek a csúcsok elérjék a TARGET-et.");
+fui_end();

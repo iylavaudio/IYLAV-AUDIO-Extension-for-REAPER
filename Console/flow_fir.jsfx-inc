@@ -1,0 +1,39 @@
+// flow_fir.jsfx-inc - the FIR kernels shared by the IYLAV plug-ins. Written by tools/gen_fir_inc.py - do not edit by hand.
+// Part of IYLAV AUDIO – Extension for REAPER (licence: LICENSE.txt). Kaiser-windowed sinc kernels, own code; loops unrolled for speed.
+
+@init
+// ---- TRUE PEAK: the waveform between the samples, 4 points per sample (0, 1/4, 1/2, 3/4), 16 taps each, and a parabola
+// through the three points around every maximum, so that a peak between two of the points is found as well.
+// x.ftp_init(memory of 32 slots) once; x.ftp(sample, lim) returns the peak of the last sample step, 8 samples late
+// (the parabola is worked out only for peaks near or above lim).
+function ftp_init(m) instance(h, w, y0, y1) ( h = m; memset(h, 0, 32); w = 0; y0 = y1 = 0; );
+function ftp_pt(y2, lim) instance(y0, y1) local(a, d, p)
+(
+  a = abs(y1); p = a;
+  a > lim ? ( a >= abs(y0) ? ( a >= abs(y2) ? (
+    d = y0 - 2 * y1 + y2;
+    d != 0 ? ( p = min(1.2 * a, abs(y1 - (y0 - y2) * (y0 - y2) / (8 * d))); );
+  ); ); );
+  y0 = y1; y1 = y2; p;
+);
+function ftp(x, lim) instance(h, w) local(p, k)
+(
+  h[w] = x; h[w + 16] = x; w = (w + 1) & 15; p = h + w;
+  lim *= 0.9;
+  k = this.ftp_pt(p[7], lim);
+  k = max(k, this.ftp_pt(
+    -0.0035718319*p[0] + 0.0083117830*p[1] - 0.0161889048*p[2] + 0.0287305088*p[3] - 0.0489656475*p[4]
+      + 0.0850597147*p[5] - 0.1715339425*p[6] + 0.8997257081*p[7] + 0.2951767904*p[8] - 0.1167395846*p[9]
+      + 0.0640557580*p[10] - 0.0375792041*p[11] + 0.0217424422*p[12] - 0.0117815947*p[13] + 0.0056187095*p[14]
+      - 0.0020607047*p[15], lim));
+  k = max(k, this.ftp_pt(
+    -0.0038988767*(p[0] + p[15]) + 0.0097300542*(p[1] + p[14]) - 0.0196053785*(p[2] + p[13])
+      + 0.0354214810*(p[3] + p[12]) - 0.0606961195*(p[4] + p[11]) + 0.1041514131*(p[5] + p[10])
+      - 0.1978304336*(p[6] + p[9]) + 0.6327278600*(p[7] + p[8]), lim));
+  k = max(k, this.ftp_pt(
+    -0.0020607047*p[0] + 0.0056187095*p[1] - 0.0117815947*p[2] + 0.0217424422*p[3] - 0.0375792041*p[4]
+      + 0.0640557580*p[5] - 0.1167395846*p[6] + 0.2951767904*p[7] + 0.8997257081*p[8] - 0.1715339425*p[9]
+      + 0.0850597147*p[10] - 0.0489656475*p[11] + 0.0287305088*p[12] - 0.0161889048*p[13] + 0.0083117830*p[14]
+      - 0.0035718319*p[15], lim));
+  k;
+);

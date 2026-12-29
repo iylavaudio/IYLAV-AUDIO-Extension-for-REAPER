@@ -1,0 +1,18 @@
+desc:IYLAV – level tap (part of the package, not an effect)
+// flow_tap.jsfx-inc – the signal in front of a module chain, for IYLAV's plug-in window (1.101.476): while a window shows a plug-in of this
+// chain, 100 peaks a second and – for the EQ's analyzer – the samples (mono) go into shared memory; nothing otherwise. The sound is not touched.
+//   gmem[970000] = the code of the chain the window asks for (0 = none), [970002] = 1: the samples, too
+//   [970001] = number of peaks written, [970010 …] = ring of 1024;  [970003] = number of samples written, [971040 …] = ring of 16384, [970004] = srate
+@init
+function flow_tap_block(code) (
+  tap_on = code > 0 && gmem[970000] == code;
+  tap_on ? ( tap_h = max(1, floor(srate / 100)); tap_au = gmem[970002] > 0.5; gmem[970004] = srate; ) : ( tap_n = 0; tap_p = 0; tap_au = 0; );
+);
+function flow_tap(l, r) (
+  tap_on ? (
+    tap_p = max(tap_p, max(abs(l), abs(r)));
+    tap_n += 1;
+    tap_n >= tap_h ? ( tap_w = gmem[970001]; gmem[970010 + (tap_w % 1024)] = tap_p; gmem[970001] = tap_w + 1; tap_n = 0; tap_p = 0; );
+    tap_au ? ( tap_s = gmem[970003]; gmem[971040 + (tap_s & 16383)] = (l + r) * 0.5; gmem[970003] = tap_s + 1; );
+  );
+);

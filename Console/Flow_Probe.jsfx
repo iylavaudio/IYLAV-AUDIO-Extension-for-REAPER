@@ -1,0 +1,87 @@
+desc:IYLAV – Probe (measuring point A–D for IYLAV – Distortion Analyzer)
+//author: IYLAV AUDIO – Extension for REAPER
+// tags: analysis measurement probe
+// The last plug-in of a measured channel (the Console puts it there: track name > right-click > Measure). It passes the
+// audio unchanged and shares what it hears with IYLAV – Distortion Analyzer on the master (gmem, namespace
+// MasterChannel), so up to four channels (A–D) can be compared.
+//   gmem 600000 + slot·32768: the channel's signal (mono sum, ring of 32768) · 900230 + slot: samples written ·
+//   900240 + slot: alive (time) · 840000 + slot·2048: DYNAMICS envelope (2 s cycle, 1 ms bins, dB) ·
+//   880000 + slot·32: DYNAMICS static curve (31 steps, output level dB).
+// DYNAMICS is measured here, sample-exactly against the channel's own IYLAV – Test Tone (same slot): the generator
+// tells its sample clock (gmem 900500 + slot·8), so every output sample is matched to the level that went in.
+//   STATIC: 1 kHz, −60 dBFS for 0.75 s, then 2 dB steps up to 0 dBFS, 0.15 s each; the output RMS of the last 70 ms of
+//   every step (the first 75 ms let the dynamics settle). Twice as fast as 1.101.141.
+//   ATTACK / RELEASE: 1 kHz, 1 s at −6 dBFS, 1 s at −30 dBFS; the output envelope in 1 ms RMS bins over the cycle.
+// Own code.
+
+slider1:0<0,3,1{A,B,C,D}>-Slot (set by the Console)
+slider2:0<0,4,1{Own channel,A,B,C,D}>-Follows the test tone of (0 = its own slot; A–D = another channel, e.g. outboard via the soundcard)
+slider64:0<0,1,1>-selftest
+
+options:gmem=MasterChannel
+
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+slider64 = 1; sliderchange(slider64);
+flow_st_n = 0;
+cnt = 0;
+st_step = -1; st_s = 0; st_n = 0;
+te_bin = -1; te_s = 0; te_n = 0;
+
+@block
+slot = max(0, min(3, floor(slider1 + 0.5)));
+RB = 600000 + slot * 32768;
+gmem[900240 + slot] = time_precise();
+gslot = slider2 >= 0.5 ? max(0, min(3, floor(slider2 - 0.5))) : slot;   // whose test tone this probe measures against
+gb = 900500 + gslot * 8;
+// the generator of this channel: alive (written this block), its mode and the sample clock at its block start
+gen_ok = gmem[gb] > 0 && time_precise() - gmem[gb] < 0.5;
+gen_c0 = gmem[gb + 1]; gen_mode = gmem[gb + 2];
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );
+k = 0;
+
+@sample
+x = (spl0 + spl1) * 0.5;
+gmem[RB + (cnt & 32767)] = x;
+cnt += 1; cnt >= 1073741824 ? ( cnt -= 1073741824; );
+gmem[900230 + slot] = cnt;
+gen_ok ? (
+  t = (gen_c0 + k) / srate;
+  gen_mode == 5 ? (                 // STATIC: −60 dBFS held 0.75 s, then 30 steps of 0.15 s (5.25 s cycle)
+    tc = t - floor(t / 5.25) * 5.25;
+    step = tc < 0.75 ? 0 : 1 + floor((tc - 0.75) / 0.15);
+    age = tc < 0.75 ? tc - 0.6 : tc - 0.75 - (step - 1) * 0.15;
+    step != st_step ? (
+      st_step >= 0 && st_n > 100 ? (
+        v = 10 * log10(max(2 * st_s / st_n, 0.00000000000000000001));
+        o = gmem[880000 + slot * 32 + st_step];
+        gmem[880000 + slot * 32 + st_step] = abs(o) < 0.0001 || o < -199 ? v : o * 0.5 + v * 0.5;
+      );
+      st_step = step; st_s = 0; st_n = 0;
+    );
+    age > 0.075 && age < 0.145 ? ( st_s += x * x; st_n += 1; );
+  );
+  gen_mode == 7 ? (                 // SWEEP: the output of one 32768-sample period, aligned to the generator clock, averaged
+    sw_pos = (gen_c0 + k) & 32767;
+    sw_pos == 0 ? ( sw_n += 1; gmem[900520 + slot] = sw_n; );
+    sw_a = 2000000 + slot * 32768 + sw_pos;
+    gmem[sw_a] = sw_n <= 1 ? x : gmem[sw_a] * 0.6 + x * 0.4;
+  ) : ( sw_n = 0; );
+  gen_mode == 6 ? (                 // ATTACK / RELEASE: 2 s cycle, 1 ms bins
+    tc = t - floor(t / 2) * 2; bin = floor(tc / 0.001);
+    bin != te_bin ? (
+      te_bin >= 0 && te_n > 0 ? (
+        v = 10 * log10(max(2 * te_s / te_n, 0.00000000000000000001));
+        o = gmem[840000 + slot * 2048 + te_bin];
+        gmem[840000 + slot * 2048 + te_bin] = abs(o) < 0.0001 ? v : o * 0.6 + v * 0.4;
+      );
+      te_bin = bin; te_s = 0; te_n = 0;
+    );
+    te_s += x * x; te_n += 1;
+  );
+);
+k += 1;

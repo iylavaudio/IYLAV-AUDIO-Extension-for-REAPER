@@ -1,0 +1,1100 @@
+desc:IYLAV – Keys (grand piano, electric piano, tonewheel organ, clav)
+//tags: instrument piano organ keys sampler synth
+// Four keyboards in one plug-in:
+//   GRAND PIANO     sampled – Salamander Grand Piano V3, Alexander Holm (Yamaha C5, AB stereo pair), CC BY 3.0;
+//                   6 velocity layers, dampers released by the keys / sustain pedal, top 1½ octaves undamped.
+//   ELECTRIC PIANO  sampled – jRhodes3d, Jeffrey Learman (1977 Rhodes Mark I Stage 73), CC BY 4.0; 5 layers,
+//                   TREMOLO = the suitcase stereo vibrato (auto-pan).
+//   ORGAN           modelled tonewheel organ (nothing to download): 9 drawbars (16' … 1'), tonewheels with foldback,
+//                   percussion (2nd / 3rd, fast / slow, single trigger), key click, scanner vibrato / chorus
+//                   V1–C3, tube overdrive, rotary speaker (horn + drum, slow / fast with real acceleration).
+//                   Mod wheel up or sustain pedal down = rotary fast (when the rotary is on Slow).
+//   CLAV        modelled (nothing to download): plucked string per key (Karplus–Strong with fractional
+//                   tuning), tangent strike brighter with velocity, yarn damping on key up, mute bar,
+//                   pickups neck / bridge / both / both out of phase, brightness, auto-wah.
+// Samples (piano, e-piano): REAPER/Data/TheFlow/Keys – downloaded once, both together.
+// Edit this file directly (1.101.386: the generator tools/gen_keys.py and its template were retired – the JSFX is the source).
+options:maxmem=96000000 no_meter gmem=MasterChannel
+import flow_look.jsfx-inc
+import flow_ui.jsfx-inc
+in_pin:none
+out_pin:L
+out_pin:R
+
+slider1:inst=0<0,3,1{Grand piano,Electric piano,Organ,Clav}>-Instrument
+slider2:out_db=-3<-24,12,0.1>-Output dB
+slider3:vel_sens=70<0,100,1>-Velocity sensitivity % (piano / clav)
+slider4:rel=100<20,300,1>-Release (%)
+slider5:width=100<0,150,1>-Stereo width % (piano)
+slider6:trem_rate=4.5<0.5,10,0.01>-Tremolo rate Hz (e-piano)
+slider7:trem_depth=0<0,100,1>-Tremolo depth % (e-piano)
+slider8:db1=8<0,8,1>-Organ drawbar 16'
+slider9:db2=8<0,8,1>-Organ drawbar 5 1/3'
+slider10:db3=8<0,8,1>-Organ drawbar 8'
+slider11:db4=0<0,8,1>-Organ drawbar 4'
+slider12:db5=0<0,8,1>-Organ drawbar 2 2/3'
+slider13:db6=0<0,8,1>-Organ drawbar 2'
+slider14:db7=0<0,8,1>-Organ drawbar 1 3/5'
+slider15:db8=0<0,8,1>-Organ drawbar 1 1/3'
+slider16:db9=0<0,8,1>-Organ drawbar 1'
+slider17:perc=3<0,4,1{Off,2nd fast,2nd slow,3rd fast,3rd slow}>-Organ percussion
+slider18:vib=6<0,6,1{Off,V1,V2,V3,C1,C2,C3}>-Organ vibrato / chorus
+slider19:leslie=1<0,2,1{Off,Slow,Fast}>-Organ rotary speaker
+slider20:drive=20<0,100,1>-Organ overdrive %
+slider21:click=40<0,100,1>-Organ key click %
+slider22:pickup=2<0,3,1{Neck,Bridge,Both,Both out of phase}>-Clav pickups
+slider23:mute=0<0,100,1>-Clav mute %
+slider24:bright=60<0,100,1>-Clav brightness %
+slider25:wah=0<0,100,1>-Clav auto-wah %
+slider64:0<0,1,1>-selftest
+
+@init
+kv_act = ks_act = kc_act = 1;   // voice loops run until they find nothing playing (1.101.376)
+gfx_ext_retina = 1;                            // draw at the screen's real resolution (Retina / HiDPI)
+slider64 = 1; sliderchange(slider64);   // self-test marker (selftest_lib.lua)
+ext_noinit = 1;
+// ---- memory map
+N_ZONE = 1000; Z_ROOT = 1200; Z_G0 = 1300; Z_NG = 1400; G_LO = 1500; G_HI = 1700; G_HIT = 1900;
+H_NUM = 2100; H_START = 2400; H_LEN = 2700; K_FLASH = 3000;
+V_ON = 4000; V_HIT = 4100; V_POS = 4200; V_RATE = 4300; V_GAIN = 4400; V_FADE = 4500; V_FSTEP = 4600;
+V_NOTE = 4700; V_HELD = 4800; V_AGE = 4900; V_NXT = 5000; V_WI = 5100; H_SKIP = 5200;
+Q_OFS = 6000; Q_M1 = 7000; Q_M2 = 8000; Q_M3 = 9000; QMAX = 900;
+S_DL = 29000; S_E1 = 29500; S_E2 = 30000; S_AT = 30500;   // organ contacts: delay, two smoothing stages; attack time left
+S_ON = 12000; S_NOTE = 12100; S_ENV = 12200; S_GATE = 12300; S_CK = 12400; S_PE = 12500; S_AGE = 12600; S_HELD = 12700;
+S_PH = 13000; S_INC = 14000;          // 10 per organ voice: 9 drawbars + percussion
+DB_T = 15000; DB_S = 15020; OFS = 15040; DET = 15100;
+C_ON = 16000; C_NOTE = 16100; C_D = 16200; C_AP = 16300; C_W = 16400; C_G = 16500; C_PREV = 16600; C_X1 = 16700;
+C_Y1 = 16800; C_HELD = 16900; C_AGE = 17000; C_AMP = 17100; C_PN = 17200; C_PB = 17300; C_LEFT = 17400;
+SCR = 100000; SCRF = 65536;
+WIN = 32000;                          // 32 per voice: 2 channels x 8 unpacked samples, written twice (a window in one piece)
+SIN = 240000; CLB = 250000; CLEN = 4600; VIBB = 330000; LESH = 340000; LESD = 345000;
+DATA = 400000;
+MAXV = 64; MAXS = 24; MAXC = 16;
+K1 = 131072; I1 = 1 / K1; QS = 1 / 65536;
+strcpy(#kitdir, "Keys");
+i = 0; loop(4097, SIN[i] = sin(2 * $pi * i / 4096); i += 1; );
+// drawbar footages in semitones: 16', 5 1/3', 8', 4', 2 2/3', 2', 1 3/5', 1 1/3', 1'
+OFS[0] = -12; OFS[1] = 7; OFS[2] = 0; OFS[3] = 12; OFS[4] = 19; OFS[5] = 24; OFS[6] = 28; OFS[7] = 31; OFS[8] = 36;
+// tonewheels are made by gears: each one a hair off equal temperament (fixed, a few cents at most)
+i = 0; loop(128, DET[i] = (rand(2) - 1) * 0.0012; i += 1; );
+drag_db = -1; shown_inst = -1;
+function wsin(p) local(x, i) ( x = p * 4096; i = floor(x); SIN[i] + (SIN[i + 1] - SIN[i]) * (x - i); );
+function frac1(x) ( x - floor(x); );
+
+// interpolation table: 8-point windowed sinc (Kaiser), 1024 positions between two samples, every row sums to 1
+FIT = 20000; FIN = 1024;
+function fi_bes(x) local(s, t, k) ( s = 1; t = 1; k = 1; loop(20, t *= (x * 0.5 / k) * (x * 0.5 / k); s += t; k += 1; ); s; );
+FIT[FIN * 8] != 1 ? (
+  fi_p = 0;
+  loop(FIN,
+    fi_s = 0; fi_k = 0;
+    loop(8,
+      fi_x = fi_k - 3 - fi_p / FIN;                    // distance from the wanted point, in samples
+      fi_w = fi_bes(5.5 * sqrt(max(0, 1 - (fi_x / 4) * (fi_x / 4)))) / fi_bes(5.5);
+      fi_v = (abs(fi_x) < 0.000001 ? 1 : sin($pi * fi_x) / ($pi * fi_x)) * fi_w;
+      FIT[fi_p * 8 + fi_k] = fi_v; fi_s += fi_v; fi_k += 1;
+    );
+    fi_k = 0; loop(8, FIT[fi_p * 8 + fi_k] /= fi_s; fi_k += 1; );
+    fi_p += 1;
+  );
+  FIT[FIN * 8] = 1;
+);
+function clear_tables() ( memset(N_ZONE, -1, 128); memset(V_ON, 0, MAXV); memset(K_FLASH, 0, 128); NHITS = 0; );
+function build0() (
+  strcpy(#sub, "Grand"); strcpy(#kitname, "Grand Piano");
+  H_NUM[0] = 1; H_NUM[1] = 2; H_NUM[2] = 3; H_NUM[3] = 4; H_NUM[4] = 5; H_NUM[5] = 6; H_NUM[6] = 7; H_NUM[7] = 8; H_NUM[8] = 9; H_NUM[9] = 10; H_NUM[10] = 11; H_NUM[11] = 12; H_NUM[12] = 13; H_NUM[13] = 14; H_NUM[14] = 15; H_NUM[15] = 16; H_NUM[16] = 17; H_NUM[17] = 18; H_NUM[18] = 19; H_NUM[19] = 20; H_NUM[20] = 21; H_NUM[21] = 22; H_NUM[22] = 23; H_NUM[23] = 24; H_NUM[24] = 25; H_NUM[25] = 26; H_NUM[26] = 27; H_NUM[27] = 28; H_NUM[28] = 29; H_NUM[29] = 30; H_NUM[30] = 31; H_NUM[31] = 32; H_NUM[32] = 33; H_NUM[33] = 34; H_NUM[34] = 35; H_NUM[35] = 36; H_NUM[36] = 37; H_NUM[37] = 38; H_NUM[38] = 39; H_NUM[39] = 40; H_NUM[40] = 41; H_NUM[41] = 42; H_NUM[42] = 43; H_NUM[43] = 44; H_NUM[44] = 45; H_NUM[45] = 46; H_NUM[46] = 47; H_NUM[47] = 48; H_NUM[48] = 49; H_NUM[49] = 50; H_NUM[50] = 51; H_NUM[51] = 52; H_NUM[52] = 53; H_NUM[53] = 54; H_NUM[54] = 55; H_NUM[55] = 56; H_NUM[56] = 57; H_NUM[57] = 58; H_NUM[58] = 59; H_NUM[59] = 60; H_NUM[60] = 61; H_NUM[61] = 62; H_NUM[62] = 63; H_NUM[63] = 64; H_NUM[64] = 65; H_NUM[65] = 66; H_NUM[66] = 67; H_NUM[67] = 68; H_NUM[68] = 69; H_NUM[69] = 70; H_NUM[70] = 71; H_NUM[71] = 72; H_NUM[72] = 73; H_NUM[73] = 74; H_NUM[74] = 75; H_NUM[75] = 76; H_NUM[76] = 77; H_NUM[77] = 78; H_NUM[78] = 79; H_NUM[79] = 80; H_NUM[80] = 81; H_NUM[81] = 82; H_NUM[82] = 83; H_NUM[83] = 84; H_NUM[84] = 85; H_NUM[85] = 86; H_NUM[86] = 87; H_NUM[87] = 88; H_NUM[88] = 89; H_NUM[89] = 90; H_NUM[90] = 91; H_NUM[91] = 92; H_NUM[92] = 93; H_NUM[93] = 94; H_NUM[94] = 95; H_NUM[95] = 96; H_NUM[96] = 97; H_NUM[97] = 98; H_NUM[98] = 99; H_NUM[99] = 100; H_NUM[100] = 101; H_NUM[101] = 102; H_NUM[102] = 103; H_NUM[103] = 104; H_NUM[104] = 105; H_NUM[105] = 106; H_NUM[106] = 107; H_NUM[107] = 108; H_NUM[108] = 109; H_NUM[109] = 110; H_NUM[110] = 111; H_NUM[111] = 112; H_NUM[112] = 113; H_NUM[113] = 114; H_NUM[114] = 115; H_NUM[115] = 116; H_NUM[116] = 117; H_NUM[117] = 118; H_NUM[118] = 119; H_NUM[119] = 120; H_NUM[120] = 121; H_NUM[121] = 122; H_NUM[122] = 123; H_NUM[123] = 124; H_NUM[124] = 125; H_NUM[125] = 126; H_NUM[126] = 127; H_NUM[127] = 128; H_NUM[128] = 129; H_NUM[129] = 130; H_NUM[130] = 131; H_NUM[131] = 132; H_NUM[132] = 133; H_NUM[133] = 134; H_NUM[134] = 135; H_NUM[135] = 136; H_NUM[136] = 137; H_NUM[137] = 138; H_NUM[138] = 139; H_NUM[139] = 140; H_NUM[140] = 141; H_NUM[141] = 142; H_NUM[142] = 143; H_NUM[143] = 144; H_NUM[144] = 145; H_NUM[145] = 146; H_NUM[146] = 147; H_NUM[147] = 148; H_NUM[148] = 149; H_NUM[149] = 150; H_NUM[150] = 151; H_NUM[151] = 152; H_NUM[152] = 153; H_NUM[153] = 154; H_NUM[154] = 155; H_NUM[155] = 156; H_NUM[156] = 157; H_NUM[157] = 158; H_NUM[158] = 159; H_NUM[159] = 160; H_NUM[160] = 161; H_NUM[161] = 162; H_NUM[162] = 163; H_NUM[163] = 164; H_NUM[164] = 165; H_NUM[165] = 166; H_NUM[166] = 167; H_NUM[167] = 168; H_NUM[168] = 169; H_NUM[169] = 170; H_NUM[170] = 171; H_NUM[171] = 172; H_NUM[172] = 173; H_NUM[173] = 174; H_NUM[174] = 175; H_NUM[175] = 176; H_NUM[176] = 177; H_NUM[177] = 178; H_NUM[178] = 179; H_NUM[179] = 180;
+  Z_ROOT[0] = 21; Z_G0[0] = 0; Z_NG[0] = 6;
+  N_ZONE[21] = 0; N_ZONE[22] = 0;
+  G_LO[0] = 1; G_HI[0] = 21; G_HIT[0] = 0;
+  G_LO[1] = 22; G_HI[1] = 42; G_HIT[1] = 1;
+  G_LO[2] = 43; G_HI[2] = 63; G_HIT[2] = 2;
+  G_LO[3] = 64; G_HI[3] = 84; G_HIT[3] = 3;
+  G_LO[4] = 85; G_HI[4] = 105; G_HIT[4] = 4;
+  G_LO[5] = 106; G_HI[5] = 127; G_HIT[5] = 5;
+  Z_ROOT[1] = 24; Z_G0[1] = 6; Z_NG[1] = 6;
+  N_ZONE[23] = 1; N_ZONE[24] = 1; N_ZONE[25] = 1;
+  G_LO[6] = 1; G_HI[6] = 21; G_HIT[6] = 6;
+  G_LO[7] = 22; G_HI[7] = 42; G_HIT[7] = 7;
+  G_LO[8] = 43; G_HI[8] = 63; G_HIT[8] = 8;
+  G_LO[9] = 64; G_HI[9] = 84; G_HIT[9] = 9;
+  G_LO[10] = 85; G_HI[10] = 105; G_HIT[10] = 10;
+  G_LO[11] = 106; G_HI[11] = 127; G_HIT[11] = 11;
+  Z_ROOT[2] = 27; Z_G0[2] = 12; Z_NG[2] = 6;
+  N_ZONE[26] = 2; N_ZONE[27] = 2; N_ZONE[28] = 2;
+  G_LO[12] = 1; G_HI[12] = 21; G_HIT[12] = 12;
+  G_LO[13] = 22; G_HI[13] = 42; G_HIT[13] = 13;
+  G_LO[14] = 43; G_HI[14] = 63; G_HIT[14] = 14;
+  G_LO[15] = 64; G_HI[15] = 84; G_HIT[15] = 15;
+  G_LO[16] = 85; G_HI[16] = 105; G_HIT[16] = 16;
+  G_LO[17] = 106; G_HI[17] = 127; G_HIT[17] = 17;
+  Z_ROOT[3] = 30; Z_G0[3] = 18; Z_NG[3] = 6;
+  N_ZONE[29] = 3; N_ZONE[30] = 3; N_ZONE[31] = 3;
+  G_LO[18] = 1; G_HI[18] = 21; G_HIT[18] = 18;
+  G_LO[19] = 22; G_HI[19] = 42; G_HIT[19] = 19;
+  G_LO[20] = 43; G_HI[20] = 63; G_HIT[20] = 20;
+  G_LO[21] = 64; G_HI[21] = 84; G_HIT[21] = 21;
+  G_LO[22] = 85; G_HI[22] = 105; G_HIT[22] = 22;
+  G_LO[23] = 106; G_HI[23] = 127; G_HIT[23] = 23;
+  Z_ROOT[4] = 33; Z_G0[4] = 24; Z_NG[4] = 6;
+  N_ZONE[32] = 4; N_ZONE[33] = 4; N_ZONE[34] = 4;
+  G_LO[24] = 1; G_HI[24] = 21; G_HIT[24] = 24;
+  G_LO[25] = 22; G_HI[25] = 42; G_HIT[25] = 25;
+  G_LO[26] = 43; G_HI[26] = 63; G_HIT[26] = 26;
+  G_LO[27] = 64; G_HI[27] = 84; G_HIT[27] = 27;
+  G_LO[28] = 85; G_HI[28] = 105; G_HIT[28] = 28;
+  G_LO[29] = 106; G_HI[29] = 127; G_HIT[29] = 29;
+  Z_ROOT[5] = 36; Z_G0[5] = 30; Z_NG[5] = 6;
+  N_ZONE[35] = 5; N_ZONE[36] = 5; N_ZONE[37] = 5;
+  G_LO[30] = 1; G_HI[30] = 21; G_HIT[30] = 30;
+  G_LO[31] = 22; G_HI[31] = 42; G_HIT[31] = 31;
+  G_LO[32] = 43; G_HI[32] = 63; G_HIT[32] = 32;
+  G_LO[33] = 64; G_HI[33] = 84; G_HIT[33] = 33;
+  G_LO[34] = 85; G_HI[34] = 105; G_HIT[34] = 34;
+  G_LO[35] = 106; G_HI[35] = 127; G_HIT[35] = 35;
+  Z_ROOT[6] = 39; Z_G0[6] = 36; Z_NG[6] = 6;
+  N_ZONE[38] = 6; N_ZONE[39] = 6; N_ZONE[40] = 6;
+  G_LO[36] = 1; G_HI[36] = 21; G_HIT[36] = 36;
+  G_LO[37] = 22; G_HI[37] = 42; G_HIT[37] = 37;
+  G_LO[38] = 43; G_HI[38] = 63; G_HIT[38] = 38;
+  G_LO[39] = 64; G_HI[39] = 84; G_HIT[39] = 39;
+  G_LO[40] = 85; G_HI[40] = 105; G_HIT[40] = 40;
+  G_LO[41] = 106; G_HI[41] = 127; G_HIT[41] = 41;
+  Z_ROOT[7] = 42; Z_G0[7] = 42; Z_NG[7] = 6;
+  N_ZONE[41] = 7; N_ZONE[42] = 7; N_ZONE[43] = 7;
+  G_LO[42] = 1; G_HI[42] = 21; G_HIT[42] = 42;
+  G_LO[43] = 22; G_HI[43] = 42; G_HIT[43] = 43;
+  G_LO[44] = 43; G_HI[44] = 63; G_HIT[44] = 44;
+  G_LO[45] = 64; G_HI[45] = 84; G_HIT[45] = 45;
+  G_LO[46] = 85; G_HI[46] = 105; G_HIT[46] = 46;
+  G_LO[47] = 106; G_HI[47] = 127; G_HIT[47] = 47;
+  Z_ROOT[8] = 45; Z_G0[8] = 48; Z_NG[8] = 6;
+  N_ZONE[44] = 8; N_ZONE[45] = 8; N_ZONE[46] = 8;
+  G_LO[48] = 1; G_HI[48] = 21; G_HIT[48] = 48;
+  G_LO[49] = 22; G_HI[49] = 42; G_HIT[49] = 49;
+  G_LO[50] = 43; G_HI[50] = 63; G_HIT[50] = 50;
+  G_LO[51] = 64; G_HI[51] = 84; G_HIT[51] = 51;
+  G_LO[52] = 85; G_HI[52] = 105; G_HIT[52] = 52;
+  G_LO[53] = 106; G_HI[53] = 127; G_HIT[53] = 53;
+  Z_ROOT[9] = 48; Z_G0[9] = 54; Z_NG[9] = 6;
+  N_ZONE[47] = 9; N_ZONE[48] = 9; N_ZONE[49] = 9;
+  G_LO[54] = 1; G_HI[54] = 21; G_HIT[54] = 54;
+  G_LO[55] = 22; G_HI[55] = 42; G_HIT[55] = 55;
+  G_LO[56] = 43; G_HI[56] = 63; G_HIT[56] = 56;
+  G_LO[57] = 64; G_HI[57] = 84; G_HIT[57] = 57;
+  G_LO[58] = 85; G_HI[58] = 105; G_HIT[58] = 58;
+  G_LO[59] = 106; G_HI[59] = 127; G_HIT[59] = 59;
+  Z_ROOT[10] = 51; Z_G0[10] = 60; Z_NG[10] = 6;
+  N_ZONE[50] = 10; N_ZONE[51] = 10; N_ZONE[52] = 10;
+  G_LO[60] = 1; G_HI[60] = 21; G_HIT[60] = 60;
+  G_LO[61] = 22; G_HI[61] = 42; G_HIT[61] = 61;
+  G_LO[62] = 43; G_HI[62] = 63; G_HIT[62] = 62;
+  G_LO[63] = 64; G_HI[63] = 84; G_HIT[63] = 63;
+  G_LO[64] = 85; G_HI[64] = 105; G_HIT[64] = 64;
+  G_LO[65] = 106; G_HI[65] = 127; G_HIT[65] = 65;
+  Z_ROOT[11] = 54; Z_G0[11] = 66; Z_NG[11] = 6;
+  N_ZONE[53] = 11; N_ZONE[54] = 11; N_ZONE[55] = 11;
+  G_LO[66] = 1; G_HI[66] = 21; G_HIT[66] = 66;
+  G_LO[67] = 22; G_HI[67] = 42; G_HIT[67] = 67;
+  G_LO[68] = 43; G_HI[68] = 63; G_HIT[68] = 68;
+  G_LO[69] = 64; G_HI[69] = 84; G_HIT[69] = 69;
+  G_LO[70] = 85; G_HI[70] = 105; G_HIT[70] = 70;
+  G_LO[71] = 106; G_HI[71] = 127; G_HIT[71] = 71;
+  Z_ROOT[12] = 57; Z_G0[12] = 72; Z_NG[12] = 6;
+  N_ZONE[56] = 12; N_ZONE[57] = 12; N_ZONE[58] = 12;
+  G_LO[72] = 1; G_HI[72] = 21; G_HIT[72] = 72;
+  G_LO[73] = 22; G_HI[73] = 42; G_HIT[73] = 73;
+  G_LO[74] = 43; G_HI[74] = 63; G_HIT[74] = 74;
+  G_LO[75] = 64; G_HI[75] = 84; G_HIT[75] = 75;
+  G_LO[76] = 85; G_HI[76] = 105; G_HIT[76] = 76;
+  G_LO[77] = 106; G_HI[77] = 127; G_HIT[77] = 77;
+  Z_ROOT[13] = 60; Z_G0[13] = 78; Z_NG[13] = 6;
+  N_ZONE[59] = 13; N_ZONE[60] = 13; N_ZONE[61] = 13;
+  G_LO[78] = 1; G_HI[78] = 21; G_HIT[78] = 78;
+  G_LO[79] = 22; G_HI[79] = 42; G_HIT[79] = 79;
+  G_LO[80] = 43; G_HI[80] = 63; G_HIT[80] = 80;
+  G_LO[81] = 64; G_HI[81] = 84; G_HIT[81] = 81;
+  G_LO[82] = 85; G_HI[82] = 105; G_HIT[82] = 82;
+  G_LO[83] = 106; G_HI[83] = 127; G_HIT[83] = 83;
+  Z_ROOT[14] = 63; Z_G0[14] = 84; Z_NG[14] = 6;
+  N_ZONE[62] = 14; N_ZONE[63] = 14; N_ZONE[64] = 14;
+  G_LO[84] = 1; G_HI[84] = 21; G_HIT[84] = 84;
+  G_LO[85] = 22; G_HI[85] = 42; G_HIT[85] = 85;
+  G_LO[86] = 43; G_HI[86] = 63; G_HIT[86] = 86;
+  G_LO[87] = 64; G_HI[87] = 84; G_HIT[87] = 87;
+  G_LO[88] = 85; G_HI[88] = 105; G_HIT[88] = 88;
+  G_LO[89] = 106; G_HI[89] = 127; G_HIT[89] = 89;
+  Z_ROOT[15] = 66; Z_G0[15] = 90; Z_NG[15] = 6;
+  N_ZONE[65] = 15; N_ZONE[66] = 15; N_ZONE[67] = 15;
+  G_LO[90] = 1; G_HI[90] = 21; G_HIT[90] = 90;
+  G_LO[91] = 22; G_HI[91] = 42; G_HIT[91] = 91;
+  G_LO[92] = 43; G_HI[92] = 63; G_HIT[92] = 92;
+  G_LO[93] = 64; G_HI[93] = 84; G_HIT[93] = 93;
+  G_LO[94] = 85; G_HI[94] = 105; G_HIT[94] = 94;
+  G_LO[95] = 106; G_HI[95] = 127; G_HIT[95] = 95;
+  Z_ROOT[16] = 69; Z_G0[16] = 96; Z_NG[16] = 6;
+  N_ZONE[68] = 16; N_ZONE[69] = 16; N_ZONE[70] = 16;
+  G_LO[96] = 1; G_HI[96] = 21; G_HIT[96] = 96;
+  G_LO[97] = 22; G_HI[97] = 42; G_HIT[97] = 97;
+  G_LO[98] = 43; G_HI[98] = 63; G_HIT[98] = 98;
+  G_LO[99] = 64; G_HI[99] = 84; G_HIT[99] = 99;
+  G_LO[100] = 85; G_HI[100] = 105; G_HIT[100] = 100;
+  G_LO[101] = 106; G_HI[101] = 127; G_HIT[101] = 101;
+  Z_ROOT[17] = 72; Z_G0[17] = 102; Z_NG[17] = 6;
+  N_ZONE[71] = 17; N_ZONE[72] = 17; N_ZONE[73] = 17;
+  G_LO[102] = 1; G_HI[102] = 21; G_HIT[102] = 102;
+  G_LO[103] = 22; G_HI[103] = 42; G_HIT[103] = 103;
+  G_LO[104] = 43; G_HI[104] = 63; G_HIT[104] = 104;
+  G_LO[105] = 64; G_HI[105] = 84; G_HIT[105] = 105;
+  G_LO[106] = 85; G_HI[106] = 105; G_HIT[106] = 106;
+  G_LO[107] = 106; G_HI[107] = 127; G_HIT[107] = 107;
+  Z_ROOT[18] = 75; Z_G0[18] = 108; Z_NG[18] = 6;
+  N_ZONE[74] = 18; N_ZONE[75] = 18; N_ZONE[76] = 18;
+  G_LO[108] = 1; G_HI[108] = 21; G_HIT[108] = 108;
+  G_LO[109] = 22; G_HI[109] = 42; G_HIT[109] = 109;
+  G_LO[110] = 43; G_HI[110] = 63; G_HIT[110] = 110;
+  G_LO[111] = 64; G_HI[111] = 84; G_HIT[111] = 111;
+  G_LO[112] = 85; G_HI[112] = 105; G_HIT[112] = 112;
+  G_LO[113] = 106; G_HI[113] = 127; G_HIT[113] = 113;
+  Z_ROOT[19] = 78; Z_G0[19] = 114; Z_NG[19] = 6;
+  N_ZONE[77] = 19; N_ZONE[78] = 19; N_ZONE[79] = 19;
+  G_LO[114] = 1; G_HI[114] = 21; G_HIT[114] = 114;
+  G_LO[115] = 22; G_HI[115] = 42; G_HIT[115] = 115;
+  G_LO[116] = 43; G_HI[116] = 63; G_HIT[116] = 116;
+  G_LO[117] = 64; G_HI[117] = 84; G_HIT[117] = 117;
+  G_LO[118] = 85; G_HI[118] = 105; G_HIT[118] = 118;
+  G_LO[119] = 106; G_HI[119] = 127; G_HIT[119] = 119;
+  Z_ROOT[20] = 81; Z_G0[20] = 120; Z_NG[20] = 6;
+  N_ZONE[80] = 20; N_ZONE[81] = 20; N_ZONE[82] = 20;
+  G_LO[120] = 1; G_HI[120] = 21; G_HIT[120] = 120;
+  G_LO[121] = 22; G_HI[121] = 42; G_HIT[121] = 121;
+  G_LO[122] = 43; G_HI[122] = 63; G_HIT[122] = 122;
+  G_LO[123] = 64; G_HI[123] = 84; G_HIT[123] = 123;
+  G_LO[124] = 85; G_HI[124] = 105; G_HIT[124] = 124;
+  G_LO[125] = 106; G_HI[125] = 127; G_HIT[125] = 125;
+  Z_ROOT[21] = 84; Z_G0[21] = 126; Z_NG[21] = 6;
+  N_ZONE[83] = 21; N_ZONE[84] = 21; N_ZONE[85] = 21;
+  G_LO[126] = 1; G_HI[126] = 21; G_HIT[126] = 126;
+  G_LO[127] = 22; G_HI[127] = 42; G_HIT[127] = 127;
+  G_LO[128] = 43; G_HI[128] = 63; G_HIT[128] = 128;
+  G_LO[129] = 64; G_HI[129] = 84; G_HIT[129] = 129;
+  G_LO[130] = 85; G_HI[130] = 105; G_HIT[130] = 130;
+  G_LO[131] = 106; G_HI[131] = 127; G_HIT[131] = 131;
+  Z_ROOT[22] = 87; Z_G0[22] = 132; Z_NG[22] = 6;
+  N_ZONE[86] = 22; N_ZONE[87] = 22; N_ZONE[88] = 22;
+  G_LO[132] = 1; G_HI[132] = 21; G_HIT[132] = 132;
+  G_LO[133] = 22; G_HI[133] = 42; G_HIT[133] = 133;
+  G_LO[134] = 43; G_HI[134] = 63; G_HIT[134] = 134;
+  G_LO[135] = 64; G_HI[135] = 84; G_HIT[135] = 135;
+  G_LO[136] = 85; G_HI[136] = 105; G_HIT[136] = 136;
+  G_LO[137] = 106; G_HI[137] = 127; G_HIT[137] = 137;
+  Z_ROOT[23] = 90; Z_G0[23] = 138; Z_NG[23] = 6;
+  N_ZONE[89] = 23; N_ZONE[90] = 23; N_ZONE[91] = 23;
+  G_LO[138] = 1; G_HI[138] = 21; G_HIT[138] = 138;
+  G_LO[139] = 22; G_HI[139] = 42; G_HIT[139] = 139;
+  G_LO[140] = 43; G_HI[140] = 63; G_HIT[140] = 140;
+  G_LO[141] = 64; G_HI[141] = 84; G_HIT[141] = 141;
+  G_LO[142] = 85; G_HI[142] = 105; G_HIT[142] = 142;
+  G_LO[143] = 106; G_HI[143] = 127; G_HIT[143] = 143;
+  Z_ROOT[24] = 93; Z_G0[24] = 144; Z_NG[24] = 6;
+  N_ZONE[92] = 24; N_ZONE[93] = 24; N_ZONE[94] = 24;
+  G_LO[144] = 1; G_HI[144] = 21; G_HIT[144] = 144;
+  G_LO[145] = 22; G_HI[145] = 42; G_HIT[145] = 145;
+  G_LO[146] = 43; G_HI[146] = 63; G_HIT[146] = 146;
+  G_LO[147] = 64; G_HI[147] = 84; G_HIT[147] = 147;
+  G_LO[148] = 85; G_HI[148] = 105; G_HIT[148] = 148;
+  G_LO[149] = 106; G_HI[149] = 127; G_HIT[149] = 149;
+  Z_ROOT[25] = 96; Z_G0[25] = 150; Z_NG[25] = 6;
+  N_ZONE[95] = 25; N_ZONE[96] = 25; N_ZONE[97] = 25;
+  G_LO[150] = 1; G_HI[150] = 21; G_HIT[150] = 150;
+  G_LO[151] = 22; G_HI[151] = 42; G_HIT[151] = 151;
+  G_LO[152] = 43; G_HI[152] = 63; G_HIT[152] = 152;
+  G_LO[153] = 64; G_HI[153] = 84; G_HIT[153] = 153;
+  G_LO[154] = 85; G_HI[154] = 105; G_HIT[154] = 154;
+  G_LO[155] = 106; G_HI[155] = 127; G_HIT[155] = 155;
+  Z_ROOT[26] = 99; Z_G0[26] = 156; Z_NG[26] = 6;
+  N_ZONE[98] = 26; N_ZONE[99] = 26; N_ZONE[100] = 26;
+  G_LO[156] = 1; G_HI[156] = 21; G_HIT[156] = 156;
+  G_LO[157] = 22; G_HI[157] = 42; G_HIT[157] = 157;
+  G_LO[158] = 43; G_HI[158] = 63; G_HIT[158] = 158;
+  G_LO[159] = 64; G_HI[159] = 84; G_HIT[159] = 159;
+  G_LO[160] = 85; G_HI[160] = 105; G_HIT[160] = 160;
+  G_LO[161] = 106; G_HI[161] = 127; G_HIT[161] = 161;
+  Z_ROOT[27] = 102; Z_G0[27] = 162; Z_NG[27] = 6;
+  N_ZONE[101] = 27; N_ZONE[102] = 27; N_ZONE[103] = 27;
+  G_LO[162] = 1; G_HI[162] = 21; G_HIT[162] = 162;
+  G_LO[163] = 22; G_HI[163] = 42; G_HIT[163] = 163;
+  G_LO[164] = 43; G_HI[164] = 63; G_HIT[164] = 164;
+  G_LO[165] = 64; G_HI[165] = 84; G_HIT[165] = 165;
+  G_LO[166] = 85; G_HI[166] = 105; G_HIT[166] = 166;
+  G_LO[167] = 106; G_HI[167] = 127; G_HIT[167] = 167;
+  Z_ROOT[28] = 105; Z_G0[28] = 168; Z_NG[28] = 6;
+  N_ZONE[104] = 28; N_ZONE[105] = 28; N_ZONE[106] = 28;
+  G_LO[168] = 1; G_HI[168] = 21; G_HIT[168] = 168;
+  G_LO[169] = 22; G_HI[169] = 42; G_HIT[169] = 169;
+  G_LO[170] = 43; G_HI[170] = 63; G_HIT[170] = 170;
+  G_LO[171] = 64; G_HI[171] = 84; G_HIT[171] = 171;
+  G_LO[172] = 85; G_HI[172] = 105; G_HIT[172] = 172;
+  G_LO[173] = 106; G_HI[173] = 127; G_HIT[173] = 173;
+  Z_ROOT[29] = 108; Z_G0[29] = 174; Z_NG[29] = 6;
+  N_ZONE[107] = 29; N_ZONE[108] = 29;
+  G_LO[174] = 1; G_HI[174] = 21; G_HIT[174] = 174;
+  G_LO[175] = 22; G_HI[175] = 42; G_HIT[175] = 175;
+  G_LO[176] = 43; G_HI[176] = 63; G_HIT[176] = 176;
+  G_LO[177] = 64; G_HI[177] = 84; G_HIT[177] = 177;
+  G_LO[178] = 85; G_HI[178] = 105; G_HIT[178] = 178;
+  G_LO[179] = 106; G_HI[179] = 127; G_HIT[179] = 179;
+  NHITS = 180;
+);
+function build1() (
+  strcpy(#sub, "EP"); strcpy(#kitname, "Electric Piano");
+  H_NUM[0] = 1; H_NUM[1] = 2; H_NUM[2] = 3; H_NUM[3] = 4; H_NUM[4] = 5; H_NUM[5] = 6; H_NUM[6] = 7; H_NUM[7] = 8; H_NUM[8] = 9; H_NUM[9] = 10; H_NUM[10] = 11; H_NUM[11] = 12; H_NUM[12] = 13; H_NUM[13] = 14; H_NUM[14] = 15; H_NUM[15] = 16; H_NUM[16] = 17; H_NUM[17] = 18; H_NUM[18] = 19; H_NUM[19] = 20; H_NUM[20] = 21; H_NUM[21] = 22; H_NUM[22] = 23; H_NUM[23] = 24; H_NUM[24] = 25; H_NUM[25] = 26; H_NUM[26] = 27; H_NUM[27] = 28; H_NUM[28] = 29; H_NUM[29] = 30; H_NUM[30] = 31; H_NUM[31] = 32; H_NUM[32] = 33; H_NUM[33] = 34; H_NUM[34] = 35; H_NUM[35] = 36; H_NUM[36] = 37; H_NUM[37] = 38; H_NUM[38] = 39; H_NUM[39] = 40; H_NUM[40] = 41; H_NUM[41] = 42; H_NUM[42] = 43; H_NUM[43] = 44; H_NUM[44] = 45; H_NUM[45] = 46; H_NUM[46] = 47; H_NUM[47] = 48; H_NUM[48] = 49; H_NUM[49] = 50; H_NUM[50] = 51; H_NUM[51] = 52; H_NUM[52] = 53; H_NUM[53] = 54; H_NUM[54] = 55; H_NUM[55] = 56; H_NUM[56] = 57; H_NUM[57] = 58; H_NUM[58] = 59; H_NUM[59] = 60; H_NUM[60] = 61; H_NUM[61] = 62; H_NUM[62] = 63; H_NUM[63] = 64; H_NUM[64] = 65;
+  Z_ROOT[0] = 29; Z_G0[0] = 0; Z_NG[0] = 5;
+  N_ZONE[28] = 0; N_ZONE[29] = 0; N_ZONE[30] = 0; N_ZONE[31] = 0; N_ZONE[32] = 0;
+  G_LO[0] = 1; G_HI[0] = 25; G_HIT[0] = 0;
+  G_LO[1] = 26; G_HI[1] = 50; G_HIT[1] = 1;
+  G_LO[2] = 51; G_HI[2] = 76; G_HIT[2] = 2;
+  G_LO[3] = 77; G_HI[3] = 101; G_HIT[3] = 3;
+  G_LO[4] = 102; G_HI[4] = 127; G_HIT[4] = 4;
+  Z_ROOT[1] = 35; Z_G0[1] = 5; Z_NG[1] = 5;
+  N_ZONE[33] = 1; N_ZONE[34] = 1; N_ZONE[35] = 1; N_ZONE[36] = 1; N_ZONE[37] = 1;
+  G_LO[5] = 1; G_HI[5] = 25; G_HIT[5] = 5;
+  G_LO[6] = 26; G_HI[6] = 50; G_HIT[6] = 6;
+  G_LO[7] = 51; G_HI[7] = 76; G_HIT[7] = 7;
+  G_LO[8] = 77; G_HI[8] = 101; G_HIT[8] = 8;
+  G_LO[9] = 102; G_HI[9] = 127; G_HIT[9] = 9;
+  Z_ROOT[2] = 40; Z_G0[2] = 10; Z_NG[2] = 5;
+  N_ZONE[38] = 2; N_ZONE[39] = 2; N_ZONE[40] = 2; N_ZONE[41] = 2; N_ZONE[42] = 2;
+  G_LO[10] = 1; G_HI[10] = 25; G_HIT[10] = 10;
+  G_LO[11] = 26; G_HI[11] = 50; G_HIT[11] = 11;
+  G_LO[12] = 51; G_HI[12] = 76; G_HIT[12] = 12;
+  G_LO[13] = 77; G_HI[13] = 101; G_HIT[13] = 13;
+  G_LO[14] = 102; G_HI[14] = 127; G_HIT[14] = 14;
+  Z_ROOT[3] = 45; Z_G0[3] = 15; Z_NG[3] = 5;
+  N_ZONE[43] = 3; N_ZONE[44] = 3; N_ZONE[45] = 3; N_ZONE[46] = 3; N_ZONE[47] = 3;
+  G_LO[15] = 1; G_HI[15] = 25; G_HIT[15] = 15;
+  G_LO[16] = 26; G_HI[16] = 50; G_HIT[16] = 16;
+  G_LO[17] = 51; G_HI[17] = 76; G_HIT[17] = 17;
+  G_LO[18] = 77; G_HI[18] = 101; G_HIT[18] = 18;
+  G_LO[19] = 102; G_HI[19] = 127; G_HIT[19] = 19;
+  Z_ROOT[4] = 50; Z_G0[4] = 20; Z_NG[4] = 5;
+  N_ZONE[48] = 4; N_ZONE[49] = 4; N_ZONE[50] = 4; N_ZONE[51] = 4; N_ZONE[52] = 4;
+  G_LO[20] = 1; G_HI[20] = 25; G_HIT[20] = 20;
+  G_LO[21] = 26; G_HI[21] = 50; G_HIT[21] = 21;
+  G_LO[22] = 51; G_HI[22] = 76; G_HIT[22] = 22;
+  G_LO[23] = 77; G_HI[23] = 101; G_HIT[23] = 23;
+  G_LO[24] = 102; G_HI[24] = 127; G_HIT[24] = 24;
+  Z_ROOT[5] = 55; Z_G0[5] = 25; Z_NG[5] = 5;
+  N_ZONE[53] = 5; N_ZONE[54] = 5; N_ZONE[55] = 5; N_ZONE[56] = 5; N_ZONE[57] = 5;
+  G_LO[25] = 1; G_HI[25] = 25; G_HIT[25] = 25;
+  G_LO[26] = 26; G_HI[26] = 50; G_HIT[26] = 26;
+  G_LO[27] = 51; G_HI[27] = 76; G_HIT[27] = 27;
+  G_LO[28] = 77; G_HI[28] = 101; G_HIT[28] = 28;
+  G_LO[29] = 102; G_HI[29] = 127; G_HIT[29] = 29;
+  Z_ROOT[6] = 59; Z_G0[6] = 30; Z_NG[6] = 5;
+  N_ZONE[58] = 6; N_ZONE[59] = 6; N_ZONE[60] = 6;
+  G_LO[30] = 1; G_HI[30] = 25; G_HIT[30] = 30;
+  G_LO[31] = 26; G_HI[31] = 50; G_HIT[31] = 31;
+  G_LO[32] = 51; G_HI[32] = 76; G_HIT[32] = 32;
+  G_LO[33] = 77; G_HI[33] = 101; G_HIT[33] = 33;
+  G_LO[34] = 102; G_HI[34] = 127; G_HIT[34] = 34;
+  Z_ROOT[7] = 62; Z_G0[7] = 35; Z_NG[7] = 5;
+  N_ZONE[61] = 7; N_ZONE[62] = 7; N_ZONE[63] = 7;
+  G_LO[35] = 1; G_HI[35] = 25; G_HIT[35] = 35;
+  G_LO[36] = 26; G_HI[36] = 50; G_HIT[36] = 36;
+  G_LO[37] = 51; G_HI[37] = 76; G_HIT[37] = 37;
+  G_LO[38] = 77; G_HI[38] = 101; G_HIT[38] = 38;
+  G_LO[39] = 102; G_HI[39] = 127; G_HIT[39] = 39;
+  Z_ROOT[8] = 65; Z_G0[8] = 40; Z_NG[8] = 5;
+  N_ZONE[64] = 8; N_ZONE[65] = 8; N_ZONE[66] = 8; N_ZONE[67] = 8; N_ZONE[68] = 8;
+  G_LO[40] = 1; G_HI[40] = 25; G_HIT[40] = 40;
+  G_LO[41] = 26; G_HI[41] = 50; G_HIT[41] = 41;
+  G_LO[42] = 51; G_HI[42] = 76; G_HIT[42] = 42;
+  G_LO[43] = 77; G_HI[43] = 101; G_HIT[43] = 43;
+  G_LO[44] = 102; G_HI[44] = 127; G_HIT[44] = 44;
+  Z_ROOT[9] = 71; Z_G0[9] = 45; Z_NG[9] = 4;
+  N_ZONE[69] = 9; N_ZONE[70] = 9; N_ZONE[71] = 9; N_ZONE[72] = 9; N_ZONE[73] = 9;
+  G_LO[45] = 1; G_HI[45] = 25; G_HIT[45] = 45;
+  G_LO[46] = 26; G_HI[46] = 50; G_HIT[46] = 46;
+  G_LO[47] = 51; G_HI[47] = 101; G_HIT[47] = 47;
+  G_LO[48] = 102; G_HI[48] = 127; G_HIT[48] = 48;
+  Z_ROOT[10] = 76; Z_G0[10] = 49; Z_NG[10] = 4;
+  N_ZONE[74] = 10; N_ZONE[75] = 10; N_ZONE[76] = 10; N_ZONE[77] = 10; N_ZONE[78] = 10;
+  G_LO[49] = 1; G_HI[49] = 25; G_HIT[49] = 49;
+  G_LO[50] = 26; G_HI[50] = 50; G_HIT[50] = 50;
+  G_LO[51] = 51; G_HI[51] = 101; G_HIT[51] = 51;
+  G_LO[52] = 102; G_HI[52] = 127; G_HIT[52] = 52;
+  Z_ROOT[11] = 81; Z_G0[11] = 53; Z_NG[11] = 3;
+  N_ZONE[79] = 11; N_ZONE[80] = 11; N_ZONE[81] = 11; N_ZONE[82] = 11; N_ZONE[83] = 11;
+  G_LO[53] = 1; G_HI[53] = 50; G_HIT[53] = 53;
+  G_LO[54] = 51; G_HI[54] = 101; G_HIT[54] = 54;
+  G_LO[55] = 102; G_HI[55] = 127; G_HIT[55] = 55;
+  Z_ROOT[12] = 86; Z_G0[12] = 56; Z_NG[12] = 3;
+  N_ZONE[84] = 12; N_ZONE[85] = 12; N_ZONE[86] = 12; N_ZONE[87] = 12; N_ZONE[88] = 12;
+  G_LO[56] = 1; G_HI[56] = 50; G_HIT[56] = 56;
+  G_LO[57] = 51; G_HI[57] = 101; G_HIT[57] = 57;
+  G_LO[58] = 102; G_HI[58] = 127; G_HIT[58] = 58;
+  Z_ROOT[13] = 91; Z_G0[13] = 59; Z_NG[13] = 3;
+  N_ZONE[89] = 13; N_ZONE[90] = 13; N_ZONE[91] = 13; N_ZONE[92] = 13; N_ZONE[93] = 13;
+  G_LO[59] = 1; G_HI[59] = 50; G_HIT[59] = 59;
+  G_LO[60] = 51; G_HI[60] = 101; G_HIT[60] = 60;
+  G_LO[61] = 102; G_HI[61] = 127; G_HIT[61] = 61;
+  Z_ROOT[14] = 96; Z_G0[14] = 62; Z_NG[14] = 3;
+  N_ZONE[94] = 14; N_ZONE[95] = 14; N_ZONE[96] = 14; N_ZONE[97] = 14; N_ZONE[98] = 14; N_ZONE[99] = 14; N_ZONE[100] = 14; N_ZONE[101] = 14; N_ZONE[102] = 14; N_ZONE[103] = 14;
+  G_LO[62] = 1; G_HI[62] = 50; G_HIT[62] = 62;
+  G_LO[63] = 51; G_HI[63] = 101; G_HIT[63] = 63;
+  G_LO[64] = 102; G_HI[64] = 127; G_HIT[64] = 64;
+  NHITS = 65;
+);
+function build(k) (
+  clear_tables(); cur_inst = k;
+  k == 0 ? ( build0(); );
+  k == 1 ? ( build1(); );
+  k == 2 ? ( strcpy(#kitname, "Organ"); );
+  k == 3 ? ( strcpy(#kitname, "Clav"); );
+);
+
+function load_set() local(i, h, sr, len, avail, n, k, p, f, base, s, j) (
+  base = DATA; i = 0; ok = 1;
+  while (ok && i < NHITS) (
+    sprintf(#fn, "TheFlow/%s/%s/%d.wav", #kitdir, #sub, H_NUM[i]);
+    h = file_open(#fn);
+    h < 0 ? ( ok = 0; strcpy(#err, #fn); ) : (
+      n = 0; sr = 0; file_riff(h, n, sr);
+      n != 2 ? ( ok = 0; sprintf(#err, "%s: %d channels", #fn, n); ) : (
+        avail = file_avail(h); len = floor(avail / 2);
+        base + len > __memtop() ? ( ok = 0; strcpy(#err, "not enough JSFX memory"); ) : (
+          H_START[i] = base; H_LEN[i] = len; p = base; k = 0;
+          while (k < len) (
+            n = min(SCRF, len - k);
+            file_mem(h, SCR, n * 2);
+            f = 0;
+            loop(n,
+              s = SCR + f * 2;
+              p[0] = floor(max(-65536, min(65535, s[0] * 65536 + 0.5))) + 65536
+                   + (floor(max(-65536, min(65535, s[1] * 65536 + 0.5))) + 65536) * K1;
+              p += 1; f += 1;
+            );
+            k += n;
+          );
+          // the recordings start with the key's quiet travel (-40 dB, 0 to 29 ms, different on every note): the note begins
+          // 1.5 ms before the sound comes within 26 dB of the strike, so every note answers equally fast (1.101.438)
+          p = H_START[i]; n = min(len, 6615); s = 0; k = 0;
+          loop(n, f = p[k]; j = floor(f * I1); s = max(s, max(abs(f - j * K1 - 65536), abs(j - 65536))); k += 1; );
+          s *= 0.05; k = 0; f = p[0]; j = floor(f * I1);
+          while (k < n && abs(f - j * K1 - 65536) < s && abs(j - 65536) < s) ( k += 1; f = p[k]; j = floor(f * I1); );
+          H_SKIP[i] = k >= n || k < 110 ? 0 : k - 66;
+          base = H_START[i] + len;
+        );
+      );
+      file_close(h);
+    );
+    i += 1;
+  );
+  kit_state = ok ? ( 2; ) : ( 3; );
+  loaded_inst = ok ? ( cur_inst; ) : ( -1; );
+);
+
+function try_load() (
+  cur_inst >= 2 ? ( kit_state = 2; loaded_inst = cur_inst; kit_missing = 0; ) : (
+    sprintf(#okf, "TheFlow/%s/kit.ok", #kitdir);
+    hk = file_open(#okf);
+    kit_missing = hk < 0;
+    hk >= 0 ? ( file_close(hk); load_set(); ) : (
+      sprintf(#okf, "TheFlow/downloading_%s.txt", #kitdir); hk = file_open(#okf); dl = hk >= 0; dl ? ( file_close(hk); );
+      sprintf(#okf, "TheFlow/download_error_%s.txt", #kitdir); hk = file_open(#okf); dle = hk >= 0;
+      dle ? ( strcpy(#dlerr, ""); file_string(hk, #dlerr); file_close(hk); );
+    );
+  );
+);
+
+loaded_ok = (kit_state == 2 && loaded_inst == inst && (inst >= 2 || H_LEN[0] > 0));
+build(inst);
+kit_state = loaded_ok ? ( 2; ) : ( 1; );
+next_try = 0; age = 0; pedal = 0; tph = 0; modw = 0;
+hs = 0.8; ds = 0.67; hph = 0; dph = 0.25; vph = 0; vw = 0; lw = 0; orgtail = 0;
+kit_state == 1 ? ( try_load(); );
+
+function fade_voice(v, ms) ( V_FSTEP[v] == 0 ? ( V_FSTEP[v] = 1 / max(1, ms * 0.001 * srate); ); );
+// sample voices: damper release; the top 1½ octaves of the grand have no dampers
+function release(v) local(nt, ms) (
+  nt = V_NOTE[v];
+  V_HELD[v] = 0;
+  !(cur_inst == 0 && nt >= 89) ? (
+    ms = (cur_inst == 1 ? ( 140; ) : ( 450 - (nt - 21) * 4; )) * rel * 0.01;
+    fade_voice(v, max(40, ms));
+  );
+);
+
+// ---------------------------------------------------------------- sampled piano / e-piano
+function smp_on(note, vel) local(z, g, gi, h, v, best, bage, cnt) (
+  z = N_ZONE[note];
+  z >= 0 && kit_state == 2 ? (
+    gi = Z_G0[z]; g = gi; loop(Z_NG[z], (vel >= G_LO[g] && vel <= G_HI[g]) ? ( gi = g; ); g += 1; );
+    h = G_HIT[gi];
+    v = 0; loop(MAXV, V_ON[v] && V_NOTE[v] == note && V_FSTEP[v] == 0 ? ( fade_voice(v, 120); ); v += 1; );
+    // nearly full: the oldest voice fades out in time, so a new note never has to cut one off (that clicked)
+    cnt = 0; bage = 1000000000; best = -1; v = 0;
+    loop(MAXV, V_ON[v] && V_FSTEP[v] == 0 ? ( cnt += 1; V_AGE[v] < bage ? ( bage = V_AGE[v]; best = v; ); ); v += 1; );
+    cnt >= MAXV - 16 && best >= 0 ? ( fade_voice(best, 40); );
+    best = -1; v = 0;
+    loop(MAXV, best < 0 && !V_ON[v] ? ( best = v; ); v += 1; );
+    best < 0 ? ( bage = 1000000000; v = 0; loop(MAXV, V_FSTEP[v] > 0 && V_AGE[v] < bage ? ( bage = V_AGE[v]; best = v; ); v += 1; ); );
+    best < 0 ? ( bage = 1000000000; v = 0; loop(MAXV, V_AGE[v] < bage ? ( bage = V_AGE[v]; best = v; ); v += 1; ); );
+    V_ON[best] = 1; kv_act = 1; V_HIT[best] = h; V_POS[best] = H_SKIP[h]; V_NXT[best] = max(0, H_SKIP[h] - 3); V_WI[best] = 7; memset(WIN + best * 32, 0, 32); V_FADE[best] = 1; V_FSTEP[best] = 0;
+    V_RATE[best] = 2 ^ ((note - Z_ROOT[z]) / 12) * 44100 / srate;
+    V_NOTE[best] = note; V_HELD[best] = 1; V_AGE[best] = age; age += 1;
+    V_GAIN[best] = 1 - vel_sens * 0.01 * (1 - min(1, vel / G_HI[gi]));
+    // electric piano: 4 dB
+    // lower overall and a softer touch – up to about 8 dB more for gentle playing at 70 % sensitivity
+    cur_inst == 1 ? ( V_GAIN[best] *= 10 ^ ((-4 - (1 - vel / 127) * vel_sens * 0.12) / 20); );
+  );
+);
+
+// ---------------------------------------------------------------- tonewheel organ
+function org_on(note) local(s, best, bage, k, m, held, go) (
+  held = 0; s = 0; loop(MAXS, S_ON[s] && S_HELD[s] ? ( held += 1; ); s += 1; );
+  // single-trigger percussion: only when no key was held (or with the other keys of the same chord, within 25 ms)
+  go = 0;
+  held == 0 ? ( go = 1; perc_t = time_precise(); );
+  held > 0 && time_precise() - perc_t < 0.025 ? ( go = 1; );
+  best = -1; s = 0;
+  loop(MAXS, best < 0 && !S_ON[s] ? ( best = s; ); s += 1; );
+  best < 0 ? ( bage = 1000000000; s = 0; loop(MAXS, S_AGE[s] < bage ? ( bage = S_AGE[s]; best = s; ); s += 1; ); );
+  k = 0;
+  loop(9,
+    m = note + OFS[k];
+    while (m > 114) ( m -= 12; );              // foldback: no tonewheels above F#8 …
+    while (m < 24) ( m += 12; );               // … or below C1
+    S_INC[best * 10 + k] = 440 * 2 ^ ((m - 69) / 12) * (1 + DET[m]) / srate;
+    S_PH[best * 10 + k] = rand(1);             // the wheels never stop turning: any phase
+    // key click (1.101.411): nine contacts close one after the other within a few ms, each switches its running tone on –
+    // that is the click; no noise is added (the old noise burst crackled)
+    S_DL[best * 10 + k] = floor(rand(1) * 0.004 * click * 0.01 * srate); S_E1[best * 10 + k] = S_E2[best * 10 + k] = 0;
+    k += 1;
+  );
+  m = note + (perc >= 3 ? ( 19; ) : ( 12; ));
+  while (m > 114) ( m -= 12; );
+  S_INC[best * 10 + 9] = 440 * 2 ^ ((m - 69) / 12) * (1 + DET[m]) / srate; S_PH[best * 10 + 9] = 0;
+  S_ON[best] = 1; ks_act = 1; S_NOTE[best] = note; S_GATE[best] = 1; S_HELD[best] = 1; S_ENV[best] = 1; S_AT[best] = floor(0.045 * srate); S_E1[best * 10 + 9] = 0;
+  S_CK[best] = click * 0.008;
+  S_PE[best] = (perc > 0 && go) ? ( 1; ) : ( 0; );
+  S_AGE[best] = age; age += 1;
+);
+function org_off(note) local(s) (
+  s = 0;
+  loop(MAXS,
+    S_ON[s] && S_NOTE[s] == note && S_HELD[s] ? ( S_HELD[s] = 0; S_GATE[s] = 0; );
+    s += 1;
+  );
+);
+
+// ---------------------------------------------------------------- clav (plucked string per key)
+function clav_rel(c) local(b) (
+  // the yarn stops the string at once, the tangent leaves it with a small thump
+  C_G[c] = 10 ^ (-3 / (0.045 * srate / max(2, C_D[c])));
+  b = CLB + c * CLEN; b[(C_W[c] + 1) % CLEN] -= 0.15 * C_AMP[c];
+  C_LEFT[c] = floor(0.25 * srate);
+);
+function clav_on(note, vel) local(c, best, bage, b, n, d, fr, w, i, x, br, lp, f, t60) (
+  c = 0; loop(MAXC, C_ON[c] && C_NOTE[c] == note && C_HELD[c] > 0 ? ( C_HELD[c] = 0; clav_rel(c); ); c += 1; );
+  best = -1; c = 0;
+  loop(MAXC, best < 0 && !C_ON[c] ? ( best = c; ); c += 1; );
+  best < 0 ? ( bage = 1000000000; c = 0; loop(MAXC, C_AGE[c] < bage ? ( bage = C_AGE[c]; best = c; ); c += 1; ); );
+  f = 440 * 2 ^ ((note - 69) / 12);
+  n = srate / f;                               // loop length in samples
+  d = floor(n - 1); fr = n - d - 0.5;          // integer delay + averaging filter (½ sample) + all-pass fraction
+  d < 2 ? ( d = 2; fr = 0.5; );
+  d > CLEN - 4 ? ( d = CLEN - 4; );
+  C_D[best] = d; C_AP[best] = (1 - fr) / (1 + fr);
+  b = CLB + best * CLEN;
+  memset(b, 0, CLEN);
+  // the tangent hits the string: a short pulse, narrower (brighter) when played harder
+  br = (0.35 + 0.65 * min(1, vel / 127)) * (0.5 + 0.5 * bright * 0.01);
+  w = max(2, floor(d * (0.22 - 0.17 * br)));
+  i = 0; lp = 0;
+  loop(d,
+    x = i < w ? ( sin($pi * i / w); ) : ( 0; );
+    x += (rand(2) - 1) * 0.06 * br;
+    lp += (x - lp) * (0.25 + 0.7 * br);
+    b[i] = lp;
+    i += 1;
+  );
+  C_W[best] = d; C_PREV[best] = 0; C_X1[best] = 0; C_Y1[best] = 0;
+  t60 = (7 - (note - 29) * 0.07) * (1 - mute * 0.0085);
+  C_G[best] = 10 ^ (-3 / (max(0.08, t60) * f));
+  // velocity curve in dB: sensitivity 70 % =
+  // 28 dB range, so a medium touch (64) is about 14 dB down instead of the old linear 4 dB
+  C_AMP[best] = 10 ^ (-(1 - vel / 127) * vel_sens * 0.4 / 20) * 0.45;
+  C_PN[best] = max(1, floor(d * 0.27)); C_PB[best] = max(1, floor(d * 0.09));
+  C_ON[best] = 1; kc_act = 1; C_NOTE[best] = note; C_HELD[best] = 1; C_LEFT[best] = -1;
+  C_AGE[best] = age; age += 1;
+);
+function clav_off(note) local(c) (
+  c = 0;
+  loop(MAXC,
+    C_ON[c] && C_NOTE[c] == note && C_HELD[c] == 1 ? ( pedal ? ( C_HELD[c] = 2; ) : ( C_HELD[c] = 0; clav_rel(c); ); );
+    c += 1;
+  );
+);
+
+function note_on(note, vel) (
+  K_FLASH[note] = 1;
+  // piano, electric piano, clav: the incoming velocity 10 % higher
+  cur_inst != 2 ? ( vel = min(127, floor(vel * 1.1 + 0.5)); );
+  cur_inst <= 1 ? ( smp_on(note, vel); );
+  cur_inst == 2 ? ( org_on(note); );
+  cur_inst == 3 ? ( clav_on(note, vel); );
+);
+function note_off(note) local(v) (
+  v = 0;
+  loop(MAXV, V_ON[v] && V_NOTE[v] == note && V_HELD[v] == 1 ? ( pedal ? ( V_HELD[v] = 2; ) : ( release(v); ); ); v += 1; );
+  org_off(note); clav_off(note);
+);
+function pedal_up() local(v, c) (
+  v = 0; loop(MAXV, V_ON[v] && V_HELD[v] == 2 ? ( release(v); ); v += 1; );
+  c = 0; loop(MAXC, C_ON[c] && C_HELD[c] == 2 ? ( C_HELD[c] = 0; clav_rel(c); ); c += 1; );
+);
+function all_off() local(v) (
+  v = 0; loop(MAXV, V_ON[v] ? ( fade_voice(v, 60); ); v += 1; );
+  v = 0; loop(MAXS, S_GATE[v] = 0; S_HELD[v] = 0; v += 1; );
+  v = 0; loop(MAXC, C_ON[v] ? ( C_HELD[v] = 0; clav_rel(v); ); v += 1; );
+  pedal = 0;
+);
+
+@slider
+gout = 10 ^ (out_db / 20);
+inst != cur_inst ? ( build(inst); kit_state = 1; dlreq = 0; dl = 0; dle = 0; try_load(); next_try = time_precise() + 3; );
+inst != last_inst ? ( last_inst = inst; sliderchange(1); );
+
+@block
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );
+// every control is in the panel (1.101.363) – REAPER's own slider list stays hidden for every instrument
+inst != shown_inst ? ( shown_inst = inst; slider_show(2^25 - 2, 0); );
+inst != last_inst ? ( last_inst = inst; sliderchange(1); );
+inst != cur_inst ? ( build(inst); kit_state = 1; dlreq = 0; dl = 0; dle = 0; try_load(); next_try = time_precise() + 3; );
+kit_state == 1 && time_precise() >= next_try ? (
+  next_try = time_precise() + 3;
+  dlreq > 0 ? ( dlreq += 1; dlreq > 4 ? ( dlreq = 0; ); );
+  try_load();
+);
+gout = 10 ^ (out_db / 20);
+wd = cur_inst == 0 ? ( width / 100; ) : ( 1; );
+tinc = 2 * $pi * trem_rate / srate;
+tdp = cur_inst == 1 ? ( trem_depth / 100; ) : ( 0; );
+// organ: drawbar levels (each step about 3 dB); with percussion on, the 1' drawbar is cut (as on the real organ)
+DB_T[0] = db1; DB_T[1] = db2; DB_T[2] = db3; DB_T[3] = db4; DB_T[4] = db5; DB_T[5] = db6; DB_T[6] = db7; DB_T[7] = db8; DB_T[8] = db9;
+perc > 0 ? ( DB_T[8] = 0; );
+au_k = 0; loop(9, DB_T[au_k] = DB_T[au_k] > 0 ? ( 10 ^ (-(8 - DB_T[au_k]) * 3 / 20) * 0.08; ) : ( 0; ); au_k += 1; );
+dbk = 1 - exp(-1 / (0.0104 * srate)); wea = 1 - exp(-1 / (0.0021 * srate)); wer = exp(-1 / (0.0417 * srate));   // the same speed at every sample rate
+oatt = 1 - exp(-1 / (0.003 * (0.1 ^ (click * 0.01)) * srate));   // contact speed: 3 ms (KEY CLICK 0) … 0.3 ms (100)
+ orel = exp(-1 / (0.006 * srate));
+ckd = exp(-1 / (0.004 * srate));
+ptime = (perc == 1 || perc == 3) ? ( 0.2; ) : ( 0.65; );
+pdec = exp(-1 / (ptime * srate));
+vdep = 0; vmix = 1;
+vib == 1 ? ( vdep = 0.00025; );
+vib == 2 ? ( vdep = 0.0005; );
+vib == 3 ? ( vdep = 0.0009; );
+vib == 4 ? ( vdep = 0.00025; vmix = 0.5; );
+vib == 5 ? ( vdep = 0.0005; vmix = 0.5; );
+vib == 6 ? ( vdep = 0.0009; vmix = 0.5; );
+vdep *= srate; vinc = 6.9 / srate;
+// tube overdrive: the old stage drove the
+// summed organ straight into a hard soft-clipper (×3.4 at the default 20 %), so every chord distorted. Now the input is
+// scaled down and the output scaled back, so small signals pass at unity: soft playing is clean, full chords and higher
+// DRIVE settings break up gradually, like a tube preamp.
+dg = 0.25 * (1 + drive * 0.06); dcomp = 1 / dg;
+lfast = leslie == 2 || (leslie == 1 && (modw >= 64 || (cur_inst == 2 && pedal)));
+htgt = lfast ? ( 6.7; ) : ( 0.8; );
+dtgt = lfast ? ( 5.9; ) : ( 0.67; );
+hacc = 1 - exp(-1 / (0.9 * srate)); dacc = 1 - exp(-1 / (3.5 * srate));
+lpx = 1 - exp(-2 * $pi * 800 / srate);
+// clav tone
+cblp = 1 - exp(-2 * $pi * min(0.45 * srate, 1500 + bright * 105) / srate);
+sf = 2 * sin($pi * 2500 / srate);
+qn = 0; qi = 0;
+while (midirecv(mofs, m1, m2, m3)) (
+  qn < QMAX ? ( Q_OFS[qn] = mofs; Q_M1[qn] = m1; Q_M2[qn] = m2; Q_M3[qn] = m3; qn += 1; );
+  midisend(mofs, m1, m2, m3);
+);
+spos = 0;
+
+@sample
+while (qi < qn && Q_OFS[qi] <= spos) (
+  st = Q_M1[qi] & 0xF0;
+  st == 0x90 && Q_M3[qi] > 0 ? ( note_on(Q_M2[qi], Q_M3[qi]); );
+  st == 0x80 || (st == 0x90 && Q_M3[qi] == 0) ? ( note_off(Q_M2[qi]); );
+  st == 0xB0 && Q_M2[qi] == 64 ? ( np = Q_M3[qi] >= 64; pedal && !np ? ( pedal = 0; pedal_up(); ) : ( pedal = np; ); );
+  st == 0xB0 && Q_M2[qi] == 1 ? ( modw = Q_M3[qi]; );
+  st == 0xB0 && (Q_M2[qi] == 120 || Q_M2[qi] == 123) ? ( all_off(); );
+  qi += 1;
+);
+spos += 1;
+
+// ---- sampled voices
+al = ar = 0;
+// idle = nothing to do (1.101.376: the voice loops ran on every sample even in silence – CPU while nothing plays)
+kv_act ? ( kv_act = 0;
+v = 0;
+loop(MAXV,
+  V_ON[v] ? ( kv_act = 1;
+    h = V_HIT[v]; pos = V_POS[v]; len = H_LEN[h];
+    ip = floor(pos);
+    ip >= len - 1 ? ( V_ON[v] = 0; ) : (
+      g = V_GAIN[v] * V_FADE[v] * QS;
+      // a shortened start fades in over 1 ms
+      H_SKIP[h] > 0 && pos < H_SKIP[h] + 44 ? ( g *= 0.5 - 0.5 * cos($pi * (pos - H_SKIP[h]) / 44); );
+      // 8-point windowed-sinc interpolation (linear interpolation dulled the top octave and added distortion). The eight
+      // samples around the point stay unpacked in the voice's own window, so each one is unpacked once (1.101.438)
+      vw_wv = WIN + v * 32; vw_wi = V_WI[v];
+      while (V_NXT[v] <= ip + 4) (
+        vw_wi = (vw_wi + 1) & 7; vw_q = vw_wv + vw_wi; vw_n = V_NXT[v]; V_NXT[v] = vw_n + 1;
+        vw_n < len ? ( vw_w = H_START[h][vw_n]; vw_b = floor(vw_w * I1); vw_q[0] = vw_q[8] = vw_w - vw_b * K1 - 65536; vw_q[16] = vw_q[24] = vw_b - 65536; ) : ( vw_q[0] = vw_q[8] = vw_q[16] = vw_q[24] = 0; );
+      );
+      V_WI[v] = vw_wi; vw_q = vw_wv + vw_wi + 1; fr = pos - ip;
+      fr > 0 ? (
+        fi_c = FIT + floor(fr * FIN) * 8;
+        al += mem_multiply_sum(vw_q, fi_c, 8) * g; ar += mem_multiply_sum(vw_q + 16, fi_c, 8) * g;
+      ) : ( al += vw_q[3] * g; ar += vw_q[19] * g; );
+      V_POS[v] = pos + V_RATE[v];
+      V_FSTEP[v] > 0 ? ( V_FADE[v] -= V_FSTEP[v]; V_FADE[v] <= 0 ? ( V_ON[v] = 0; ); );
+    );
+  );
+  v += 1;
+);
+);
+mid = (al + ar) * 0.5; side = (al - ar) * 0.5 * wd;
+al = mid + side; ar = mid - side;
+tdp > 0 ? (
+  tph += tinc; tph > 2 * $pi ? ( tph -= 2 * $pi; );
+  sn = sin(tph) * tdp;
+  al *= 1 - sn * 0.9 * (sn > 0); ar *= 1 + sn * 0.9 * (sn < 0);
+);
+
+// ---- organ
+au_k = 0; loop(9, DB_S[au_k] += (DB_T[au_k] - DB_S[au_k]) * dbk; au_k += 1; );
+org = 0; oact = 0;
+ks_act ? ( ks_act = 0;
+s = 0;
+loop(MAXS,
+  S_ON[s] ? ( ks_act = 1;
+    S_GATE[s] ? 0 : (
+      S_ENV[s] *= orel;
+      S_ENV[s] < 0.0002 ? ( S_ON[s] = 0; );
+    );
+    pb = S_PH + s * 10; ib = S_INC + s * 10;
+    acc = 0; au_k = 0;
+    S_AT[s] > 0 ? (
+      // the first 45 ms: every contact on its own
+      S_AT[s] -= 1; db = S_DL + s * 10; e1b = S_E1 + s * 10; e2b = S_E2 + s * 10;
+      loop(9,
+        ph = pb[au_k] + ib[au_k]; ph >= 1 ? ( ph -= 1; ); pb[au_k] = ph;
+        db[au_k] > 0 ? ( db[au_k] -= 1; ) : ( e1b[au_k] += (1 - e1b[au_k]) * oatt; e2b[au_k] += (e1b[au_k] - e2b[au_k]) * oatt; );
+        acc += wsin(ph) * DB_S[au_k] * e2b[au_k];
+        au_k += 1;
+      );
+      e1b[9] += (1 - e1b[9]) * oatt;
+      acc *= 1 + S_CK[s]; S_CK[s] *= ckd;        // the start of the note a little louder, by KEY CLICK
+    ) : loop(9,
+      ph = pb[au_k] + ib[au_k]; ph >= 1 ? ( ph -= 1; ); pb[au_k] = ph;
+      DB_S[au_k] > 0.00001 ? ( acc += wsin(ph) * DB_S[au_k]; );
+      au_k += 1;
+    );
+    S_PE[s] > 0.0001 ? (
+      ph = pb[9] + ib[9]; ph >= 1 ? ( ph -= 1; ); pb[9] = ph;
+      acc += wsin(ph) * S_PE[s] * 0.16 * (S_AT[s] > 0 ? S_E1[s * 10 + 9] : 1);
+      S_PE[s] *= pdec;
+    );
+    org += acc * S_ENV[s];
+    oact += 1;
+  );
+  s += 1;
+);
+);
+ol = orr = 0;
+oact > 0 ? ( orgtail = srate; ) : ( orgtail > 0 ? ( orgtail -= 1; ); );
+orgtail > 0 || lfast ? (
+  // scanner vibrato / chorus
+  VIBB[vw] = org;
+  vdep > 0 ? (
+    vph += vinc; vph >= 1 ? ( vph -= 1; );
+    dv = 0.001 * srate + vdep * (0.5 + 0.5 * wsin(vph));
+    p = vw - dv; p < 0 ? ( p += 4096; ); i = floor(p); fr = p - i; i2 = (i + 1) % 4096;
+    vo = VIBB[i] + (VIBB[i2] - VIBB[i]) * fr;
+    org = org * (1 - vmix) + vo * vmix;
+  );
+  vw = (vw + 1) % 4096;
+  // tube overdrive
+  drive > 0 ? ( x = org * dg; x = x / sqrt(1 + x * x); org = (org * (1 - drive * 0.01) + x * dcomp * drive * 0.01); );   // clean / saturated blend by DRIVE
+  // rotary speaker: horn (above 800 Hz) and drum, each with Doppler and level change, two mics a quarter turn apart
+  leslie > 0 ? (
+    hs += (htgt - hs) * hacc; ds += (dtgt - ds) * dacc;
+    hph += hs / srate; hph >= 1 ? ( hph -= 1; );
+    dph += ds / srate; dph >= 1 ? ( dph -= 1; );
+    llo += (org - llo) * lpx; lhi = org - llo;
+    LESH[lw] = lhi; LESD[lw] = llo;
+    dl1 = 0.0006 * srate * (1 + wsin(hph)); dr1 = 0.0006 * srate * (1 + wsin(frac1(hph + 0.25)));
+    dl2 = 0.0004 * srate * (1 + wsin(dph)); dr2 = 0.0004 * srate * (1 + wsin(frac1(dph + 0.25)));
+    p = lw - dl1 - 2; p < 0 ? ( p += 4096; ); i = floor(p); fr = p - i; hl = LESH[i] + (LESH[(i + 1) % 4096] - LESH[i]) * fr;
+    p = lw - dr1 - 2; p < 0 ? ( p += 4096; ); i = floor(p); fr = p - i; hr = LESH[i] + (LESH[(i + 1) % 4096] - LESH[i]) * fr;
+    p = lw - dl2 - 2; p < 0 ? ( p += 4096; ); i = floor(p); fr = p - i; bl = LESD[i] + (LESD[(i + 1) % 4096] - LESD[i]) * fr;
+    p = lw - dr2 - 2; p < 0 ? ( p += 4096; ); i = floor(p); fr = p - i; br2 = LESD[i] + (LESD[(i + 1) % 4096] - LESD[i]) * fr;
+    ol = hl * (1 - 0.45 * (0.5 + 0.5 * wsin(frac1(hph + 0.25)))) + bl * (1 - 0.2 * (0.5 + 0.5 * wsin(frac1(dph + 0.25))));
+    orr = hr * (1 - 0.45 * (0.5 + 0.5 * wsin(frac1(hph + 0.5)))) + br2 * (1 - 0.2 * (0.5 + 0.5 * wsin(frac1(dph + 0.5))));
+    lw = (lw + 1) % 4096;
+  ) : ( ol = orr = org; );
+);
+
+// ---- clav
+clv = 0;
+kc_act ? ( kc_act = 0;
+c = 0;
+loop(MAXC,
+  C_ON[c] ? ( kc_act = 1;
+    b = CLB + c * CLEN; d = C_D[c]; w = C_W[c];
+    au_r = w - d; au_r < 0 ? ( au_r += CLEN; );
+    x = b[au_r];
+    av = 0.5 * (x + C_PREV[c]); C_PREV[c] = x;
+    y = C_AP[c] * (av - C_Y1[c]) + C_X1[c]; C_X1[c] = av; C_Y1[c] = y;
+    b[w] = y * C_G[c];
+    // pickups: the string's motion seen at two places (comb filters)
+    rn = w - C_PN[c]; rn < 0 ? ( rn += CLEN; );
+    rb = w - C_PB[c]; rb < 0 ? ( rb += CLEN; );
+    pn = x - b[rn]; pbv = x - b[rb];
+    po = (pn + pbv) * 0.7;
+    pickup == 0 ? ( po = pn; );
+    pickup == 1 ? ( po = pbv * 1.8; );
+    pickup == 3 ? ( po = (pn - pbv) * 1.2; );
+    clv += po * C_AMP[c];
+    C_W[c] = (w + 1) % CLEN;
+    C_LEFT[c] > 0 ? ( C_LEFT[c] -= 1; C_LEFT[c] <= 0 ? ( C_ON[c] = 0; ); );
+  );
+  c += 1;
+);
+);
+// tone: low-pass (brightness) + the pickup resonance around 2.5 kHz, then auto-wah
+cl1 += (clv - cl1) * cblp;
+rlo += sf * rbp; rhi = cl1 - rlo - 0.5 * rbp; rbp += sf * rhi;
+cv = cl1 + rbp * 0.35;
+wah > 0 ? (
+  ae = abs(cv);
+  wenv = ae > wenv ? ( wenv + (ae - wenv) * wea; ) : ( wenv * wer; );
+  wf = min(0.45 * srate, 350 + min(1, wenv * 6) * 1900);
+  wsf = 2 * sin($pi * wf / srate); wlo += wsf * wbp; whi = cv - wlo - 0.33 * wbp; wbp += wsf * whi;
+  cv = cv * (1 - wah * 0.01) + wbp * 1.6 * wah * 0.01;
+);
+
+// organ 6.5 % lower
+spl0 = (al + ol * 0.935 + cv) * gout;
+spl1 = (ar + orr * 0.935 + cv) * gout;
+
+@gfx 640 440
+// resolution-independent drawing: drawn at the screen's real resolution (Retina / HiDPI), same size on screen
+g_S = max(1, gfx_ext_retina);
+g_W = gfx_w / g_S; g_H = gfx_h / g_S;
+g_mx = mouse_x / g_S; g_my = mouse_y / g_S;
+flook_tone = 1; fui_begin(g_W, g_H); kn_y = max(g_H - 138, 298); flook_ns = 1; fui_plate(6, 82, g_W - 12, kn_y - 32 - 82); flook_ns = 2; fui_plate(6, kn_y - 32, g_W - 12, 72); flook_band(g_S * 80);   // the Console look + IYLAV knobs and help bubbles (flow_ui.jsfx-inc)
+flook_brand(g_S * (12), g_S * (7), g_S, "Keys");
+gfx_setfont(2, "Flow Panel", g_S * (14.5)); flook_dim(); gfx_x = g_S * (12); gfx_y = g_S * (32);
+kit_state == 2 ? (
+  strcpy(#rot, ""); cur_inst == 2 ? ( lfast ? ( strcpy(#rot, "   |   rotary FAST"); ) : ( strcpy(#rot, "   |   rotary slow"); ); );
+  gfx_drawstr(sprintf(#s, "%s   |   sustain pedal %s%s", #kitname, pedal ? "down" : "up", #rot));
+) : kit_state == 3 ? ( gfx_set(0.886, 0.450, 0.360); gfx_drawstr(sprintf(#s, "Samples could not be loaded: %s", #err));
+) : dl ? ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr("Downloading the piano and e-piano samples – they load by themselves when ready.");
+) : dle ? ( gfx_set(0.886, 0.450, 0.360); gfx_drawstr(sprintf(#s, "Download failed: %s", #dlerr));
+) : !kit_missing ? ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(sprintf(#s, "Loading the %s…", #kitname));
+) : ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(dlreq ? "Starting the download – the Console asks you first." : "The piano / e-piano samples are not installed yet – press DOWNLOAD (once, both together)."); );
+click_ = (mouse_cap & 1) && !lastcap;
+// ---- help bubbles (IYLAV): while the Console's HELP key is on (gmem 900010) the element under the mouse is
+// explained, in English or Hungarian as the Console is set (gmem 900011). Drawing-thread variables only (tip_…).
+function tip(en, hu) ( tip_on && !tip_hit ? ( tip_hu ? ( strcpy(#tipn, hu); ) : ( strcpy(#tipn, en); ); tip_hit = 1; ); );
+function tipbox(x, y, w, h, en, hu) (
+  g_mx >= x && g_mx < x + w && g_my >= y && g_my < y + h ? ( tip(en, hu); );
+);
+function tip_begin() ( tip_on = gmem[900010] >= 1; tip_hu = gmem[900011] >= 1; tip_hit = 0; );
+function tip_draw() local(L, ls, sp, ci, ch, ww, hh, bx, by, bw, bh, k) (
+  tip_hit ? (
+    strcmp(#tipn, #tipc) != 0 ? (
+      strcpy(#tipc, #tipn); tip_t = time_precise(); tip_nl = 0;
+      // word wrap at spaces (keeps UTF-8 letters whole), at most 16 lines of about 340 pixels
+      gfx_setfont(2, "Flow Panel", g_S * 19); L = strlen(#tipc); ls = 0; sp = -1; ci = 0;
+      while (ci < L && tip_nl < 15) (
+        ch = str_getchar(#tipc, ci);
+        ch == 32 ? ( sp = ci; );
+        strcpy_substr(#tipw, #tipc, ls, ci - ls + 1); (gfx_measurestr(#tipw, ww, hh); ww /= g_S; hh /= g_S; );
+        ww > 470 && sp > ls ? ( strcpy_substr(990 + tip_nl, #tipc, ls, sp - ls); tip_nl += 1; ls = sp + 1; );
+        ci += 1;
+      );
+      ls < L ? ( strcpy_substr(990 + tip_nl, #tipc, ls, L - ls); tip_nl += 1; );
+    );
+    time_precise() - tip_t > 0.35 ? (
+      gfx_setfont(2, "Flow Panel", g_S * 19);
+      bw = 490; bh = 12 + tip_nl * 23;
+      bx = min(g_mx + 16, g_W - bw - 4); by = g_my + 20;
+      by + bh > g_H - 2 ? ( by = max(2, g_my - bh - 8); );
+      gfx_set(0, 0, 0, 0.35); gfx_rect(g_S * (bx + 3), g_S * (by + 3), g_S * (bw), g_S * (bh));
+      gfx_set(0.129, 0.125, 0.122, 1); gfx_rect(g_S * (bx), g_S * (by), g_S * (bw), g_S * (bh));
+      gfx_set(0.439, 0.420, 0.390, 1); gfx_rect(g_S * (bx), g_S * (by), g_S * (bw), g_S * (1)); gfx_rect(g_S * (bx), g_S * (by + bh - 1), g_S * (bw), g_S * (1)); gfx_rect(g_S * (bx), g_S * (by), g_S * (1), g_S * (bh)); gfx_rect(g_S * (bx + bw - 1), g_S * (by), g_S * (1), g_S * (bh));
+      flook_text();
+      k = 0; loop(tip_nl, gfx_x = g_S * (bx + 8); gfx_y = g_S * (by + 6 + k * 23); gfx_drawstr(990 + k); k += 1; );
+    );
+  ) : ( strcpy(#tipc, ""); );
+);
+tip_begin();
+function segbtn(gx, y, w, h, txt, on) local(tw, th) (
+  flook_key(g_S * gx, g_S * y, g_S * w, g_S * h, on, 1, txt);      // the Console's own key
+  click_ && g_mx >= gx && g_mx < gx + w && g_my >= y && g_my < y + h;
+);
+tipbox(12, 56, 120, 22, "Grand piano – sampled concert grand in the style of a Yamaha C5 (Salamander Grand Piano, recorded with a stereo pair above the strings): six velocity layers, real damper behaviour, sustain pedal; the top 1½ octaves ring on like on a real grand.", "Hangversenyzongora – mintavételezett, Yamaha C5-szerű (Salamander Grand Piano, a húrok fölött sztereó mikrofonpárral felvéve): hat dinamikai réteg, valódi tompítóműködés, kitartó pedál; a felső másfél oktáv tovább cseng, mint egy igazi zongorán.");
+tipbox(134, 56, 130, 22, "Electric piano – sampled, in the style of a 1977 Rhodes Mark I Stage 73, recorded straight from its pickups: five velocity layers, bell-like when soft, barking when hard. Tremolo = the stereo vibrato of the suitcase version.", "Elektromos zongora – mintavételezett, 1977-es Rhodes Mark I Stage 73-szerű, közvetlenül a hangszedőiről felvéve: öt dinamikai réteg, halkan csengő, erősen „ugató” hang. A Tremolo a Suitcase modell sztereó vibratója.");
+tipbox(266, 56, 90, 22, "Organ – a modelled tonewheel organ in the style of the Hammond B3: nine drawbars, percussion, key click, scanner vibrato / chorus, tube overdrive and a rotary speaker. Nothing to download.", "Orgona – modellezett hangkerekes orgona a Hammond B3 stílusában: kilenc regiszterhúzó, perkusszió, billentyűkattanás, szkenneres vibrato / chorus, csöves torzítás és forgóhangszóró. Nincs mit letölteni.");
+tipbox(358, 56, 100, 22, "Clav – a modelled clav in the style of the Hohner D6: a struck string per key that gets brighter the harder you play, yarn damping on key up, pickup switch, mute and auto-wah – the funky sound.", "Clav – modellezett clav a Hohner D6 stílusában: billentyűnként megütött húr, amely erősebb leütésre fényesebb, felengedéskor fonalas tompítás, hangszedőváltó, mute és auto-wah – a funky hang.");
+segbtn(12, 56, 120, 22, "GRAND PIANO", inst == 0) ? ( inst = 0; slider_automate(1); sliderchange(1); );
+segbtn(134, 56, 130, 22, "ELECTRIC PIANO", inst == 1) ? ( inst = 1; slider_automate(1); sliderchange(1); );
+segbtn(266, 56, 90, 22, "ORGAN", inst == 2) ? ( inst = 2; slider_automate(1); sliderchange(1); );
+segbtn(358, 56, 100, 22, "CLAV", inst == 3) ? ( inst = 3; slider_automate(1); sliderchange(1); );
+cur_inst <= 1 && kit_state != 2 && kit_missing && !dl ? (
+  bx = g_W - 132; by = 6; bw = 120; bh = 24;
+  flook_key(g_S * bx, g_S * by, g_S * bw, g_S * bh, 1, 1, "DOWNLOAD");
+  tipbox(bx, by, bw, bh, "Downloads the piano and e-piano samples once (about 135 MB, from IYLAV's repository) – the Console asks first. The organ and the clav need nothing.", "Egyszer letölti a zongora- és e-zongora-mintákat (kb. 135 MB, az IYLAV tárolójából) – a Console előbb rákérdez. Az orgona és a clav nem kér letöltést.");
+  click_ && g_mx >= bx && g_mx < bx + bw && g_my >= by && g_my < by + bh ? ( gmem[900000] = 21; dlreq = 1; );
+);
+function getdb(gk) local(r) (
+  r = db9; gk == 0 ? ( r = db1; ); gk == 1 ? ( r = db2; ); gk == 2 ? ( r = db3; ); gk == 3 ? ( r = db4; );
+  gk == 4 ? ( r = db5; ); gk == 5 ? ( r = db6; ); gk == 6 ? ( r = db7; ); gk == 7 ? ( r = db8; ); r;
+);
+function setdb(gk, v) (
+  gk == 0 ? ( db1 = v; ); gk == 1 ? ( db2 = v; ); gk == 2 ? ( db3 = v; ); gk == 3 ? ( db4 = v; ); gk == 4 ? ( db5 = v; );
+  gk == 5 ? ( db6 = v; ); gk == 6 ? ( db7 = v; ); gk == 7 ? ( db8 = v; ); gk == 8 ? ( db9 = v; );
+);
+function reg(a, b, c, d, e, f, g, h, i2, pc, vb, dr) (
+  db1 = a; db2 = b; db3 = c; db4 = d; db5 = e; db6 = f; db7 = g; db8 = h; db9 = i2; perc = pc; vib = vb; drive = dr;
+  slider_automate(128 + 256 + 512 + 1024 + 2048 + 4096 + 8192 + 16384 + 32768 + 65536 + 131072 + 524288);
+);
+function isreg(a, b, c, d, e, f, g, h, i2, pc, vb, dr) (
+  db1 == a && db2 == b && db3 == c && db4 == d && db5 == e && db6 == f && db7 == g && db8 == h && db9 == i2 &&
+  perc == pc && vib == vb && abs(drive - dr) < 0.5;
+);
+// organ: drawbars (drag down = pull out, like the real ones) and registration presets
+cur_inst == 2 ? (
+  dx = 12; dyy = 90; dw = 26; dh = 128;
+  gk = 0;
+  loop(9,
+    gx = dx + gk * (dw + 6);
+    gval = getdb(gk);
+    // the slot, the metal rod and the coloured grip
+    flook_wellbox(g_S * gx, g_S * dyy, g_S * dw, g_S * dh);
+    gyy = dyy + 14 * gval;
+    gfx_gradrect(g_S * (gx + 9), g_S * dyy, g_S * 4, g_S * (gyy - dyy + 4), 0.45, 0.44, 0.41, 1, 0.09 / g_S, 0.09 / g_S, 0.09 / g_S, 0, 0, 0, 0, 0);
+    gfx_gradrect(g_S * (gx + 13), g_S * dyy, g_S * 4, g_S * (gyy - dyy + 4), 0.78, 0.77, 0.73, 1, -0.10 / g_S, -0.10 / g_S, -0.10 / g_S, 0, 0, 0, 0, 0);
+    gfx_set(0, 0, 0, 0.45); flook_rbox(g_S * (gx + 3), g_S * (gyy + 3), g_S * (dw - 3), g_S * 16, g_S * 3);
+    (gk == 0 || gk == 1) ? gfx_set(0.561, 0.255, 0.169, 1) : ( (gk == 4 || gk == 6 || gk == 7) ? gfx_set(0.13, 0.12, 0.115, 1) : gfx_set(0.839, 0.812, 0.753, 1); );
+    flook_rbox(g_S * (gx + 1), g_S * gyy, g_S * (dw - 2), g_S * 16, g_S * 3);
+    gfx_gradrect(g_S * (gx + 2), g_S * (gyy + 1), g_S * (dw - 4), g_S * 6, 1, 1, 1, 0.28, 0, 0, 0, 0, 0, 0, 0, -0.28 / (g_S * 6));
+    gfx_gradrect(g_S * (gx + 2), g_S * (gyy + 9), g_S * (dw - 4), g_S * 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.30 / (g_S * 6));
+    tipbox(gx, dyy, dw, dh, "Drawbar – like on the real organ: pulled out (drag down) = more of this pitch, 0 = off, 8 = full. Left to right: 16' (sub-octave), 5 1/3' (fifth), 8' (fundamental), 4', 2 2/3', 2', 1 3/5', 1 1/3', 1' (higher harmonics).", "Regiszterhúzó – mint az igazi orgonán: kihúzva (lefelé húzva) = több ebből a hangmagasságból, 0 = ki, 8 = teljes. Balról jobbra: 16' (alsó oktáv), 5 1/3' (kvint), 8' (alaphang), 4', 2 2/3', 2', 1 3/5', 1 1/3', 1' (magasabb felhangok).");
+    gfx_setfont(2, "Flow Panel", g_S * 12, 'b'); flook_text(); flook_ctext(g_S * (gx + dw / 2), g_S * (dyy + dh + 11), sprintf(#s, "%d", gval), g_S * 40);
+    gfx_setfont(2, "Flow Panel", g_S * 11); flook_dim(); flook_ctext(g_S * (gx + dw / 2), g_S * (dyy + dh + 25),
+      gk == 0 ? "16'" : gk == 1 ? "5 1/3'" : gk == 2 ? "8'" : gk == 3 ? "4'" : gk == 4 ? "2 2/3'" : gk == 5 ? "2'" : gk == 6 ? "1 3/5'" : gk == 7 ? "1 1/3'" : "1'", g_S * 40);
+    click_ && g_mx >= gx && g_mx < gx + dw && g_my >= dyy - 10 && g_my < dyy + dh + 10 ? ( drag_db = gk; );
+    drag_db == gk && (mouse_cap & 1) ? (
+      gfv = (g_my - dyy - 10) / 14;
+      // hysteresis: the value moves only when the mouse is well past the middle between two steps (no flicker)
+      gnv = gval;
+      gfv > gval + 0.65 ? ( gnv = floor(gfv + 0.35); );
+      gfv < gval - 0.65 ? ( gnv = ceil(gfv - 0.35); );
+      gnv = max(0, min(8, gnv));
+      gnv != gval ? ( setdb(gk, gnv); slider_automate(2 ^ (7 + gk)); );
+    );
+    gk += 1;
+  );
+  !(mouse_cap & 1) ? ( drag_db = -1; );
+  gfx_setfont(2, "Flow Panel", g_S * 12, 'b');
+  px = 320; py = 90;
+  // the registration button lights while the organ is set exactly like it (drawbars, percussion, vibrato, drive)
+  tipbox(px, py, 296, 48, "Registrations: ready drawbar, percussion, vibrato and drive settings. The button lights while the organ is set exactly like it.", "Regisztrációk: kész regiszterhúzó-, perkusszió-, vibrato- és torzításbeállítások. A gomb világít, amíg az orgona pontosan így van beállítva.");
+  segbtn(px, py, 96, 22, "JAZZ", isreg(8, 8, 8, 0, 0, 0, 0, 0, 0, 3, 0, 10)) ? ( reg(8, 8, 8, 0, 0, 0, 0, 0, 0, 3, 0, 10); );
+  segbtn(px + 100, py, 96, 22, "BALLAD", isreg(8, 3, 8, 0, 0, 0, 0, 0, 0, 0, 6, 5)) ? ( reg(8, 3, 8, 0, 0, 0, 0, 0, 0, 0, 6, 5); );
+  segbtn(px + 200, py, 96, 22, "GOSPEL", isreg(6, 8, 8, 6, 0, 0, 0, 0, 0, 0, 6, 25)) ? ( reg(6, 8, 8, 6, 0, 0, 0, 0, 0, 0, 6, 25); );
+  segbtn(px, py + 26, 96, 22, "ROCK", isreg(8, 8, 8, 8, 0, 0, 0, 0, 0, 0, 6, 70)) ? ( reg(8, 8, 8, 8, 0, 0, 0, 0, 0, 0, 6, 70); );
+  segbtn(px + 100, py + 26, 96, 22, "BLUES", isreg(8, 8, 8, 6, 0, 0, 0, 0, 0, 4, 6, 40)) ? ( reg(8, 8, 8, 6, 0, 0, 0, 0, 0, 4, 6, 40); );
+  segbtn(px + 200, py + 26, 96, 22, "FULL", isreg(8, 8, 8, 8, 8, 8, 8, 8, 8, 0, 6, 30)) ? ( reg(8, 8, 8, 8, 8, 8, 8, 8, 8, 0, 6, 30); );
+  flook_dim(); gfx_x = g_S * (px); gfx_y = g_S * (py + 62); gfx_drawstr("ROTARY");
+  tipbox(px, py + 56, 250, 22, "Rotary speaker in the style of the Leslie: a spinning horn and drum (Doppler and level change). Slow / Fast speed up and slow down like the real motors; on Slow the mod wheel or the sustain pedal switches to Fast.", "Forgóhangszóró a Leslie stílusában: forgó tölcsér és dob (Doppler-hatás és hangerőváltozás). A Slow / Fast úgy gyorsul és lassul, mint a valódi motorok; Slow állásban a modulációs kerék vagy a kitartó pedál vált Fastra.");
+  segbtn(px + 60, py + 56, 60, 22, "OFF", leslie == 0) ? ( leslie = 0; slider_automate(262144); );
+  segbtn(px + 122, py + 56, 60, 22, "SLOW", leslie == 1) ? ( leslie = 1; slider_automate(262144); );
+  segbtn(px + 184, py + 56, 60, 22, "FAST", leslie == 2) ? ( leslie = 2; slider_automate(262144); );
+  flook_dim(); gfx_x = g_S * (px); gfx_y = g_S * (py + 92); gfx_drawstr("PERC");
+  tipbox(px, py + 86, 260, 22, "Percussion: a short ping on the 2nd or 3rd harmonic at the start of a note – only when no other key is held (single trigger), fast or slow decay. With percussion on, the 1' drawbar is off, as on the real organ.", "Perkusszió: rövid csendülés a 2. vagy 3. felhangon a hang elején – csak ha más billentyű nincs lenyomva (egyszeri indítás), gyors vagy lassú lecsengéssel. Bekapcsolt perkusszióval az 1' húzó kikapcsol, mint az igazi orgonán.");
+  segbtn(px + 60, py + 86, 44, 22, "OFF", perc == 0) ? ( perc = 0; slider_automate(65536); );
+  segbtn(px + 106, py + 86, 44, 22, "2ND", perc == 1 || perc == 2) ? ( perc = 1; slider_automate(65536); );
+  segbtn(px + 152, py + 86, 44, 22, "3RD", perc >= 3) ? ( perc = 3; slider_automate(65536); );
+  segbtn(px + 198, py + 86, 60, 22, (perc == 2 || perc == 4) ? "SLOW" : "FAST", 0) ? (
+    (perc == 1 || perc == 3) ? ( perc += 1; ) : ( (perc == 2 || perc == 4) ? ( perc -= 1; ); );
+    slider_automate(65536);
+  );
+  flook_dim(); gfx_x = g_S * (px); gfx_y = g_S * (py + 122); gfx_drawstr("VIB/CH");
+  tipbox(px, py + 116, 312, 22, "Scanner vibrato / chorus: V1–V3 = pitch vibrato in three depths, C1–C3 = chorus (vibrato mixed with the dry sound) – the shimmer of the B3.", "Szkenneres vibrato / chorus: V1–V3 = hangmagasság-vibrato három mélységben, C1–C3 = chorus (vibrato a száraz hanggal keverve) – a B3 csillogása.");
+  segbtn(px + 60, py + 116, 34, 22, "OFF", vib == 0) ? ( vib = 0; slider_automate(131072); );
+  segbtn(px + 96, py + 116, 34, 22, "V1", vib == 1) ? ( vib = 1; slider_automate(131072); );
+  segbtn(px + 132, py + 116, 34, 22, "V2", vib == 2) ? ( vib = 2; slider_automate(131072); );
+  segbtn(px + 168, py + 116, 34, 22, "V3", vib == 3) ? ( vib = 3; slider_automate(131072); );
+  segbtn(px + 204, py + 116, 34, 22, "C1", vib == 4) ? ( vib = 4; slider_automate(131072); );
+  segbtn(px + 240, py + 116, 34, 22, "C2", vib == 5) ? ( vib = 5; slider_automate(131072); );
+  segbtn(px + 276, py + 116, 34, 22, "C3", vib == 6) ? ( vib = 6; slider_automate(131072); );
+);
+// clav: pickup switches
+cur_inst == 3 ? (
+  flook_dim(); gfx_x = g_S * (12); gfx_y = g_S * (96); gfx_drawstr("PICKUPS");
+  tipbox(90, 90, 400, 22, "Pickup switch, as on a real clav: Neck = round and warm, Bridge = thin and biting, Both = full, Both out of phase = hollow and nasal (the classic funk sound).", "Hangszedőváltó, mint a clavon: Neck = kerek és meleg, Bridge = vékony és harapós, Both = telt, Both out of phase = üreges, orrhangú (a klasszikus funky hang).");
+  segbtn(90, 90, 80, 22, "NECK", pickup == 0) ? ( pickup = 0; slider_automate(2097152); );
+  segbtn(172, 90, 80, 22, "BRIDGE", pickup == 1) ? ( pickup = 1; slider_automate(2097152); );
+  segbtn(254, 90, 80, 22, "BOTH", pickup == 2) ? ( pickup = 2; slider_automate(2097152); );
+  segbtn(336, 90, 150, 22, "BOTH (OUT OF PHASE)", pickup == 3) ? ( pickup = 3; slider_automate(2097152); );
+  );
+// ---- knob row: the chosen instrument's settings (every setting as an IYLAV control); never above y 296 (the drawbar labels)
+fui_tip(fui_knob(2, -24, 12, 0.1, -3, 40, kn_y + 2, 16, 1, "OUTPUT", 0, "%+.1f dB"), 2, "OUTPUT level.", "Kimeneti szint.");
+fui_tip(fui_knob(4, 20, 300, 1, 100, 110, kn_y + 2, 16, 1, "RELEASE", 0, "%d %%"), 4, "RELEASE: how long the notes ring after you let go (100 % = natural).", "RELEASE: meddig cseng a hang a billentyű elengedése után (100 % = természetes).");
+(cur_inst == 0 || cur_inst == 3) ? (
+  fui_tip(fui_knob(3, 0, 100, 1, 70, 180, kn_y + 2, 16, 1, "VELOCITY", 0, "%d %%"), 3, "VELOCITY sensitivity: 0 = every note equally loud, 100 = fully follows how hard you play.", "VELOCITY érzékenység: 0 = minden hang egyformán hangos, 100 = teljesen követi a leütés erejét.");
+);
+cur_inst == 0 ? ( fui_tip(fui_knob(5, 0, 150, 1, 100, 250, kn_y + 2, 16, 1, "WIDTH", 0, "%d %%"), 5, "WIDTH of the piano's stereo image.", "A zongora sztereó szélessége."); );
+cur_inst == 1 ? (
+  fui_tip(fui_knob(6, 0.5, 10, 0.01, 4.5, 180, kn_y + 2, 16, 1, "TREM RATE", 1, "%.2f Hz"), 6, "TREMOLO RATE of the electric piano.", "Az elektromos zongora tremolójának sebessége.");
+  fui_tip(fui_knob(7, 0, 100, 1, 0, 250, kn_y + 2, 16, 1, "TREM DEPTH", 0, "%d %%"), 7, "TREMOLO DEPTH: 0 = off.", "TREMOLO mélysége: 0 = ki.");
+);
+cur_inst == 2 ? (
+  fui_tip(fui_knob(20, 0, 100, 1, 20, 180, kn_y + 2, 16, 1, "DRIVE", 0, "%d %%"), 20, "OVERDRIVE of the organ's amp – more grit as you play louder.", "Az orgona erősítőjének torzítása – hangosabb játéknál több reszelősség.");
+  fui_tip(fui_knob(21, 0, 100, 1, 40, 250, kn_y + 2, 16, 1, "KEY CLICK", 0, "%d %%"), 21, "KEY CLICK: the short click at the start of each note, as on the real organ.", "KEY CLICK: a rövid kattanás minden hang elején, mint az igazi orgonán.");
+);
+cur_inst == 3 ? (
+  fui_tip(fui_knob(23, 0, 100, 1, 0, 250, kn_y + 2, 16, 1, "MUTE", 0, "%d %%"), 23, "MUTE: the clav's felt mute – shorter, more percussive notes.", "MUTE: a clav filcnémítója – rövidebb, ütősebb hangok.");
+  fui_tip(fui_knob(24, 0, 100, 1, 60, 320, kn_y + 2, 16, 1, "BRIGHT", 0, "%d %%"), 24, "BRIGHTNESS of the strings.", "A húrok fényessége.");
+  fui_tip(fui_knob(25, 0, 100, 1, 0, 390, kn_y + 2, 16, 1, "AUTO-WAH", 0, "%d %%"), 25, "AUTO-WAH: a wah that opens with how hard you play – the funk clav sound.", "AUTO-WAH: a leütés erejével nyíló wah – a funkos clav hang.");
+);
+tip_draw();
+lastcap = mouse_cap & 1;
+// keyboard (A0 … C8)
+kx = 12; kw = (g_W - 24) / 52; ky = kn_y + 48; kh = 62;
+flook_wellbox(g_S * (kx - 4), g_S * (ky - 4), g_S * (kw * 52 + 7), g_S * (kh + 8));
+gn = 21; wi = 0;
+loop(88,
+  gm = gn % 12; blk = (gm == 1 || gm == 3 || gm == 6 || gm == 8 || gm == 10);
+  !blk ? ( gfl = K_FLASH[gn]; gfx_gradrect(g_S * (kx + wi * kw), g_S * ky, g_S * (kw - 1), g_S * kh, 0.80 + 0.06 * gfl, 0.77 - 0.13 * gfl, 0.70 - 0.32 * gfl, 1, 0, 0, 0, 0, 0.13 / (g_S * kh), 0.12 / (g_S * kh), 0.11 / (g_S * kh), 0);
+    gfx_set(0, 0, 0, 0.22); gfx_rect(g_S * (kx + wi * kw), g_S * (ky + kh - 2), g_S * (kw - 1), g_S * 2); wi += 1; );
+  gn += 1;
+);
+gn = 21; wi = 0;
+loop(88,
+  gm = gn % 12; blk = (gm == 1 || gm == 3 || gm == 6 || gm == 8 || gm == 10);
+  blk ? ( gfl = K_FLASH[gn]; gfx_set(0, 0, 0, 0.35); gfx_rect(g_S * (kx + wi * kw - kw * 0.3 + 1), g_S * ky, g_S * (kw * 0.6 + 1), g_S * (kh * 0.62 + 2));
+    gfx_set(0.10 + 0.5 * gfl, 0.095 + 0.25 * gfl, 0.09, 1); gfx_rect(g_S * (kx + wi * kw - kw * 0.3), g_S * (ky), g_S * (kw * 0.6), g_S * (kh * 0.62));
+    gfx_set(0.27 + 0.4 * gfl, 0.26 + 0.2 * gfl, 0.24, 1); gfx_rect(g_S * (kx + wi * kw - kw * 0.2), g_S * (ky), g_S * (kw * 0.4), g_S * (kh * 0.56)); ) : ( wi += 1; );
+  K_FLASH[gn] *= 0.9;
+  gn += 1;
+);
+flook_dim(); gfx_x = g_S * (12); gfx_y = g_S * (ky + kh + 6); gfx_setfont(2, "Flow Panel", g_S * 13.5);
+cur_inst == 1 ? ( gfx_drawstr("jRhodes3d – Jeffrey Learman, CC BY 4.0 (github.com/sfzinstruments/jlearman.jRhodes3d)"); );
+cur_inst == 0 ? ( gfx_drawstr("Salamander Grand Piano V3 – Alexander Holm, CC BY 3.0"); );
+cur_inst >= 2 ? ( gfx_drawstr("Modelled in IYLAV – no samples"); );
+fui_end();

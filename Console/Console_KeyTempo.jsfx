@@ -1,0 +1,140 @@
+desc:IYLAV – Key / Tempo Detector (chroma + onset autocorrelation)
+slider64:0<0,1,1>-selftest
+// A Console hangnem / tempó / ütem felismerője. Csak mér, a hangot változatlanul átengedi.
+//   slot 0 = a referencia (REFERENCE sáv), slot 1 = ötlet (a kiválasztott sáv: élő gitár / billentyű / loop)
+// Hangnem: 12 hangú kroma (8192 pontos FFT, 65 Hz – 2,1 kHz), dal-átlag; a kiértékelést a Console
+//   végzi (Krumhansl–Kessler profilok, 24 hangnem).
+// Tempó / ütem: onset-erősség (3 sáv spektrális fluxusa, 512 mintás keretek) hosszú távú
+//   autokorrelációja 0…320 keret késleltetésig; a Console ebből becsli a BPM-et és a 3/4 – 4/4 ütemet.
+// gmem "MasterChannel", alap = 6000 + slot*800:
+//   +0 életjel  +1 keret / s  +2 mért másodperc  +10..+21 kroma (C … H)
+//   +30..+350 autokorreláció (log-fluxus: tempó)  +400..+720 autokorreláció (lineáris energia-fluxus:
+//   hangsúlyok → ütem)  +799 nullázás-számláló (a Console írja)
+options:gmem=MasterChannel
+import flow_fft.jsfx-inc
+slider1:slot=1<0,1,1{Reference,Idea}>Slot
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+slider64 = 1; sliderchange(slider64);         // IYLAV self-test: the code compiled and ran
+ext_tail_size = -1;
+FN = 8192;
+HOPF = 512;
+NL = 321;
+ring = 0; win = ring + 2 * FN; chroma = win + FN;
+envr = chroma + 16; acf = envr + 1024; envl = acf + 336; acfl = envl + 1024; pkc = acfl + 336;
+sp.sft_init(FN, 65536); sph = -1; acp = -1;   // the spectrum in small steps (flow_fft.jsfx-inc, 1.101.436)
+
+function reset_all()
+(
+  memset(chroma, 0, 12); memset(acf, 0, NL); memset(envr, 0, 1024); memset(acfl, 0, NL); memset(envl, 0, 1024);
+  lmean = 0; ptot = 0;
+  meas = 0; nfr = 0; emean = 0; e_lo = e_mid = e_hi = 0; p_lo = p_mid = p_hi = 0; epos = 0;
+);
+function setup() local(i, f, K, a0)
+(
+  i = 0; loop(FN, win[i] = 0.5 - 0.5 * cos(2 * $pi * i / FN); i += 1; );
+  kmin = max(2, ceil(65 * FN / srate)); kmax = min(FN / 2 - 2, floor(2100 * FN / srate));
+  // 1-pólusú szűrők a sávokhoz: mély < 150 Hz, magas > 2 kHz
+  c_lo = exp(-2 * $pi * 150 / srate);
+  c_hi = exp(-2 * $pi * 2000 / srate);
+  reset_all();
+);
+B = 6000 + slot * 800;
+setup();
+last_reset = -1;
+rpos = 0; hop = 0; fpos = 0;
+
+@slider
+B = 6000 + slot * 800;
+
+@block
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );   // IYLAV self-test: tell REAPER the code runs
+B = 6000 + slot * 800;
+gmem[B + 799] != last_reset ? ( last_reset = gmem[B + 799]; reset_all(); );
+gmem[B] = gmem[B] + 1;
+gmem[B + 1] = srate / HOPF;
+gmem[B + 2] = meas;
+
+@sample
+m = 0.5 * (spl0 + spl1);
+// sávok energiája (keretenként)
+lo = lo * c_lo + m * (1 - c_lo);
+hp_s = hp_s * c_hi + m * (1 - c_hi); hi = m - hp_s;
+mi = m - lo - hi;
+e_lo += lo * lo; e_mid += mi * mi; e_hi += hi * hi;
+fpos += 1;
+fpos >= HOPF ? (
+  fpos = 0;
+  tot = (e_lo + e_mid + e_hi) / HOPF;
+  // spektrális fluxus (log energia növekménye) – csak hallható jelnél
+  l1 = log(e_lo / HOPF + 0.0000000001); l2 = log(e_mid / HOPF + 0.0000000001); l3 = log(e_hi / HOPF + 0.0000000001);
+  fl = tot > 0.000001 ? max(0, l1 - p_lo) + max(0, l2 - p_mid) + max(0, l3 - p_hi) : 0;
+  p_lo = l1; p_mid = l2; p_hi = l3;
+  e_lo = e_mid = e_hi = 0;
+  // futó átlag levonása, gyűrűbe
+  emean = 0.995 * emean + 0.005 * fl;
+  x = fl - emean;
+  envr[epos] = x;
+  // lineáris energia-fluxus (a hangsúlyos ütések nagyobbak → az ütemhez)
+  lf = max(0, tot - ptot); ptot = tot;
+  lmean = 0.995 * lmean + 0.005 * lf;
+  xl = lf - lmean;
+  envl[epos] = xl;
+  // autokorreláció inkrementálisan (csak hallható jelnél) – one lag per sample from here on
+  tot > 0.000001 ? ( acp = 0; ace = epos; acx = x; acxl = xl; meas += HOPF / srate; );
+  epos = (epos + 1) % 1024;
+);
+acp >= 0 ? (
+  acf[acp] += acx * envr[(ace - acp + 1024) % 1024]; acfl[acp] += acxl * envl[(ace - acp + 1024) % 1024];
+  gmem[B + 30 + acp] = acf[acp]; gmem[B + 400 + acp] = acfl[acp];
+  acp += 1; acp >= NL ? ( acp = -1; );
+);
+// kroma (FFT)
+ring[rpos] = m; rpos = (rpos + 1) & (2 * FN - 1);
+hop += 1;
+hop >= FN / 2 ? ( hop = 0; sph = 0; spp = rpos - FN; );
+// the transform and its evaluation in small steps, a spectrum takes about 1300 samples (1.101.436)
+sph >= 0 ? (
+  sph < 256 ? (
+    (sph & 15) == 0 ? (
+      p = sph >> 4; i = p; d = sp.a + 2 * sp.q * p;
+      loop(sp.q, d[0] = ring[(spp + i) & (2 * FN - 1)] * win[i]; d[1] = 0; d += 2; i += 16; );
+    ) : (sph & 15) == 8 ? sp.sft_sub(sph >> 4);
+  ) : sph < 768 ? (
+    sp.sft_join(sph - 256, 0);
+    // only the spectral peaks count, each at its exact frequency (parabola through the three bins, 1.101.408): a bin is
+    // 6 Hz wide, more than a semitone in the bass, so the plain bins used to smear low notes over their neighbours
+    sph == 767 ? (
+      fsum = 0; memset(pkc, 0, 12); d = sp.b;
+      q0 = 0; q1 = d[2 * kmin - 2] ^ 2 + d[2 * kmin - 1] ^ 2;
+      ki = kmin; q2 = d[2 * ki] ^ 2 + d[2 * ki + 1] ^ 2;
+    );
+  ) : ki <= kmax ? (
+    d = sp.b;
+    loop(min(4, kmax - ki + 1),
+      i = ki;
+      q0 = q1; q1 = q2; q2 = d[2 * i + 2] ^ 2 + d[2 * i + 3] ^ 2;
+      q1 > q0 && q1 >= q2 && q1 > 0.000001 ? (
+        l0 = log(q0 + 0.000000000001); l1p = log(q1); l2p = log(q2 + 0.000000000001);
+        dn = l0 - 2 * l1p + l2p;
+        fq = (i + (dn < 0 ? 0.5 * (l0 - l2p) / dn : 0)) * srate / FN;
+        pc = floor(12 * log(fq / 440) / log(2) + 69 + 0.5) % 12;
+        mg = sqrt(q1); pkc[pc] += mg; fsum += mg;
+      );
+      ki += 1;
+    );
+  ) : (
+    // keretenként normált (a hangos részek ne nyomják el a halkakat), csak hallható jelnél
+    fsum > 0.5 ? (
+      k = 0; loop(12, chroma[k] += pkc[k] / fsum; k += 1; );
+      nfr += 1;
+    );
+    k = 0; loop(12, gmem[B + 10 + k] = nfr > 0 ? chroma[k] / nfr : 0; k += 1; );
+    sph = -2;
+  );
+  sph += 1;
+);

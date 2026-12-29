@@ -1,0 +1,111 @@
+IYLAV AUDIO - Extension for REAPER - End User Licence
+Copyright (c) 2026 Zoltán Vályi (IYLAV AUDIO). All rights reserved.
+
+This licence applies to IYLAV AUDIO - Extension for REAPER from version 1.0 on, in all 1.x versions: the scripts, the plug-ins,
+the helper programs, the graphics, the presets, the manuals and the installer ("the software"). By installing or using the software
+you accept it. The English text decides; the Hungarian text below is a translation.
+
+1. What you may do, free of charge
+   a) Install and use the software on any number of your own computers.
+   b) Use it for any music or audio work, paid work included: concerts, recording, production, teaching, broadcasting,
+      and sound for films, videos, games and advertisements.
+   c) Do what you like with the music and recordings you make. We claim no rights in them.
+   d) Make your own presets, settings, templates and colours for the software, and share or sell them.
+   e) Print the manuals and the school materials unchanged and hand them out to your students free of charge.
+   f) Pass on the complete, unchanged package free of charge.
+   g) Change the scripts and plug-ins that are readable text on your own computers, for your own use only. An update may
+      overwrite your changes, and we give no help with a changed version.
+
+2. What you may not do without our written permission
+   a) Sell, rent or sublicense the software, or offer it for a fee or as part of a paid product or service. Paid music and
+      audio work under point 1 b) is not affected.
+   b) Make software, hardware or any other product from the software or from any part of it, such as its code, data or
+      graphics. Many files of the software are readable text, because REAPER needs them that way. That you can read them
+      does not give you the right to copy them or to use them elsewhere.
+   c) Pass on a changed version, or changed parts of the software, in any form, free of charge or for money. Changes beyond
+      point 1 g) are not allowed.
+   d) Decompile or disassemble the helper programs. This does not limit rights that the law gives you and that a contract
+      cannot take away.
+   e) Remove or change its copyright and licence notices.
+   f) Use the software to make captures, profiles, impulse responses, trained models or other imitations of its sound, and
+      provide them to others for a commercial purpose.
+
+3. Ownership
+   The software is licensed, not sold. All rights not granted here stay with the copyright holder.
+
+4. Third-party parts
+   The package contains third-party parts, listed in THIRD_PARTY_NOTICES.txt. They stay under their own licences, and
+   nothing here limits the rights those licences give you. In particular:
+   - the Console Modern theme in the folder theme/, based on the REAPER Default 7.0 theme by Cockos, is under the GNU LGPL
+     v2.1 or later;
+   - the drum grooves and the drum, piano and bass samples are under Creative Commons licences.
+   You may copy, change and pass on these parts under those licences.
+   The model for stem separation is not part of the software. You download it from its author's page, and its own terms apply.
+
+5. End of the licence
+   If you break these terms, your licence ends, and you must stop using the software and delete it.
+
+6. No warranty
+   The software is free and is provided as it is, without any warranty. As far as the law allows, the copyright holder is not
+   liable for damage that comes from using it or from not being able to use it. This does not limit liability or consumer
+   rights that the law does not allow to be limited.
+
+REAPER is a registered trademark of Cockos Incorporated. IYLAV AUDIO is an independent project and is not affiliated with or
+endorsed by Cockos.
+
+
+------------------------------------------------------------------------
+IYLAV AUDIO - Extension for REAPER - Végfelhasználói licenc (fordítás, az angol szöveg a mérvadó)
+Copyright (c) 2026 Vályi Zoltán (IYLAV AUDIO). Minden jog fenntartva.
+
+Ez a licenc az IYLAV AUDIO - Extension for REAPER 1.0-s és minden további 1.x verziójára vonatkozik: a szkriptekre, a pluginokra, a
+segédprogramokra, a grafikákra, a presetekre, az útmutatókra és a telepítőre (a továbbiakban: a szoftver). A telepítéssel vagy a
+használattal elfogadod.
+
+1. Amit ingyen megtehetsz
+   a) A szoftvert akárhány saját gépedre telepítheted, és használhatod.
+   b) Bármilyen zenei és hangmunkára használhatod, fizetettre is: koncert, felvétel, produceri munka, tanítás, műsorszórás,
+      valamint filmek, videók, játékok és reklámok hangja.
+   c) A vele készült zenével és felvételekkel azt teszel, amit akarsz. Ezekre nem tartunk igényt.
+   d) Saját preseteket, beállításokat, sablonokat és színeket készíthetsz hozzá, ezeket megoszthatod vagy el is adhatod.
+   e) Az útmutatókat és az iskolai anyagokat változtatás nélkül kinyomtathatod, és ingyen odaadhatod a tanítványaidnak.
+   f) A teljes, változatlan csomagot ingyen továbbadhatod.
+   g) Az olvasható szövegként települő szkripteket és pluginokat a saját gépeiden, kizárólag saját használatra módosíthatod. Egy
+      frissítés felülírhatja a módosításaidat, és módosított változathoz nem adunk segítséget.
+
+2. Amit az írásos engedélyünk nélkül nem tehetsz meg
+   a) Nem adhatod el, nem adhatod bérbe vagy allicencbe, és nem kínálhatod pénzért vagy fizetős termék, szolgáltatás
+      részeként. Az 1. b) pont szerinti fizetett zenei és hangmunkát ez nem érinti.
+   b) Nem készíthetsz szoftvert, hardvert vagy más terméket a szoftverből vagy bármely részéből, például a kódjából, az
+      adataiból vagy a grafikáiból. A szoftver sok fájlja olvasható szöveg, mert a REAPER-nek így van rá szüksége. Attól, hogy
+      el tudod olvasni, még nem másolhatod le, és nem használhatod fel máshol.
+   c) Módosított változatát vagy módosított részeit semmilyen formában nem adhatod tovább, se ingyen, se pénzért. Az 1. g)
+      ponton túli módosítás nem megengedett.
+   d) A segédprogramokat nem fejtheted vissza. Ez nem korlátozza azokat a jogokat, amelyeket a törvény ad, és amelyeket
+      szerződés nem vehet el.
+   e) Nem távolíthatod el és nem módosíthatod a szerzői jogi és licencszövegeit.
+   f) A szoftverrel nem készíthetsz olyan capture-t, profilt, impulzusválaszt, betanított modellt vagy más hangutánzatot,
+      amelyet kereskedelmi célra másoknak átadsz.
+
+3. Tulajdonjog
+   A szoftvert nem eladjuk, hanem használatra adjuk. Minden itt meg nem adott jog a szerzői jog tulajdonosánál marad.
+
+4. Külső részek
+   A csomag külső részeket is tartalmaz, ezek listája a THIRD_PARTY_NOTICES.txt fájlban van. Rájuk a saját licencük érvényes,
+   és az abban kapott jogokat ez a szöveg nem korlátozza. Különösen:
+   - a theme/ mappa Console Modern témája a Cockos REAPER Default 7.0 témáján alapul, és a GNU LGPL v2.1 vagy későbbi változata
+     alatt van;
+   - a dobgrúvok, valamint a dob-, zongora- és basszusminták Creative Commons licenc alatt vannak.
+   Ezeket a részeket az ottani licencük szerint másolhatod, módosíthatod és továbbadhatod.
+   A sávszétválasztás modellje nem része a szoftvernek. A szerzője oldaláról te töltöd le, és a saját feltételei érvényesek rá.
+
+5. A licenc vége
+   Ha megszeged ezeket a feltételeket, a licenced megszűnik, a szoftvert nem használhatod tovább, és törölnöd kell.
+
+6. Nincs garancia
+   A szoftver ingyenes, és úgy kapod, ahogy van, garancia nélkül. A szerzői jog tulajdonosa a törvény által megengedett
+   mértékben nem felel azért a kárért, amely a használatából vagy a használhatatlanságából ered. Ez nem korlátozza azt a
+   felelősséget és azokat a fogyasztói jogokat, amelyeket a törvény szerint nem lehet korlátozni.
+
+A REAPER a Cockos Incorporated bejegyzett védjegye. Az IYLAV AUDIO független projekt, a Cockosszal nem áll kapcsolatban, és a
+Cockos nem támogatja.

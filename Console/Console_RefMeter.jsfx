@@ -1,0 +1,208 @@
+desc:IYLAV – Reference Meter (LUFS / true peak / spectrum / phase / width)
+slider64:0<0,1,1>-selftest
+// A Console referencia-lejátszójának mérője. Két példány fut:
+//   slot 0 = the mix (at the end of the master chain): loudness and peaks come from the Console Meter (gmem 3100 …), it does not
+//            measure them a second time (1.101.483); it starts again together with the Console Meter
+//   slot 1 / 2 = the reference track (before its fader): the same calculation, flow_loud.jsfx-inc
+//   Fázis: korreláció (élő + átlag), sztereókép: szélesség = sqrt(S/M) %, élő + átlag
+//   Spektrum: 31 terces sáv (20 Hz – 20 kHz), 8192 pontos FFT, élő + hosszú távú átlag
+// gmem "MasterChannel", alap = 5000 + slot*300 (gbase):
+// FIGYELEM: az EEL2 a változónevekben nem különbözteti meg a kis- és nagybetűt (B == b, I == i)!
+//   +0 életjel  +1 M  +2 S  +3 I  +4 mért másodperc  +5 TP max  +6 sample peak max
+//   +7 korr. élő  +8 korr. átlag  +9 szélesség élő %  +10 szélesség átlag %  +11 S max  +12 TP élő (3 s)
+//   +20..+50 spektrum élő dB   +60..+90 spektrum átlag dB   +100 nullázás-számláló (a Console írja)
+//   +110..+140 spektrum középtávú (~8 s) dB – a valós idejű tanácsadóhoz
+//   +150..+152 szélesség % sávonként (mély <150 Hz / közép / magas >2 kHz), átlag
+//   +153..+155 ugyanez középtávú (~8 s)
+//    +160 presence width % (side / mid, 1 – 4 kHz)   +161 centre presence dB (mid 1 – 4 kHz against the whole mid)
+//   +162 low punch dB (crest factor below 150 Hz, mean of the audible 100 ms blocks)   +163 snap punch dB (2 – 5 kHz)
+options:gmem=MasterChannel
+import flow_fir.jsfx-inc
+import flow_loud.jsfx-inc
+import flow_fft.jsfx-inc
+slider1:slot=0<0,2,1{Mix (master),Reference,Reference B}>Slot
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+slider64 = 1; sliderchange(slider64);         // IYLAV self-test: the code compiled and ran
+ext_tail_size = -1; ext_noinit = 1;      // a pause must not clear the averages; the sample rate and starts from stop: @block
+NB = 31;
+FN = 8192;
+// memória
+ring = 0;              // 2*FN: the transform is worked off in small steps while new samples arrive (1.101.436)
+win = ring + 2*FN;     // FN
+binband = win + FN;    // FN/2
+bpow = binband + FN/2; // NB (frame)
+blive = bpow + NB;     // NB
+bsum = blive + NB;     // NB
+bmed = bsum + NB;      // NB
+sp.sft_init(FN, 65536); sph = -1;   // the spectrum in small steps (flow_fft.jsfx-inc)
+lm.lu_init(200000);    // loudness, true peak (flow_loud.jsfx-inc)
+
+function reset_all() local(i)
+(
+  memset(bsum, 0, NB); memset(blive, 0, NB);
+  memset(ring, 0, 2 * FN); memset(bmed, 0, NB);
+  rLm = rMm = rHm = rLs = rMs = rHs = 0; qLm = qMm = qHm = qLs = qMs = qHs = 0;
+  zLm = zMm = zHm = zLs = zMs = zHs = 0;
+  nframes = 0; own_t = 0; lm.lu_reset();
+  cLR = cLL = cRR = cMM = cSS = 0;
+    aLR = aLL = aRR = aMM = aSS = 0; bLR = bLL = bRR = bMM = bSS = 0;
+  
+  vPM = vPS = vTM = 0; crL_s = crL_n = crS_s = crS_n = 0; uPM = uPS = uTM = 0; pkL = eL = pkS = eS = 0;
+);
+
+function setup() local(K, Vh, Vb, a0, f0, Q, i, n, t, w, fc, lo, hi, b, f)
+(
+  // Hann ablak + FFT bin -> terces sáv
+  i = 0; loop(FN, win[i] = 0.5 - 0.5 * cos(2 * $pi * i / FN); i += 1; );
+  i = 0; loop(FN / 2, binband[i] = -1; i += 1; );
+  b = 0; loop(NB,
+    fc = 1000 * 2 ^ ((b - 17) / 3);           // 20 Hz ... 20 kHz (b=17 -> 1 kHz)
+    lo = fc * 2 ^ (-1 / 6); hi = fc * 2 ^ (1 / 6);
+    i = 1; loop(FN / 2 - 1,
+      f = i * srate / FN;
+      (f >= lo && f < hi) ? binband[i] = b;
+      i += 1;
+    );
+    b += 1;
+  );
+  // sávonkénti szélességhez: 2. rendű LP 150 Hz és HP 2 kHz (M és S jelre)
+  K = tan($pi * 150 / srate); a0 = 1 + K * 1.41421356 + K * K;
+  lp_b0 = K * K / a0; lp_b1 = 2 * lp_b0; lp_b2 = lp_b0; lp_a1 = 2 * (K * K - 1) / a0; lp_a2 = (1 - K * 1.41421356 + K * K) / a0;
+  K = tan($pi * 2000 / srate); a0 = 1 + K * 1.41421356 + K * K;
+  hp_b0 = 1 / a0; hp_b1 = -2 / a0; hp_b2 = 1 / a0; hp_a1 = 2 * (K * K - 1) / a0; hp_a2 = (1 - K * 1.41421356 + K * K) / a0;
+  // band-passes (RBJ, constant 0 dB peak): presence 2 kHz Q 0.7 (≈ 1 – 4 kHz), snap 3.2 kHz Q 1.2 (≈ 2 – 5 kHz)
+  w = 2 * $pi * 2000 / srate; t = sin(w) / (2 * 0.7); a0 = 1 + t;
+  pz_b0 = t / a0; pz_b2 = -t / a0; pz_a1 = -2 * cos(w) / a0; pz_a2 = (1 - t) / a0;
+  w = 2 * $pi * 3200 / srate; t = sin(w) / (2 * 1.2); a0 = 1 + t;
+  sn_b0 = t / a0; sn_b2 = -t / a0; sn_a1 = -2 * cos(w) / a0; sn_a2 = (1 - t) / a0;
+  medA = exp(-1 / (8 * srate / (FN / 2)));
+  tauA = exp(-1 / (srate * 0.3));
+  reset_all();
+);
+gbase = 5000 + slot * 300;
+setup();
+last_reset = -1; last_cm = gmem[3114]; r_sr = srate; stopped = 1; last_stop = gmem[3122]; block_t = time_precise();
+rpos = 0; hop = 0;
+
+@slider
+gbase = 5000 + slot * 300;
+
+@block
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );   // IYLAV self-test: tell REAPER the code runs
+gbase = 5000 + slot * 300;
+gmem[gbase + 100] != last_reset ? ( last_reset = gmem[gbase + 100]; reset_all(); );
+srate != r_sr ? ( r_sr = srate; lm.lu_init(200000); setup(); );
+// the mix starts again together with the Console Meter, a reference when playback starts from stop
+slot == 0 ? ( gmem[3114] != last_cm ? ( last_cm = gmem[3114]; reset_all(); ); ) : (
+  // a stop seen by the Console counts only when no block came for a while: its word can arrive before the last blocks of the playback
+  now_t = time_precise(); gmem[3122] != last_stop && now_t - block_t > 0.15 ? ( last_stop = gmem[3122]; stopped = 1; ); block_t = now_t;
+  (play_state & 1) ? ( stopped ? ( stopped = 0; last_stop = gmem[3122]; reset_all(); ); ) : ( play_state == 0 ? ( stopped = 1; last_stop = gmem[3122]; ); );
+);
+gmem[gbase] = gmem[gbase] + 1;
+
+@sample
+l = spl0; r = spl1;
+// the mix: only the 100 ms steps; the reference: the whole measurement
+slot == 0 ? ( stepn += 1; lu_new = stepn >= lm.len; lu_new ? ( stepn = 0; ); ) : ( lu_new = lm.lu_sample(l, r, 1); );
+// fázis / szélesség
+m = 0.5 * (l + r); s = 0.5 * (l - r);
+aLR = tauA * aLR + l * r; aLL = tauA * aLL + l * l; aRR = tauA * aRR + r * r;
+aMM = tauA * aMM + m * m; aSS = tauA * aSS + s * s;
+bLR += l * r; bLL += l * l; bRR += r * r; bMM += m * m; bSS += s * s;
+// sávonkénti szélesség: mély (LP 150), magas (HP 2k), közép = a többi
+mlo = lp_b0 * m + lm1; lm1 = lp_b1 * m - lp_a1 * mlo + lm2; lm2 = lp_b2 * m - lp_a2 * mlo;
+slo = lp_b0 * s + ls1; ls1 = lp_b1 * s - lp_a1 * slo + ls2; ls2 = lp_b2 * s - lp_a2 * slo;
+mhi = hp_b0 * m + hm1; hm1 = hp_b1 * m - hp_a1 * mhi + hm2; hm2 = hp_b2 * m - hp_a2 * mhi;
+shi = hp_b0 * s + hs1; hs1 = hp_b1 * s - hp_a1 * shi + hs2; hs2 = hp_b2 * s - hp_a2 * shi;
+mmi = m - mlo - mhi; smi = s - slo - shi;
+zLm += mlo * mlo; zMm += mmi * mmi; zHm += mhi * mhi; zLs += slo * slo; zMs += smi * smi; zHs += shi * shi;
+// presence (1 – 4 kHz, mid and side) and punch (lows below 150 Hz, snap 2 – 5 kHz) – see +160 … +163
+ypm = pz_b0 * m + pzm1; pzm1 = -pz_a1 * ypm + pzm2; pzm2 = pz_b2 * m - pz_a2 * ypm;
+yps = pz_b0 * s + pzs1; pzs1 = -pz_a1 * yps + pzs2; pzs2 = pz_b2 * s - pz_a2 * yps;
+ysn = sn_b0 * m + snm1; snm1 = -sn_a1 * ysn + snm2; snm2 = sn_b2 * m - sn_a2 * ysn;
+uPM += ypm * ypm; uPS += yps * yps; uTM += m * m;
+pkL = max(pkL, abs(mlo)); eL += mlo * mlo; pkS = max(pkS, abs(ysn)); eS += ysn * ysn;
+// spektrum gyűrű
+ring[rpos] = m; rpos = (rpos + 1) & (2 * FN - 1);
+hop += 1;
+hop >= FN / 2 ? ( hop = 0; sph = 0; spp = rpos - FN; );
+// one spectrum per FN / 2 samples, spread over the first 1536 of them: 16 part transforms (one in 16 samples), the joining,
+// then the bins – the whole transform in one sample took more than half of a 32-sample block (measured 2026-12-24)
+sph >= 0 ? (
+  sph < 256 ? (
+    (sph & 15) == 0 ? (
+      p = sph >> 4; i = p; d = sp.a + 2 * sp.q * p;
+      loop(sp.q, d[0] = ring[(spp + i) & (2 * FN - 1)] * win[i]; d[1] = 0; d += 2; i += 16; );
+    ) : (sph & 15) == 8 ? sp.sft_sub(sph >> 4);
+  ) : sph < 768 ? ( sp.sft_join(sph - 256, 0); sph == 767 ? ( memset(bpow, 0, NB); );
+  ) : sph < 1280 ? (
+    i = (sph - 768) * 8;
+    loop(8, b = binband[i]; i > 0 && b >= 0 ? ( d = sp.b + 2 * i; bpow[b] += d[0] * d[0] + d[1] * d[1]; ); i += 1; );
+  ) : sph < 1280 + NB ? (
+    // élő: simítás; átlag: csak ha a jel hallható (momentary > -50 LUFS)
+    b = sph - 1280;
+    b == 0 ? ( sph_on = (slot == 0 ? gmem[3100] : lm.m) > -50; );
+    blive[b] = 0.7 * blive[b] + 0.3 * bpow[b];
+    gmem[gbase + 20 + b] = 10 * log10(blive[b] / (FN * FN) + 0.0000000001) + 6;
+    sph_on ? (
+      bsum[b] += bpow[b];
+      bmed[b] = medA * bmed[b] + (1 - medA) * bpow[b];
+      gmem[gbase + 110 + b] = 10 * log10(bmed[b] / (FN * FN) + 0.0000000001) + 6;
+      b == NB - 1 ? ( nframes += 1; );
+    );
+  );
+  sph += 1; sph >= 1280 + NB ? ( sph = -1; );
+);
+// 100 ms-os alblokk vége
+lu_new ? (
+  subN = lm.len;
+  // audible (400 ms above -70 LUFS): the averages collect
+  (slot == 0 ? gmem[3100] : lm.nb >= 4 ? lm.m : -150) > -70 ? (
+    own_t += 0.1;
+    // korreláció / szélesség átlag (csak hallható részeken)
+    cLR += bLR; cLL += bLL; cRR += bRR; cMM += bMM; cSS += bSS;
+    rLm += zLm; rMm += zMm; rHm += zHm; rLs += zLs; rMs += zMs; rHs += zHs;
+    vPM += uPM; vPS += uPS; vTM += uTM;
+    eL / subN > 0.0000001 ? ( crL_s += 10 * log10(pkL * pkL / (eL / subN)); crL_n += 1; );
+    eS / subN > 0.0000001 ? ( crS_s += 10 * log10(pkS * pkS / (eS / subN)); crS_n += 1; );
+    // középtávú (~8 s, 100 ms-os lépés)
+    qLm = 0.9876 * qLm + zLm; qMm = 0.9876 * qMm + zMm; qHm = 0.9876 * qHm + zHm;
+    qLs = 0.9876 * qLs + zLs; qMs = 0.9876 * qMs + zMs; qHs = 0.9876 * qHs + zHs;
+  );
+  zLm = zMm = zHm = zLs = zMs = zHs = 0;
+  uPM = uPS = uTM = 0; pkL = eL = pkS = eS = 0;
+  gmem[gbase + 160] = 100 * sqrt(vPS / (vPM + 0.000000000001));
+  gmem[gbase + 161] = vTM > 0 ? 10 * log10(vPM / vTM + 0.0000000001) : -100;
+  gmem[gbase + 162] = crL_n > 0 ? crL_s / crL_n : 0;
+  gmem[gbase + 163] = crS_n > 0 ? crS_s / crS_n : 0;
+  gmem[gbase + 150] = 100 * sqrt(rLs / (rLm + 0.000000000001));
+  gmem[gbase + 151] = 100 * sqrt(rMs / (rMm + 0.000000000001));
+  gmem[gbase + 152] = 100 * sqrt(rHs / (rHm + 0.000000000001));
+  gmem[gbase + 153] = 100 * sqrt(qLs / (qLm + 0.000000000001));
+  gmem[gbase + 154] = 100 * sqrt(qMs / (qMm + 0.000000000001));
+  gmem[gbase + 155] = 100 * sqrt(qHs / (qHm + 0.000000000001));
+  bLR = bLL = bRR = bMM = bSS = 0;
+  slot == 0 ? (
+    // +1 M  +2 S  +3 I  +4 seconds  +5 TP max  +6 sample peak  +11 S max  +12 TP live: from the Console Meter
+    gmem[gbase + 1] = gmem[3100]; gmem[gbase + 2] = gmem[3101]; gmem[gbase + 3] = gmem[3102]; gmem[gbase + 4] = min(gmem[3106], own_t);
+    gmem[gbase + 5] = gmem[3103]; gmem[gbase + 6] = gmem[3109]; // (3115 = 0: a Console Meter from before 1.101.483 is still running, until REAPER is restarted)
+    gmem[gbase + 11] = gmem[3115] > 0 ? gmem[3112] : gmem[3101]; gmem[gbase + 12] = gmem[3115] > 0 ? gmem[3113] : gmem[3103];
+  ) : (
+    gmem[gbase + 1] = lm.m; gmem[gbase + 2] = lm.s; gmem[gbase + 3] = lm.i; gmem[gbase + 4] = lm.t;
+    gmem[gbase + 5] = 20 * log10(lm.tpmax + 0.0000000001); gmem[gbase + 6] = 20 * log10(lm.spmax + 0.0000000001);
+    gmem[gbase + 11] = lm.smax; gmem[gbase + 12] = 20 * log10(lm.tplive + 0.0000000001);
+  );
+  gmem[gbase + 7] = aLR / sqrt(aLL * aRR + 0.000000000001);
+  gmem[gbase + 8] = cLR / sqrt(cLL * cRR + 0.000000000001);
+  gmem[gbase + 9] = 100 * sqrt(aSS / (aMM + 0.000000000001));
+  gmem[gbase + 10] = 100 * sqrt(cSS / (cMM + 0.000000000001));
+  b = 0; loop(NB,
+    gmem[gbase + 60 + b] = nframes > 0 ? 10 * log10(bsum[b] / nframes / (FN * FN) + 0.0000000001) + 6 : -100;
+    b += 1;
+  );
+);

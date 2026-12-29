@@ -1,0 +1,86 @@
+desc:IYLAV – Chord Play (one key = one chord)
+slider64:0<0,1,1>-selftest
+// A Console akkordpaneljének "Chord keys" gombja teszi a sáv BEMENETI FX láncába.
+// Egy lenyomott hangból akkordot csinál: a hangnem skálafokain álló hármashangzatot vagy szeptimakkordot,
+// vagy (Fixed) mindig ugyanazt az akkordtípust. A hangnemet a Console állítja be a szerkesztőben lévő
+// hangokból (vagy a panelen választott hangnemből). Csak élő bemenetre hat (MIDI-billentyű, virtuális billentyűzet).
+//
+// Turns one played note into a chord: the triad or seventh chord on that scale degree of the key, or always
+// the same chord type (Fixed). Notes outside the key give a major triad or pass through unchanged.
+slider1:mode=0<0,2,1{Chords of the key (triads),Chords of the key (7ths),Fixed chord type}>Mode
+slider2:key=0<0,11,1{C,C#/Db,D,D#/Eb,E,F,F#/Gb,G,G#/Ab,A,A#/Bb,B}>Key
+slider3:scale=0<0,1,1{Major,Minor}>Scale
+slider4:ftype=0<0,9,1{Major,Minor,7,Maj7,m7,sus2,sus4,dim,aug,6}>Fixed chord type
+slider5:outside=0<0,1,1{Major triad,Single note}>Notes outside the key
+
+in_pin:none
+out_pin:none
+
+@init
+slider64 = 1; sliderchange(slider64);         // IYLAV self-test: the code compiled and ran
+ext_noinit = 1;
+SC = 0;      // skálák: 0..6 dúr, 7..13 term. moll, 14..20 harm. moll
+SC[0]=0; SC[1]=2; SC[2]=4; SC[3]=5; SC[4]=7; SC[5]=9; SC[6]=11;
+SC[7]=0; SC[8]=2; SC[9]=3; SC[10]=5; SC[11]=7; SC[12]=8; SC[13]=10;
+SC[14]=0; SC[15]=2; SC[16]=3; SC[17]=5; SC[18]=7; SC[19]=8; SC[20]=11;
+FX = 100;    // fix akkordtípusok: 10 típus × 4 hang (-1 = nincs)
+function ft(i, a, b, c, d) ( FX[i*4]=a; FX[i*4+1]=b; FX[i*4+2]=c; FX[i*4+3]=d; );
+ft(0,0,4,7,-1); ft(1,0,3,7,-1); ft(2,0,4,7,10); ft(3,0,4,7,11); ft(4,0,3,7,10);
+ft(5,0,2,7,-1); ft(6,0,5,7,-1); ft(7,0,3,6,-1); ft(8,0,4,8,-1); ft(9,0,4,7,9);
+CNT = 200;   // kimenő hangok számlálója: 16 csatorna × 128
+OUTS = 2500; // bemenő hangonként a kiadott hangok: (ch*128+note)*5 : [db, h1..h4]
+memset(CNT, 0, 2048);
+memset(OUTS, 0, 16*128*5);
+
+function out_on(ch, p, v) local(k) (
+  p >= 0 && p < 128 ? (
+    k = CNT + ch*128 + p;
+    k[] == 0 ? midisend(ofs, $x90 | ch, p | (v << 8));
+    k[] += 1;
+  );
+);
+function out_off(ch, p) local(k) (
+  k = CNT + ch*128 + p;
+  k[] > 0 ? (
+    k[] -= 1;
+    k[] == 0 ? midisend(ofs, $x80 | ch, p);
+  );
+);
+
+@block
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );   // IYLAV self-test: tell REAPER the code runs
+while (midirecv(ofs, m1, m2, m3)) (
+  st = m1 & $xF0; ch = m1 & $x0F;
+  st == $x90 && m3 > 0 ? (
+    slot = OUTS + (ch*128 + m2) * 5;
+    // ha ez a hang már szól (dupla note-on), előbb elengedjük
+    i = 0; loop(slot[], out_off(ch, slot[1+i]); i += 1); slot[] = 0;
+    n = 0;
+    mode == 2 ? (
+      i = 0; loop(4, FX[ftype*4+i] >= 0 ? ( slot[1+n] = m2 + FX[ftype*4+i]; n += 1; ); i += 1; );
+    ) : (
+      pc = (m2 - key + 120) % 12;
+      base = scale ? 7 : 0;
+      d = -1; i = 0; loop(7, SC[base+i] == pc ? d = i; i += 1; );
+      d < 0 ? (
+        outside ? ( slot[1] = m2; n = 1; ) : ( slot[1] = m2; slot[2] = m2 + 4; slot[3] = m2 + 7; n = 3; );
+      ) : (
+        // mollban az V. fokon a harmonikus moll (E7 a-mollban), a többi fok természetes moll – mint a panelen
+        sb = (scale && d == 4) ? 14 : base;
+        k = 0; loop(mode == 1 ? 4 : 3,
+          j = d + k*2;
+          iv = SC[sb + (j % 7)] + 12 * floor(j / 7) - SC[sb + d];
+          slot[1+n] = m2 + iv; n += 1; k += 1;
+        );
+      );
+    );
+    slot[] = n;
+    i = 0; loop(n, out_on(ch, slot[1+i], m3); i += 1);
+  ) : (st == $x80 || (st == $x90 && m3 == 0)) ? (
+    slot = OUTS + (ch*128 + m2) * 5;
+    i = 0; loop(slot[], out_off(ch, slot[1+i]); i += 1);
+    slot[] = 0;
+  ) : (
+    midisend(ofs, m1, m2 | (m3 << 8));
+  );
+);

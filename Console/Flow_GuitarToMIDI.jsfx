@@ -1,0 +1,316 @@
+desc:IYLAV – Guitar to MIDI (real-time pitch → MIDI notes for a software instrument)
+slider64:0<0,1,1>-selftest
+// Put it in front of a software instrument on a track whose input is the guitar (audio).
+// Monophonic: one string / one note at a time (lead lines, bass lines, melodies).
+// Pitch: YIN (de Cheveigné & Kawahara) on a low-passed, decimated signal, at most every 1.25–2.5 ms; a note starts
+// about 7–20 ms after the pick on a guitar in "Fastest" mode (high notes first; low E about 20 ms, bass 25–40 ms – one and
+// a half periods of the note have to sound), a few ms later in Fast and Stable.
+// New notes start on the pick (level jump, or pick noise + another pitch, or a jump of the pitch = hammer-on / pull-off); bends, vibrato and slides follow with pitch bend
+// (set the same bend range in the instrument), or switch notes when "Notes only" is chosen.
+// Split: with Part = lower / upper, the plug-in plays only the notes below / from the split point – put the same guitar
+// on two tracks (bass sound + lead sound, for example), one with each part. "All notes" on both tracks = layer.
+// MIDI coming in on the track is passed through unchanged.
+
+slider1:1<1,16,1>-MIDI channel
+slider2:1<0,1,1{Notes only,Notes + pitch bend (follows bends / vibrato)}>-Pitch follow
+slider3:2<1,24,1>-Bend range in the instrument (semitones)
+slider4:-58<-80,-15,1>-Input threshold (dB, lower = reacts to softer picking)
+slider5:0<0,2,1{E2 – guitar (standard),B1 – 7-string / down-tuned,E1 – bass}>-Lowest note
+slider6:0<-24,24,1>-Transpose (semitones)
+slider7:0<0,1,1{Dynamic (pick strength),Fixed 100}>-Velocity
+slider8:0<0,1,1{Muted (only the instrument),Guitar + instrument}>-Guitar sound
+slider9:0<0,2,1{Left + right,Left,Right}>-Input channel
+slider10:2<0,2,1{Fast,Stable (surest),Fastest}>-Note start
+slider11:0<0,2,1{All notes,Lower part only (below the split point),Upper part only (split point and above)}>-Part
+slider12:52<28,96,1>-Split point (MIDI note: 40 = E2, 52 = E3, 64 = E4)
+
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+options:gmem=MasterChannel
+import flow_look.jsfx-inc
+import flow_ui.jsfx-inc
+
+@init
+gfx_ext_retina = 1;                            // draw at the screen's real resolution (Retina / HiDPI)
+slider64 = 1; sliderchange(slider64);         // IYLAV self-test: the code compiled and ran
+ext_noinit = 1;
+gk_hrl = 0.006;
+// everything that depends on the sample rate (lpa: one-pole low-pass ~1.1 kHz, twice – keeps the fundamental, tames the harmonics)
+function rates() (
+  gk_sr = srate;
+  DS = srate >= 176400 ? 8 : (srate >= 88200 ? 4 : 2);
+  sr = srate / DS;
+  emr = exp(1 / (0.030 * srate));
+  lpa = 1 - exp(-2 * $pi * 1100 / srate);
+  fa = 1 - exp(-1 / (0.0007 * srate));   fr = 1 - exp(-1 / (0.020 * srate));
+  sa = 1 - exp(-1 / (0.010 * srate));    sr_ = 1 - exp(-1 / (0.250 * srate));
+  ha = 1 - exp(-2 * $pi * 2500 / srate);
+  hfa = 1 - exp(-1 / (0.0005 * srate));  hfr = 1 - exp(-1 / (gk_hrl * srate));
+  hsa = 1 - exp(-1 / (0.012 * srate));   hsr = 1 - exp(-1 / (0.060 * srate));
+);
+rates();   // ha … hsr: the pick noise above ~2.5 kHz – a new pick is heard there even when it is softer than the ringing note
+buf = 0;     // ring buffer
+d = 4096;    // YIN difference function
+snap = 8192; // linear copy of the window
+fz = 65536;  // FFT buffer (an FFT must stay within one 65536 block)
+wpos = 0; acc = 0; accn = 0;
+since_an = 0;
+lp1 = 0; lp2 = 0;
+envf = 0; envs = 0; peak = 0;
+playing = 0; note = -1; vel = 100; lastbend = 8192;
+muted = 0;   // the sounding note belongs to the other part (split): followed, but not sent
+cand = -1; candn = 0; offcnt = 0;
+onset = 0; hfon = 0; onset_age = 1000000; hx1 = 0; hx2 = 0; hff = 0; hfs = 0; hfl = 0; hfp = 0; emin = 0; ehf = 0;
+since_on = 0;
+f0 = 0; clar = 0; mnote = 0; newres = 0;
+thr_lin = 10 ^ (slider4 / 20);
+
+// pick-noise jump, analysis share, shortest window, estimates that must agree, clarity, level step of a repeated note
+gk_hr1 = 1.7; gk_hr2 = 3; gk_wr = 0.4; gk_wmin = 48; gk_cn = 2; gk_clr = 0.9; gk_rpt = 1.6;
+function setup() (
+  fmin = slider5 == 0 ? 70 : (slider5 == 1 ? 55 : 38);
+  TMAX = min(1200, ceil(sr / fmin));
+  gk_wf = 2 * floor(max(192, TMAX / 2) / 2);   // full window, once the note rings
+  W = gk_wf; gk_tm = TMAX;
+  N = W + TMAX + 4;
+  wpos = 0;
+  memset(buf, 0, N);
+);
+setup();
+
+// YIN on the newest W + gk_tm samples (newest first). Right after a pick only the samples SINCE the pick are used, so the
+// note before it cannot mix in: the window grows with the note, high notes are found first, low ones as soon as about
+// one and a half (Fastest) or two periods have sounded.
+function analyse() local(k, m, j, tau, s, a, p, q, sum, t0, x0, x1, x2, den, pp, tmin) (
+  j = 0;
+  loop(W + gk_tm + 2, snap[j] = buf[(wpos - 1 - j + N) % N]; j += 1; );
+  // d(tau) = sum of (x[j] - x[j + tau])^2 over the window = the two energies - twice the correlation; the correlation of
+  // all the lags at once by FFT (1.101.438: same result as adding it up lag by lag, about ten times less work)
+  m = 256; while (m < W + gk_tm + 2) ( m *= 2; );
+  memset(fz, 0, 2 * m);
+  j = 0; loop(W, fz[2 * j] = snap[j]; j += 1; );
+  j = 0; loop(W + gk_tm + 1, fz[2 * j + 1] = snap[j]; j += 1; );
+  fft(fz, m); fft_permute(fz, m);
+  // both signals went through one FFT (real and imaginary part): A = (Z(k) + Z*(-k)) / 2, B = (Z(k) - Z*(-k)) / 2i
+  j = 0;
+  loop(m / 2 + 1,
+    k = (m - j) % m; p = fz + 2 * j; q = fz + 2 * k;
+    x0 = p[0]; x1 = p[1]; x2 = q[0]; den = q[1];
+    a = (x0 + x2) * 0.5; s = (x1 - den) * 0.5; t0 = (x1 + den) * 0.5; pp = (x2 - x0) * 0.5;
+    x0 = a * t0 + s * pp; x1 = a * pp - s * t0;                      // conj(A) * B
+    p[0] = x0; p[1] = x1; q[0] = x0; q[1] = -x1;
+    j += 1;
+  );
+  fft_ipermute(fz, m); ifft(fz, m);
+  a = 0; j = 0; loop(W, a += snap[j] * snap[j]; j += 1; );           // energy of the window, and of the shifted one
+  s = a; tau = 1; x0 = 2 / m;
+  loop(gk_tm + 1,
+    s += snap[W + tau - 1] * snap[W + tau - 1] - snap[tau - 1] * snap[tau - 1];
+    d[tau] = max(0, a + s - x0 * fz[2 * tau]);
+    tau += 1;
+  );
+  sum = 0; tau = 1;
+  loop(gk_tm,
+    sum += d[tau];
+    d[tau] = sum > 0 ? d[tau] * tau / sum : 1;
+    tau += 1;
+  );
+  tmin = max(2, floor(sr / 1400));      // highest note ~1.4 kHz (fret 24 on the high E)
+  t0 = 0; tau = tmin;
+  loop(max(0, gk_tm - tmin - 1),
+    (t0 == 0 && d[tau] < 0.18) ? (
+      t0 = tau;
+      loop(gk_tm - 1 - tau, (t0 < gk_tm - 1 && d[t0 + 1] < d[t0]) ? (t0 += 1); );
+    );
+    tau += 1;
+  );
+  t0 > 0 ? (
+    t0 >= gk_tm - 1 ? ( t0 = 0; );   // still falling at the end of the range: the period is not complete yet
+    x0 = d[t0 - 1]; x1 = d[t0]; x2 = d[t0 + 1];
+    den = x0 - 2 * x1 + x2;
+    pp = den != 0 ? 0.5 * (x0 - x2) / den : 0;
+    f0 = t0 > 0 ? sr / (t0 + pp) : 0;
+    clar = t0 > 0 ? 1 - x1 : 0;
+  ) : ( f0 = 0; clar = 0; );
+  tlag = t0;
+);
+
+function send_bend(v) (
+  v = max(0, min(16383, floor(v + 0.5)));
+  v != lastbend ? (
+    !muted ? midisend(0, $xE0 + (slider1 - 1), v & 127, (v >> 7) & 127);
+    lastbend = v;
+  );
+);
+function note_off() (
+  (playing && !muted) ? (midisend(0, $x80 + (slider1 - 1), note, 0));
+  playing = 0; note = -1; muted = 0;
+);
+function note_on(n, v) (
+  n = max(0, min(127, n));
+  muted = 0;
+  slider2 ? send_bend(8192);
+  // split: this instance plays only its part (one track per part, each with its own instrument)
+  muted = (slider11 == 1 && n >= slider12) || (slider11 == 2 && n < slider12);
+  !muted ? midisend(0, $x90 + (slider1 - 1), n, max(1, min(127, v)));
+  playing = 1; note = n; since_on = 0; gk_jump = 0; gk_lastm = n;
+);
+
+// what the controls set. REAPER runs @slider when a parameter is changed from outside (the Console, automation, a preset),
+// but not when a knob in this window writes it: then fui_changed is set and @block does the same work (1.101.469)
+function fui_apply()
+(
+  setup();
+  note_off(); send_bend(8192);
+);
+
+@slider
+fui_apply();
+
+@sample
+x = slider9 == 1 ? spl0 : (slider9 == 2 ? spl1 : (spl0 + spl1) * 0.5);
+ax = abs(x);
+envf += (ax > envf ? fa : fr) * (ax - envf);
+envs += (envf > envs ? sa : sr_) * (envf - envs);
+onset_age += 1;
+// pick attack: the fast envelope jumps well above the slow one
+(envf > envs * 1.7) && (envf > thr_lin) && (onset_age > (hfl ? 0.008 : 0.05) * srate) ? ( onset = 1; hfon = 0; hfl = 0; onset_age = 0; peak = 0; cand = -1; candn = 0; );
+// a softer pick: the pick noise jumps although the level does not
+hx1 += ha * (x - hx1); hx2 += ha * (x - hx1 - hx2); hb = abs(x - hx1 - hx2);
+hff += (hb > hff ? hfa : hfr) * (hb - hff);
+hfs += (hff > hfs ? hsa : hsr) * (hff - hfs);
+emin = min(envf, emin * emr + 0.000001);   // the lowest level of the last moments (the pick damps the string just before it plays)
+playing && !onset && (hff > hfs * gk_hr1) && (hff > thr_lin * 0.1) && (onset_age > (hfl ? 0.008 : 0.05) * srate) && (!hfl || onset_age > 0.05 * srate || hff > hfp * 1.5) ? (
+  hfon = 1; hfl = 1; hf0 = hfs; hfp = hff; ehf = emin; onset_age = 0; peak = 0; cand = -1; candn = 0;
+);
+hfon ? ( hfp = max(hfp, hff); onset_age < 0.012 * srate && envf > ehf * gk_rpt && hfp > hf0 * gk_hr2 ? ( onset = 1; hfon = 0; ); );   // the same note picked again
+
+(onset_age < 0.015 * srate) ? (peak = max(peak, envf));
+lp1 += lpa * (x - lp1); lp2 += lpa * (lp1 - lp2);
+acc += lp2; accn += 1;
+accn >= DS ? (
+  buf[wpos] = acc / DS;
+  wpos = (wpos + 1) % N;
+  acc = 0; accn = 0;
+);
+slider8 == 0 ? ( spl0 = 0; spl1 = 0; );
+
+@block
+fui_changed ? ( fui_changed = 0; fui_apply(); );   // a knob of the window was turned (1.101.469)
+srate != gk_sr ? ( rates(); setup(); wpos = 0; acc = accn = 0; );   // a render at another sample rate does not run @init again (1.101.483)
+flow_st_n < 3 ? ( slider64 = 1; sliderchange(slider64); flow_st_n += 1; );   // IYLAV self-test: tell REAPER the code runs
+thr_lin = 10 ^ (slider4 / 20);
+since_an += samplesblock;
+f0 = 0; clar = 0; tlag = 0;
+(envf > thr_lin * 0.5 && since_an >= (slider10 == 2 ? 0.00125 : 0.0025) * srate) ? (
+  since_an = 0;
+  gk_a = floor((onset_age - 0.0005 * srate) / DS) - 2;     // decimated samples since the pick
+  gk_a >= gk_wf + TMAX ? ( W = gk_wf; gk_tm = TMAX; ) : (
+    W = 2 * floor(min(gk_wf, max(gk_wmin, gk_a * gk_wr)) / 2);
+    gk_tm = min(TMAX, gk_a - W);
+  );
+  gk_tm > sr / 1000 ? ( analyse(); newres = 1; );
+);
+
+// gate: note off when the string has died away (6 dB below the threshold, for ~30 ms)
+envf < thr_lin * 0.5 ? (
+  offcnt += samplesblock;
+  (playing && offcnt > 0.03 * srate) ? ( note_off(); slider2 ? send_bend(8192); );
+) : (offcnt = 0);
+
+newres ? (
+  newres = 0;
+  gk_need = slider10 == 2 ? gk_cn : (slider10 == 0 ? gk_cn + 1 : gk_cn + 3);   // estimates that must agree
+  (f0 > 0 && clar > gk_clr && envf > thr_lin) ? (
+    mnote = 69 + 12 * log(f0 / 440) / log(2) + slider6;
+    rn = floor(mnote + 0.5);
+    (rn == cand) ? (candn += 1) : ( cand = rn; candn = 1; );
+    vel = slider7 ? 100 : floor(127 * max(0.08, min(1, (20 * log10(max(peak, envf) + 0.000000001) - slider4) / (-6 - slider4))) ^ 0.7);
+    // a bend glides, a hammer-on / pull-off / fretted step jumps: a jump of the clear pitch is a new note
+    playing && !onset && abs(mnote - gk_lastm) > 0.7 ? ( gk_jump = 1; gk_jt = 0; candn = 1; );
+    gk_lastm = mnote;
+    !playing ? (
+      candn >= gk_need ? ( note_on(rn, vel); onset = 0; hfon = 0; );
+    ) : (
+      onset ? (
+        // a new pick attack on a playing note: retrigger once the window has the new note
+        candn >= gk_need ? ( note_off(); note_on(rn, vel); onset = 0; hfon = 0; );
+      ) : hfon ? (
+        // only the pick noise jumped: a new note when the pitch is another one (a string squeak alone does nothing)
+        candn >= gk_need && abs(mnote - note) > 0.6 ? ( note_off(); note_on(rn, vel); hfon = 0; );
+        onset_age > 0.06 * srate ? ( hfon = 0; );
+      ) : gk_jump ? (
+        gk_jt += 1;
+        candn >= gk_need + 1 ? ( abs(mnote - note) > 0.6 ? ( note_off(); note_on(rn, vel); ); gk_jump = 0; );
+        gk_jt > 24 ? ( gk_jump = 0; );
+      ) : (
+        dev = mnote - note;
+        slider2 ? (
+          abs(dev) <= slider3 + 0.4 ? send_bend(8192 + max(-1, min(1, dev / slider3)) * 8191) : (
+            // beyond the bend range: legato change to the nearest note
+            candn >= 2 ? ( note_off(); note_on(rn, vel); );
+          );
+        ) : (
+          (abs(dev) > 0.6 && candn >= 2) ? ( note_off(); note_on(rn, vel); );
+        );
+      );
+    );
+  );
+);
+
+@gfx 700 508
+fui_begin(700, 508);
+fui_title("Guitar to MIDI", "play an instrument with your guitar");
+fui_card(14, 40, 200, 110, "NOTE");
+gfx_setfont(2, "Flow Panel", fui_S * 40, 'b'); flook_text(); gfx_x = fui_S * 30; gfx_y = fui_S * 62;
+playing ? (
+  g2_nn = note % 12;
+  flook_draw(g2_nn == 0 ? "C" : g2_nn == 1 ? "C#" : g2_nn == 2 ? "D" : g2_nn == 3 ? "D#" : g2_nn == 4 ? "E" : g2_nn == 5 ? "F" : g2_nn == 6 ? "F#" : g2_nn == 7 ? "G" : g2_nn == 8 ? "G#" : g2_nn == 9 ? "A" : g2_nn == 10 ? "A#" : "B");
+  flook_num(floor(note / 12) - 1, 0);
+) : ( flook_dim(); flook_draw("—"); );
+flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 12.5); gfx_x = fui_S * 30; gfx_y = fui_S * 118;
+playing ? ( flook_draw(sprintf(#, "note %d   vel %d", note, vel)); );
+gfx_x = fui_S * 30; gfx_y = fui_S * 132;
+playing && slider2 ? ( flook_draw(sprintf(#, "bend %d cents", (lastbend - 8192) / 8191 * slider3 * 100)); );
+fui_card(224, 40, 462, 110, "INPUT");
+// level meter with the threshold mark (orange)
+g2_lv = 20 * log10(envf + 0.000000001); g2_n = max(0, min(1, (g2_lv + 80) / 80));
+flook_well(); gfx_rect(fui_S * 236, fui_S * 72, fui_S * 330, fui_S * 12, 1);
+envf > thr_lin ? flook_ok() : gfx_set(0.440, 0.420, 0.380); gfx_rect(fui_S * 236, fui_S * 72, fui_S * 330 * g2_n, fui_S * 12, 1);
+gfx_set(0.941, 0.600, 0.400); gfx_rect(fui_S * (236 + 330 * (slider4 + 80) / 80) - 1, fui_S * 69, 2 * fui_S, fui_S * 18, 1);
+fui_tip(fui_mx >= 236 && fui_mx <= 566 && fui_my >= 66 && fui_my <= 90, 98, "Input level; orange = THRESHOLD. Raise THRESHOLD if notes start by themselves.", "Bemeneti szint; narancs = THRESHOLD. Emeld a THRESHOLD-ot, ha maguktól indulnak hangok.");
+fui_tip(fui_knob(4, -80, -15, 1, -58, 628, 98, 18, 3, "THRESHOLD", 0, "%d dB"), 4, "THRESHOLD: lower = reacts to softer picking; raise it if notes start by themselves.", "THRESHOLD: lejjebb = halkabb pengetésre is reagál; emeld, ha maguktól indulnak hangok.");
+fui_tip(fui_key(236, 112, 60, 22, 9, 0, "L + R"), 109, "Which input the guitar is on.", "Melyik bemeneten van a gitár.");
+fui_tip(fui_key(300, 112, 60, 22, 9, 1, "LEFT"), 109, "Which input the guitar is on.", "Melyik bemeneten van a gitár.");
+fui_tip(fui_key(364, 112, 60, 22, 9, 2, "RIGHT"), 109, "Which input the guitar is on.", "Melyik bemeneten van a gitár.");
+fui_tip(fui_key(440, 112, 40, 22, 5, 0, "E2"), 105, "LOWEST NOTE: E2 = guitar, B1 = 7-string / down-tuned, E1 = bass.", "LEGMÉLYEBB HANG: E2 = gitár, B1 = 7 húros / lehangolt, E1 = basszus.");
+fui_tip(fui_key(484, 112, 40, 22, 5, 1, "B1"), 105, "LOWEST NOTE: E2 = guitar, B1 = 7-string / down-tuned, E1 = bass.", "LEGMÉLYEBB HANG: E2 = gitár, B1 = 7 húros / lehangolt, E1 = basszus.");
+fui_tip(fui_key(528, 112, 40, 22, 5, 2, "E1"), 105, "LOWEST NOTE: E2 = guitar, B1 = 7-string / down-tuned, E1 = bass.", "LEGMÉLYEBB HANG: E2 = gitár, B1 = 7 húros / lehangolt, E1 = basszus.");
+fui_card(14, 158, 672, 120, "MIDI");
+fui_tip(fui_knob(1, 1, 16, 1, 1, 70, 224, 18, 1, "CHANNEL", 0, "%d"), 1, "MIDI CHANNEL the notes are sent on.", "A MIDI-csatorna, amin a hangok mennek.");
+fui_tip(fui_knob(6, -24, 24, 1, 0, 170, 224, 18, 5, "TRANSPOSE", 0, "%+d st"), 6, "TRANSPOSE in semitones (12 = an octave).", "TRANSPOSE félhangokban (12 = egy oktáv).");
+fui_tip(fui_knob(3, 1, 24, 1, 2, 270, 224, 18, 5, "BEND RANGE", 0, "%d st"), 3, "BEND RANGE: set it to the pitch-bend range of the instrument (usually 2).", "BEND RANGE: állítsd a hangszer pitch-bend tartományára (általában 2).");
+fui_tip(fui_knob(12, 28, 96, 1, 52, 370, 224, 18, 2, "SPLIT", 0, "%d"), 12, "SPLIT point (MIDI note: 40 = E2, 52 = E3, 64 = E4) for PART lower / upper.", "SPLIT pont (MIDI-hang: 40 = E2, 52 = E3, 64 = E4) a PART alsó / felső részéhez.");
+flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 11.5, 'b'); fui_text(440, 209, "PITCH");
+fui_tip(fui_key(520, 204, 70, 22, 2, 0, "NOTES"), 102, "NOTES: notes only. + BEND: follows bends and vibrato with pitch bend.", "NOTES: csak hangok. + BEND: a húzásokat és a vibrátót is követi pitch benddel.");
+fui_tip(fui_key(594, 204, 70, 22, 2, 1, "+ BEND"), 102, "NOTES: notes only. + BEND: follows bends and vibrato with pitch bend.", "NOTES: csak hangok. + BEND: a húzásokat és a vibrátót is követi pitch benddel.");
+flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 11.5, 'b'); fui_text(440, 239, "VELOCITY");
+fui_tip(fui_key(520, 234, 70, 22, 7, 0, "DYNAMIC"), 107, "VELOCITY: DYNAMIC follows your picking strength, FIXED is always 100.", "VELOCITY: a DYNAMIC a pengetés erejét követi, a FIXED mindig 100.");
+fui_tip(fui_key(594, 234, 70, 22, 7, 1, "FIXED"), 107, "VELOCITY: DYNAMIC follows your picking strength, FIXED is always 100.", "VELOCITY: a DYNAMIC a pengetés erejét követi, a FIXED mindig 100.");
+fui_card(14, 286, 672, 112, "PLAYING");
+flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 11.5, 'b'); fui_text(24, 319, "GUITAR");
+fui_tip(fui_key(104, 314, 80, 22, 8, 0, "MUTED"), 108, "GUITAR: MUTED = you hear only the instrument; MIXED = guitar and instrument together.", "GUITAR: MUTED = csak a hangszer szól; MIXED = gitár és hangszer együtt.");
+fui_tip(fui_key(188, 314, 80, 22, 8, 1, "MIXED"), 108, "GUITAR: MUTED = you hear only the instrument; MIXED = guitar and instrument together.", "GUITAR: MUTED = csak a hangszer szól; MIXED = gitár és hangszer együtt.");
+flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 11.5, 'b'); fui_text(24, 353, "NOTE START");
+fui_tip(fui_key(104, 348, 80, 22, 10, 0, "FAST"), 110, "NOTE START: FASTEST = soonest, FAST and STABLE wait a few ms longer for a surer note. Low notes need more time than high ones.", "NOTE START: a FASTEST a leghamarabbi, a FAST és a STABLE pár ms-mal tovább vár, biztosabb hangért. A mély hangokhoz több idő kell, mint a magasakhoz.");
+fui_tip(fui_key(188, 348, 80, 22, 10, 1, "STABLE"), 110, "NOTE START: FASTEST = soonest, FAST and STABLE wait a few ms longer for a surer note. Low notes need more time than high ones.", "NOTE START: a FASTEST a leghamarabbi, a FAST és a STABLE pár ms-mal tovább vár, biztosabb hangért. A mély hangokhoz több idő kell, mint a magasakhoz.");
+fui_tip(fui_key(272, 348, 80, 22, 10, 2, "FASTEST"), 110, "NOTE START: FASTEST = soonest, FAST and STABLE wait a few ms longer for a surer note. Low notes need more time than high ones.", "NOTE START: a FASTEST a leghamarabbi, a FAST és a STABLE pár ms-mal tovább vár, biztosabb hangért. A mély hangokhoz több idő kell, mint a magasakhoz.");
+flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 11.5, 'b'); fui_text(380, 319, "PART");
+fui_tip(fui_key(440, 314, 70, 22, 11, 0, "ALL"), 111, "PART: ALL notes, only the LOWER part (below SPLIT) or the UPPER part (SPLIT and above) – e.g. bass with the low strings.", "PART: minden hang (ALL), csak az alsó rész (LOWER, a SPLIT alatt) vagy a felső (UPPER, a SPLIT-től) – pl. basszus a mély húrokkal.");
+fui_tip(fui_key(514, 314, 70, 22, 11, 1, "LOWER"), 111, "PART: ALL notes, only the LOWER part (below SPLIT) or the UPPER part (SPLIT and above) – e.g. bass with the low strings.", "PART: minden hang (ALL), csak az alsó rész (LOWER, a SPLIT alatt) vagy a felső (UPPER, a SPLIT-től) – pl. basszus a mély húrokkal.");
+fui_tip(fui_key(588, 314, 70, 22, 11, 2, "UPPER"), 111, "PART: ALL notes, only the LOWER part (below SPLIT) or the UPPER part (SPLIT and above) – e.g. bass with the low strings.", "PART: minden hang (ALL), csak az alsó rész (LOWER, a SPLIT alatt) vagy a felső (UPPER, a SPLIT-től) – pl. basszus a mély húrokkal.");
+fui_help(406, "Turns a guitar or bass into MIDI notes, live – put a virtual instrument after it.", "Gitárt vagy basszust MIDI-hangokká alakít élőben – tegyél utána egy virtuális hangszert.");
+fui_end();
