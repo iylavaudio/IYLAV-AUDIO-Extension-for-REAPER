@@ -1,6 +1,6 @@
 <p align="center"><img src="images/icon.png" width="120" alt=""></p>
 <h1 align="center">IYLAV AUDIO – Extension for REAPER</h1>
-<p align="center"><b>Keverőpult, mastering-lánc, referencia-stúdió és egy kis zenekar a REAPER-ben.</b><br>Ingyenes, macOS-re.</p>
+<p align="center"><b>Keverőpult, mastering-lánc, referencia-stúdió és egy kis zenekar a REAPER-ben.</b><br>Ingyenes. Csak Apple Silicon Macre (M1 vagy újabb).</p>
 <p align="center">
 <a href="https://github.com/iylavaudio/IYLAV-AUDIO-Extension-for-REAPER/releases/latest"><b>Letöltés</b></a> ·
 <a href="docs/IYLAV_Extension_Felhasznaloi_utmutato_HU.pdf">Felhasználói útmutató (PDF)</a> ·
@@ -71,7 +71,7 @@ A hangok külön, ingyenesen tölthetők le. A telepítés után egy ablakban v�
 
 ## Telepítés
 
-**macOS 14.2 vagy újabb** (Apple Silicon vagy Intel) és **REAPER 7** kell hozzá (a 6-os is működik).
+**Apple Silicon Mac** (M1 vagy újabb), **macOS 14.2 vagy újabb** és **REAPER 7** kell hozzá (a 6-os is működik). Intel Macen, Windowson és Linuxon nem működik.
 
 1. **[Töltsd le](https://github.com/iylavaudio/IYLAV-AUDIO-Extension-for-REAPER/releases/latest)** a ZIP-et, csomagold ki, és lépj ki a REAPER-ből.
 2. Kattints duplán az **Install IYLAV AUDIO Extension.command** fájlra. Ha a macOS letiltja: Rendszerbeállítások > Adatvédelem és biztonság > **Megnyitás mindenképp**.
@@ -85,7 +85,7 @@ A REAPER beállításait előbb elmenti. Ha meggondolod magad, a **Restore my RE
 - **Ingyenes,** fizetett zenei munkára is. Nem adható el, és nem adható tovább más termék részeként. A teljes szöveg: [LICENSE](LICENSE).
 - **A licenc zárt,** de a scripteket a saját Maceden, saját használatra módosíthatod. A más szerzőktől származó részek a saját licencük alatt maradnak, a listájuk a `Console/THIRD_PARTY_NOTICES.txt` fájlban és az INFO ablakban van.
 - **A projektjeidből semmit nem küld el.** Hogy mi megy az internetre és mikor, azt az INFO > ONLINE lap sorolja fel.
-- **Nem utánoz híres hardvereket.** Erősítő- vagy szalaghangzáshoz használd a kedvenc pluginjaidat. A saját gitárerősítőnk, az [IYLAV AUDIO – Amp Suite](https://github.com/iylavaudio/IYLAV-AUDIO-Amp-Suite) szintén ingyenes (Apple Silicon).
+- **Nem utánoz híres hardvereket.** Erősítő- vagy szalaghangzáshoz használd a kedvenc pluginjaidat. A saját gitárerősítőnk, az [IYLAV AUDIO – Amp Suite](https://github.com/iylavaudio/IYLAV-AUDIO-Amp-Suite) szintén ingyenes.
 - **Ez az 1.0-s verzió.** Eddig kevés Macen próbáltuk ki, ezért minden visszajelzés számít.
 
 ## Kérdés, hiba

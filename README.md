@@ -1,6 +1,6 @@
 <p align="center"><img src="images/icon.png" width="120" alt=""></p>
 <h1 align="center">IYLAV AUDIO – Extension for REAPER</h1>
-<p align="center"><b>A mixing console, a mastering chain, a reference studio and a small band, inside REAPER.</b><br>Free, for macOS.</p>
+<p align="center"><b>A mixing console, a mastering chain, a reference studio and a small band, inside REAPER.</b><br>Free. For Macs with Apple Silicon (M1 or newer) only.</p>
 <p align="center">
 <a href="https://github.com/iylavaudio/IYLAV-AUDIO-Extension-for-REAPER/releases/latest"><b>Download</b></a> ·
 <a href="docs/IYLAV_Extension_User_Guide_EN.pdf">User guide (PDF)</a> ·
@@ -71,7 +71,7 @@ The sounds are separate, free downloads. You pick them in one window after the i
 
 ## Installation
 
-You need **macOS 14.2 or newer** (Apple Silicon or Intel) and **REAPER 7** (version 6 works).
+You need a **Mac with Apple Silicon** (M1 or newer), **macOS 14.2 or newer** and **REAPER 7** (version 6 works). Intel Macs, Windows and Linux are not supported.
 
 1. **[Download](https://github.com/iylavaudio/IYLAV-AUDIO-Extension-for-REAPER/releases/latest)** the ZIP, unzip it and quit REAPER.
 2. Double-click **Install IYLAV AUDIO Extension.command**. If macOS blocks it: System Settings > Privacy & Security > **Open Anyway**.
@@ -85,7 +85,7 @@ Your REAPER settings are saved first. If you change your mind, **Restore my REAP
 - **It is free,** for paid music work too. It may not be sold or passed on as part of another product. Full text: [LICENSE](LICENSE).
 - **The licence is closed,** but you may change the scripts on your own Mac for your own use. Parts by other authors keep their own licences, listed in `Console/THIRD_PARTY_NOTICES.txt` and in the INFO window.
 - **Nothing is sent from your projects.** What goes online, and when, is listed in INFO > ONLINE.
-- **It does not imitate famous hardware.** For amp or tape colour, use the plug-ins you like. Our own guitar amp, [IYLAV AUDIO – Amp Suite](https://github.com/iylavaudio/IYLAV-AUDIO-Amp-Suite), is free, too (Apple Silicon).
+- **It does not imitate famous hardware.** For amp or tape colour, use the plug-ins you like. Our own guitar amp, [IYLAV AUDIO – Amp Suite](https://github.com/iylavaudio/IYLAV-AUDIO-Amp-Suite), is free, too.
 - **This is version 1.0.** It has been tested on few Macs so far, so your reports count.
 
 ## Questions and problems

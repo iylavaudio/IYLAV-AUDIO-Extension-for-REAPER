@@ -12,6 +12,14 @@ echo "======================================="
 echo "Free of charge. By installing you accept the licence (LICENSE.txt)."
 echo ""
 
+if [ "$(uname -s)" = "Darwin" ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" != "1" ]; then
+  echo "This Mac has an Intel processor. IYLAV needs a Mac with Apple Silicon (M1 or newer)."
+  echo "Nothing was installed."
+  echo ""
+  read -r -p "Press Enter to close… " _
+  exit 1
+fi
+
 if [ ! -d "$RES" ]; then
   echo "REAPER's settings folder was not found:"
   echo "  $RES"
