@@ -60,7 +60,8 @@ G_LO = 28000;  G_HI = 29000; G_N = 30000; G_FIRST = 31000; G_LAST = 32000; G_HIT
 // multi-file kits (SMDrums): files per hit, channels per file, and per merged channel its file and channel
 A_NF = 12000; F_NCH = 12100; S_F = 13000; S_C = 14600;
 V_ON = 6400;   V_HIT = 6500; V_POS = 6600; V_GAIN = 6700; V_FADE = 6800; V_FSTEP = 6900; V_ART = 7000; V_AGE = 7100;
-ACC = 7300;    V_NXT = 7400; V_WI = 7500;
+ACC = 7300;    V_NXT = 7400; V_WI = 7500; V_DEC = 7600;    // V_DEC: extra decay per sample (half-open hi-hat), 1 = none
+hh_cc = -1; hh_age = 0;    // hi-hat pedal (CC 4): 0 = open ... 127 = closed, -1 = nothing heard; hh_age = samples since then
 WIN = 50000;    // 256 per voice: 16 channels x 8 unpacked frames, written twice so that the window is always in one piece
 Q_OFS = 8000;  Q_M1 = 9000; Q_M2 = 10000; Q_M3 = 11000; QMAX = 900;
 SCR = 100000;  SCRF = 65536;          // read buffer: 65536 frames x up to 13 channels
@@ -1984,6 +1985,14 @@ function note_on(note, vel) local(a, g, gi, n, pick, h, v, best, bage, cnt, olde
     V_ON[best] = 1; d_act = 1; V_HIT[best] = h; V_POS[best] = 0; V_NXT[best] = 0; V_WI[best] = 7; memset(WIN + best * 256, 0, 256); V_ART[best] = a; V_FADE[best] = 1; V_FSTEP[best] = 0;
     V_AGE[best] = age; age += 1;
     V_GAIN[best] = 1 - vel_sens * 0.01 * (1 - min(1, vel / G_HI[gi]));
+    V_DEC[best] = 1;
+    // hi-hat pedal: an open hit with the pedal partly down rings shorter and a little softer (there are no half-open recordings).
+    // The position counts for 3 s only: electronic kits send it with every hit, MIDI without it always gets the full open sound.
+    A_CHOKE[a] == 1 && hh_cc > 24 && hh_age < 3 * srate ? (
+      hx = min(1, (hh_cc - 24) / 64);
+      V_DEC[best] = exp(-9 * (exp(3 * hx) - 1) / (exp(3) - 1) / srate);
+      V_GAIN[best] *= 10 ^ (-3 * hx / 20);
+    );
     A_FLASH[a] = 1;
   );
 );
@@ -2042,9 +2051,10 @@ spos = 0;
 @sample
 while (qi < qn && Q_OFS[qi] <= spos) (
   (Q_M1[qi] & 0xF0) == 0x90 && Q_M3[qi] > 0 ? note_on(Q_M2[qi], Q_M3[qi]);
+  (Q_M1[qi] & 0xF0) == 0xB0 && Q_M2[qi] == 4 ? ( hh_cc = Q_M3[qi]; hh_age = 0; );
   qi += 1;
 );
-spos += 1;
+spos += 1; hh_age += 1;
 
 memset(ACC, 0, 13);
 nact = 0;
@@ -2093,6 +2103,7 @@ loop(MAXV,
         );
       );
       V_POS[v] = pos + step;
+      V_DEC[v] < 1 ? ( V_FADE[v] *= V_DEC[v]; V_FADE[v] < 0.0003 ? V_ON[v] = 0; );
       V_FSTEP[v] > 0 ? ( V_FADE[v] -= V_FSTEP[v]; V_FADE[v] <= 0 ? V_ON[v] = 0; );
       nact += 1;
     );

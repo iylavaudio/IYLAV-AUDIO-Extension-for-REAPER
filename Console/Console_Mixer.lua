@@ -521,7 +521,7 @@ function ST.upd_auto_toggle()
     reaper.SetExtState("Console", "upd_cmd", "check", false)
   else
     ST.notice(hu and "Automatikus frissítéskeresés: KI\nAz IYLAV nem szól az új verziókról, amíg vissza nem kapcsolod."
-      or "Automatic update check: OFF\nFlow will not tell you about new versions until you switch it on again.")
+      or "Automatic update check: OFF\nIYLAV will not tell you about new versions until you switch it on again.")
   end
 end
 
@@ -2247,14 +2247,14 @@ function ST.oct_key(tr, compact)
 end
 
 -- aux = an AUX return bus (REVERB / DELAY / GROUP): no input and no REC
-local function mixer_part(tr, w, is_master, strip_fx, aux)
+local function mixer_part(tr, w, is_master, strip_fx, aux, bare)
   local mid = w / 2
   if ST.CARDS_ON and ST.strip_card and not is_master and not aux and not ST.CARDS_AUTO then ST.strip_card(4, 768, w - 4, FADER_END + 24, "screws") end
   if ST.CARDS_AUTO then ST.CARD_BOTTOM = Y(FADER_END + 24) end
   -- compact PAN & FADER card on a channel strip: PAN, AUTO, M / S / REC and
   -- the fader; the ⋯ key shows the input (IN 1), TRIM, TAPE and TEST again
   local gk = tr and reaper.GetTrackGUID(tr)
-  ST.MIXC = strip_fx and not ST.MXX[gk] or false
+  ST.MIXC = strip_fx and not ST.MXX[gk] or bare or false      -- bare = a channel without its strip: the compact card
   header(768, w, is_master and "MASTER" or (ST.MIXC and "PAN & FADER" or "MIX"), 0.92, 0.92, 0.92, nil)
   if strip_fx then
     button(w - 57, 770, 18, 11, ST.MXX[gk] and "▴" or "⋯", false, 1, function() ST.MXX[gk] = not ST.MXX[gk] end)
@@ -2263,7 +2263,7 @@ local function mixer_part(tr, w, is_master, strip_fx, aux)
   if not is_master and not aux and not ST.MIXC then input_button(tr, 46, 770, strip_fx and (w - 105) or (w - 52), 11) end
   local kr0 = KNOB_R; KNOB_R = (strip_fx and not ST.MIXC) and 15.2 or 21      -- opened: the IN 1 and TAPE keys stand right above
   if strip_fx then input_block(tr, strip_fx) end
-  if not is_master and not aux then ST.oct_key(tr, ST.MIXC) end
+  if not is_master and not aux and not bare then ST.oct_key(tr, ST.MIXC) end
   ST.MIXC = false
   -- pan
   knob({ mid, 808, 10, -1, 1, 0, 1, false, "PAN", 15,
@@ -4394,6 +4394,54 @@ local function draw_master_plain(tr)
   mixer_part(tr, W_MASTER, true)
 end
 
+-- A channel whose strip plug-in was deleted stays in the Console as a plain column: name, input, pan, fader, MUTE … MON and one key that puts a
+-- strip back. The Console does not put it back by itself. Only tracks that had a strip here (measuring and reference tracks never do).
+-- 1.5 s of patience: a strip that is being replaced (a new version, a new track) is away for a moment.
+ST.BARE = { had = {}, since = {} }
+function ST.is_bare(tr, has, now)
+  local B, g = ST.BARE, reaper.GetTrackGUID(tr)
+  if has then B.had[g] = true; B.since[g] = nil; return false end
+  if not B.had[g] or A.is_bus(tr) then return false end
+  B.since[g] = B.since[g] or now
+  return now - B.since[g] >= 1.5
+end
+function ST.set_auto_arm(on)
+  reaper.SetExtState("Console", "auto_arm", on and "1" or "0", true)      -- the Engine does the rest
+  local hu = ST.LG.lang() == "hu"
+  ST.notice(on and (hu and "AUTO REC be: a kijelölt sáv felvételre kész." or "AUTO REC on: the track you select is ready to record.")
+    or (hu and "AUTO REC ki: csak az a sáv vesz fel, amelyiknek megnyomod a REC gombját." or "AUTO REC off: only a track whose REC key you press records."))
+end
+function ST.add_strip(tr)
+  reaper.Undo_BeginBlock()
+  local ok = L.add_ctrl(tr) >= 0
+  reaper.Undo_EndBlock("Console: add the channel strip", -1)
+  if not ok then ST.notice("Channel_Strip.jsfx was not found – run the installer again, then restart REAPER.") end
+end
+function ST.draw_bare(tr)
+  local W = 160
+  FLOW_HX = W_STRIP / 160
+  ST.CARDS_ON, STRETCH = true, ST.mixU(ST.STRIP)
+  local ok, err = pcall(function()
+    ST.PLATE = nil
+    ST.card(X(3), Y(24), X(157), Y(FADER_END + 17), "foot", 0)
+    ST.PLATE, ST.PLATE_X, ST.SCREWED = Y(24), X(3), false
+    ST.strip_card = function(u0, v0, u1, v1, on) ST.card(X(u0), Y(v0), X(u1), Y(v1), on, math.floor(S(18) + 0.5)) end
+    name_plate(W, string.format("%02d", math.floor(reaper.GetMediaTrackInfo_Value(tr, "IP_TRACKNUMBER"))) .. " " .. select(2, reaper.GetTrackName(tr)), tr,
+      function() select_track(tr) end, "no strip")
+    if show_txt then font_small(); rgb(0.10, 0.10, 0.11); 
+      local hu = ST.LG.lang() == "hu"
+      ctext(X(W / 2), Y(96), hu and "A csatornacsíkot törölték." or "The channel strip was removed.")
+      ctext(X(W / 2), Y(110), hu and "A sáv és a felvétel megvan." or "Track and recordings are safe.")
+    end
+    local bu = W / 2 - 50 / FLOW_HX                  -- (a key's width is not spread with the strip)
+    button(bu, 124, 100, 16, "ADD STRIP", true, 1, function() ST.add_strip(tr) end)
+    add_tip(X(bu), Y(124), X(W - bu), Y(140), HELP_COL, { "ADD STRIP", "Puts the channel strip back on this track." }, true)
+    mixer_part(tr, W, false, nil, nil, true)
+  end)
+  ST.CARDS_ON = false; ST.PLATE = nil; FLOW_HX = 1
+  if not ok then error(err, 0) end
+end
+
 -- ======================================================================= oszlopok összegyűjtése
 local function folded_ancestor(tr)
   local p = reaper.GetParentTrack(tr)
@@ -4405,14 +4453,15 @@ local function folded_ancestor(tr)
 end
 
 local function columns()
-  local cols = {}
+  local cols, now = {}, reaper.time_precise()
   for i = 0, reaper.CountTracks(0) - 1 do
     local tr = reaper.GetTrack(0, i)
     local c = L.find_ctrl(tr)
+    local bare = ST.is_bare(tr, c >= 0, now)
     -- P_EXT:ConsoleHide = "1": a track another part of IYLAV hides (e.g. a Drum Sampler mic the kit does not have)
-    if c >= 0 and not folded_ancestor(tr)
+    if (c >= 0 or bare) and not folded_ancestor(tr)
        and select(2, reaper.GetSetMediaTrackInfo_String(tr, "P_EXT:ConsoleHide", "", false)) ~= "1" then
-      cols[#cols + 1] = { kind = "strip", tr = tr, fx = c, w = W_STRIP,
+      cols[#cols + 1] = { kind = bare and "bare" or "strip", tr = tr, fx = not bare and c or nil, w = W_STRIP,
                           depth = reaper.GetTrackDepth(tr),
                           folder = reaper.GetMediaTrackInfo_Value(tr, "I_FOLDERDEPTH") > 0.5 }
     end
@@ -5072,7 +5121,7 @@ local function tkey(u, v, w, h, icon, lit, col, fn, hold, label)
   local ext = 0
   local ht = HL.TIPS["KEY:" .. tostring(icon or label)]
   if ht then add_tip(TX(u), TY(v), TX(u + w), TY(v + h), HELP_COL, ht, true) end
-  local kid = math.floor(u * 10 + 0.5) * 1000 + math.floor(v + 0.5)
+  local kid = math.floor(TX(u) + 0.5) * 1000 + math.floor(v + 0.5)      -- by its place on the screen: AUTO REC and ◂ MRK share the same unit u
   local press = ST.TFL[kid] and reaper.time_precise() - ST.TFL[kid] < 0.18
   if fn then
     local fn0, what = fn, (icon and ST.TK_MOVE[icon] and icon) or label
@@ -5239,6 +5288,9 @@ local function tuner_off()
   end
   TUN = { on = false }
 end
+
+ST.TCLEAN = dofile(dir .. "tuner_clean_lib.lua")      -- a tuner saved with a project goes when the project is open again
+function ST.tuner_clean() ST.TCLEAN.tick(reaper.time_precise(), TUN.on and TUN.g_det or nil) end
 
 local function tuner_on()
   local tr = tuner_target()
@@ -5544,7 +5596,15 @@ local function draw_transport()
   add_tip(TX(u), ST.BY(12), TX(u + K), ST.BY(52), HELP_COL, { "CLICK", "Metronome on / off.",
     "Right-click = count-in before recording: off, 1, 2 or 4 bars – remembered for every project.",
     "It counts first, then the recording starts at the cursor. It needs the metronome on (this key lit)." }, true)
-  u = u + K + 12 + spare / 2
+  u = u + K + 6
+  -- the switch of the automatic record-arm, in plain sight (it is also in the right-click menu of the Console)
+  local aon = reaper.GetExtState("Console", "auto_arm") ~= "0"
+  local tk0 = ST.TVX; ST.TVX, ST.TK = u, 1              -- tkey counts from ST.TV: this one key stands at u
+  tkey(ST.TV, 12, 62, KH, nil, aon, 1, function() ST.set_auto_arm(not aon) end, false, "AUTO REC")
+  add_tip(TX(ST.TV), TY(12), TX(ST.TV + 62), TY(12 + KH), HELP_COL, { "AUTO REC", "Lit: the track you select is ready to record by itself.",
+    "Off: only a track whose REC key you press." }, true)
+  ST.TVX, ST.TK = tk0, 0.8
+  u = u + 62 + 12 + spare / 2
   -- from here on: the function keys (TX places the virtual strip)
   ST.TVX = u
   u = ST.TV
@@ -6614,8 +6674,7 @@ end
 function REF.lis_launch()
   local app = REF.lis_app()
   REF.lis_write()
-  if reaper.ExecProcess then reaper.ExecProcess('/usr/bin/open -g "' .. app .. '"', -2)
-  else os.execute('/usr/bin/open -g "' .. app .. '" &') end
+  if reaper.ExecProcess then reaper.ExecProcess('/usr/bin/open -g "' .. app .. '"', -2) end
   REF.lis.running = true
 end
 function REF.lis_ensure()
@@ -6732,8 +6791,7 @@ function REF.lis_watch(now)
     REF.lis.relaunches = (REF.lis.relaunches or 0) + 1
     REF.lis_write()
     local app = REF.lis_app()
-    if reaper.ExecProcess then reaper.ExecProcess('/usr/bin/open -g "' .. app .. '"', -2)
-    else os.execute('/usr/bin/open -g "' .. app .. '" &') end
+    if reaper.ExecProcess then reaper.ExecProcess('/usr/bin/open -g "' .. app .. '"', -2) end
   end
   if REF.lis_alive() then REF.lis.relaunches = 0 end
   -- ha a Listener többszöri újraindítás után sem válaszol
@@ -10008,7 +10066,7 @@ end
 function ST.lu_env()
   ST.LU = ST.LU or dofile(dir .. "learn_ui.lua")
   ST.LU_ENV = ST.LU_ENV or { rgb = rgb, rect = rect, add_hit = add_hit, rbox = ST.rbox, sheet = sheet, ST = ST, utf8_chop = utf8_chop, dir = dir,
-    open_url = function(u) if reaper.ExecProcess then reaper.ExecProcess('/usr/bin/open "' .. u .. '"', -2) else os.execute('/usr/bin/open "' .. u .. '" &') end end }
+    open_url = function(u) if reaper.ExecProcess then reaper.ExecProcess('/usr/bin/open "' .. u .. '"', -2) end end }
   ST.LU_ENV.HL = HL
   ST.GL = ST.GL or dofile(dir .. "glossary_lib.lua")
   ST.MF = ST.MF or dofile(dir .. "micfig_lib.lua")
@@ -10603,7 +10661,7 @@ local function draw_all(PD)
       cy = vtop + math.floor(S(PB))
       bus_ctx = false
       LABEL_W = 40
-      STRETCH = (c.kind == "strip" and ST.STRIP) or (c.kind == "master" or c.kind == "masterplain") and ST.MASTER
+      STRETCH = ((c.kind == "strip" or c.kind == "bare") and ST.STRIP) or (c.kind == "master" or c.kind == "masterplain") and ST.MASTER
                 or (c.kind == "aux" and (c.gc and c.bkind == "group" and ST.AUXG or ST.AUXFX)) or ST.COMMON
       local T0 = reaper.time_precise()
       if c.kind == "strip" then draw_strip(c.tr, c.fx); ST.sec("d_strip", T0); ST.SEC.n_strip = (ST.SEC.n_strip or 0) + 1
@@ -10615,6 +10673,7 @@ local function draw_all(PD)
         FLOW_HX = 1
         ST.cards_end()
         if not okc then error(errc, 0) end
+      elseif c.kind == "bare" then ST.draw_bare(c.tr)
       elseif c.kind == "auxret" then draw_aux_returns()
       elseif c.kind == "addtrk" then draw_addtrack(c.w)
       elseif c.kind == "master" then
@@ -10630,7 +10689,7 @@ local function draw_all(PD)
       screw(8, H_UNITS - PB - 8); screw(c.w - 8, H_UNITS - PB - 8)
     end
     c.x0, c.x1 = math.floor(x), math.floor(x + c.w * s)
-    if c.tr and (c.kind == "strip" or c.kind == "aux") and reaper.ValidatePtr2(0, c.tr, "MediaTrack*") then
+    if c.tr and (c.kind == "strip" or c.kind == "bare" or c.kind == "aux") and reaper.ValidatePtr2(0, c.tr, "MediaTrack*") then
       local sel = reaper.IsTrackSelected(c.tr)
       local act = c.tr == reaper.GetLastTouchedTrack()
       if sel or act then
@@ -10641,7 +10700,7 @@ local function draw_all(PD)
         rect(c.x0, vtop, th, H); rect(c.x1 - th, vtop, th, H)
       end
       -- bal klikk az oszlop üres részén = sáv kijelölése
-      if c.kind == "strip" then ST.strip_cols[#ST.strip_cols + 1] = { tr = c.tr, x0 = c.x0, x1 = c.x1 } end
+      if c.kind == "strip" or c.kind == "bare" then ST.strip_cols[#ST.strip_cols + 1] = { tr = c.tr, x0 = c.x0, x1 = c.x1 } end
       add_hit(c.x0, vtop, c.x1, vtop + math.floor(H_UNITS * s), { type = "colsel", tr = c.tr })
       table.insert(hits, 1, table.remove(hits))      -- a legalsó rétegbe (minden vezérlő alá)
     end
@@ -10656,7 +10715,7 @@ local function draw_all(PD)
         if not folded[reaper.GetTrackGUID(c.tr)] then
           for j = i + 1, #cols do
             local cj = cols[j]
-            if cj.kind ~= "strip" then break end
+            if cj.kind ~= "strip" and cj.kind ~= "bare" then break end
             local p, inside = reaper.GetParentTrack(cj.tr), false
             while p do if p == c.tr then inside = true break end p = reaper.GetParentTrack(p) end
             if not inside then break end
@@ -11143,7 +11202,7 @@ local function mouse()
         (reaper.GetExtState("Console", "upd_autoinst") ~= "0" and "!" or "") .. "Install new versions automatically|" .. (keyi and "Set GitHub read key…|" or "") .. "<" .. ST.rv_menu_item() ..
         "|>Restore IYLAV defaults|Install IYLAV main toolbar again (yours is backed up)…|<Apply IYLAV default view again (transport bar shown, REAPER mixer closed)" ..
         (ST.is_approver() and "||" .. ST.approve_item() .. "|Sign the helper programs (Apple Developer ID)…" or ""))
-      if ch == na0 then reaper.SetExtState("Console", "auto_arm", aa and "0" or "1", true); ch = 0
+      if ch == na0 then ST.set_auto_arm(not aa); ch = 0
       elseif ch == nl0 then dofile(dir .. "report_lib.lua").run(); ch = 0
       elseif ch == nl0 - 1 then ST.downloads(); ch = 0
       elseif nl0 > 1 and ch >= 1 and ch < nl0 - 1 then ST.set_lang(ch == 2 and "hu" or "en"); ch = 0
@@ -11966,6 +12025,7 @@ ST.loop_body = function()
   ST.card_cols(); T = ST.sec("cols", T)
   if IN and IN.pick_poll then pcall(IN.pick_poll) end
   ST.JOG.tick()
+  ST.tuner_clean()
   if ST.auto_tick then pcall(ST.auto_tick) end; T = ST.sec("auto", T)   -- AUTO on every channel: the folder buses after their channels   -- a tape / character plug-in chosen in REAPER's FX browser
   -- close preset requests whose preset has arrived (5 s after start, then every 10 minutes)
   if ST.MXP and ST.MXP.prune_t and reaper.time_precise() - ST.MXP.prune_t > (ST.MXP.prune_done and 600 or 5) then

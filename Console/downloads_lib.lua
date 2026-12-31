@@ -2,6 +2,7 @@
 -- same script as from its own window (sampler, stem separation, manual), one after the other; nothing starts without a click.
 -- Q = L.new(dir): Q.items { id, en, hu, size (bytes), note, state }, Q.start(ids), Q.step(now) -> changed, Q.stop(), Q.busy(), Q.total(ids)
 local L = {}
+L.suite = false      -- Amp Suite in the list: off until its installer is on iylavaudio.com (then true, and its lines in INFO and the guides back)
 function L.new(dir)
   local r = reaper
   local D, A = dofile(dir .. "drum_sampler_lib.lua"), dofile(dir .. "ai_lib.lua")
@@ -103,6 +104,7 @@ function L.new(dir)
         if t > 1900 then return "error", "no answer" end
       end },
   }
+  if not L.suite then for i = #Q.items, 1, -1 do if Q.items[i].id == "suite" then table.remove(Q.items, i) end end end
   if not mac then for _, it in ipairs(Q.items) do it.off = it.off or { "Works on macOS only.", "Csak macOS-en működik." } end end
   local by = {}; for _, it in ipairs(Q.items) do by[it.id] = it end
   Q.by = by
@@ -164,6 +166,7 @@ function L.why(e, hu)
   if e:find("internet") or e:find("^download") or e == "no answer" then return hu and "Nem sikerült letölteni. Ellenőrizd az internetkapcsolatot, és próbáld újra." or "The download did not work. Check the internet connection and try again." end
   if e:find("damaged") or e:find("checksum") or e:find("unpack") or e:find("incomplete") then return hu and "A fájl megsérült letöltés közben. Próbáld újra." or "The file was damaged on the way. Try again." end
   if e == "signature" then return hu and "A telepítő aláírása nem az IYLAV-é, ezért nem nyitottuk meg. Kérlek, jelezd." or "The installer is not signed by IYLAV, so it was not opened. Please report it." end
+  if e == "unavailable" then return hu and "A telepítő most nem érhető el az iylavaudio.com oldalon. Próbáld meg később." or "The installer is not available on iylavaudio.com at the moment. Try again later." end
   if e == "intel" then return hu and "Apple Silicon Mac kell hozzá." or "It needs a Mac with Apple Silicon." end
   return (hu and "Nem sikerült: " or "It did not work: ") .. e
 end

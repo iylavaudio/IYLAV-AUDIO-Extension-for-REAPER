@@ -3,6 +3,8 @@ IYLAV AUDIO – Extension for REAPER – third-party notices
 
 1) js_ReaScriptAPI (bundled binary: extensions/reaper_js_ReaScriptAPI64ARM.dylib)
    https://github.com/juliansader/ReaExtensions
+   Version 1.310, unchanged (js_ReaScriptAPI/v1.310/ there; compared byte for byte on 2026-12-31).
+   SHA-256: 484765a944ee7fe39b71db1a16b3ec8e6311c1d8f93d141720942762b4679d70
 
 MIT License
 

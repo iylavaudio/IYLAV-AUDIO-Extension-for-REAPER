@@ -105,7 +105,7 @@ local function smd_root_ok(r)
   for _, f in ipairs(SMD_PROBE) do if not reaper.file_exists(r .. "/" .. f) then return false end end
   return true
 end
-local function open_url(u) if reaper.ExecProcess then reaper.ExecProcess('/usr/bin/open "' .. u .. '"', -2) else os.execute('/usr/bin/open "' .. u .. '" &') end end
+local function open_url(u) if reaper.ExecProcess then reaper.ExecProcess('/usr/bin/open "' .. u .. '"', -2) end end
 local function sq(s) return "'" .. tostring(s):gsub("'", "'\\''") .. "'" end
 function D.import(k)
   local K = kitdef(k)

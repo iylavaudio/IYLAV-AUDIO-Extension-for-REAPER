@@ -716,6 +716,9 @@ local function apply_fx(tr, kind, preset)
   end
 end
 
+-- ReaVerbate / ReaDelay values without a preset (convert_lib.lua)
+function P.set_busfx(tr, kind, f) apply_fx(tr, kind, { fx = f }) end
+
 -- a plugin normalizált értékei (mentéshez / módosítás-figyeléshez)
 local function fx_snapshot(tr, kind)
   local fx = P.plugin(tr, kind)

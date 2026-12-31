@@ -4,7 +4,7 @@
 #   release_sign.sh prepare OUT         -> downloads the newest "main", writes version / commit / code to OUT
 #   release_sign.sh sign    OUT CODE    -> signs exactly the package shown as CODE; result in $REL/manifest.txt + .sig
 # The private key is stored so that macOS asks for your permission every time it is read. It is never sent anywhere.
-OWNER="iylavaudio"; REPO="Flow-Extension-for-Reaper"; API="https://api.github.com/repos/$OWNER/$REPO"
+OWNER="iylavaudio"; REPO="IYLAV-AUDIO-Extension-for-REAPER-dev"; API="https://api.github.com/repos/$OWNER/$REPO"
 ACCT="${USER:-$(id -un)}"; [ -n "$HOME" ] || HOME=$(eval echo ~"$(id -un)")
 REL="$HOME/Reaper/Console/release"; SERVICE="FlowExtension-ReleaseKey"
 MODE="$1"; OUT="$2"; umask 077; mkdir -p "$REL"
@@ -23,9 +23,9 @@ newkey)
 prepare)
   K=$(security find-generic-password -a "$ACCT" -s "TheFlowExtension-GitHub" -w 2>/dev/null); [ -n "$K" ] || fail "no GitHub key"
   W="$REL/work"; rm -rf "$W"; mkdir -p "$W/x" || fail "folder"
-  C=$(curl -fsSL --max-time 30 -H "Authorization: Bearer $K" -H "Accept: application/vnd.github.sha" "$API/commits/main") || fail "no answer from GitHub"
+  C=$(curl --proto =https --proto-redir =https -fsSL --max-time 30 -H "Authorization: Bearer $K" -H "Accept: application/vnd.github.sha" "$API/commits/main") || fail "no answer from GitHub"
   case "$C" in *[!0-9a-f]*|"") fail "commit" ;; esac
-  curl -fsSL --max-time 300 -H "Authorization: Bearer $K" "$API/zipball/$C" -o "$W/src.zip" || fail "download"
+  curl --proto =https --proto-redir =https -fsSL --max-time 300 -H "Authorization: Bearer $K" "$API/zipball/$C" -o "$W/src.zip" || fail "download"
   unzip -q "$W/src.zip" -d "$W/x" || fail "unzip"
   S=$(ls -d "$W"/x/*/Console 2>/dev/null | head -1); [ -f "$S/VERSION" ] || fail "incomplete package"
   [ -z "$(find "$S" ! -type f ! -type d | head -1)" ] || fail "a link in the package"

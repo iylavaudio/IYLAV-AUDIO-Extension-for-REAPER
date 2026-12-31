@@ -349,7 +349,8 @@ local function to_trash(p)
   -- másik kötet: a Finder teszi a Kukába
   local sf = (os.getenv("TMPDIR") or "/tmp/") .. "/flow_trash.applescript"
   local f = io.open(sf, "w"); if not f then return false end
-  f:write('tell application "Finder" to delete (POSIX file "' .. p:gsub('"', '\\"') .. '")\n'); f:close()
+  -- the backslash first, then the quotation mark: otherwise a name could end the text and go on as a command
+  f:write('tell application "Finder" to delete (POSIX file "' .. p:gsub('\\', '\\\\'):gsub('"', '\\"') .. '")\n'); f:close()
   local r = reaper.ExecProcess('/usr/bin/osascript "' .. sf .. '"', 20000)
   os.remove(sf)
   return r ~= nil and r:match("^%s*0") ~= nil
@@ -390,7 +391,8 @@ function P.open_template(path, new_tab)
   reaper.Main_openProject("template:" .. path)
 end
 function P.reveal(path)
-  if IS_MAC then reaper.ExecProcess('/usr/bin/open -R "' .. path .. '"', -1)
+  -- (single quotes: a quotation mark or $(…) in the name stays part of the name)
+  if IS_MAC then os.execute("/usr/bin/open -R '" .. path:gsub("'", "'\\''") .. "' &")
   elseif reaper.CF_LocateInExplorer then reaper.CF_LocateInExplorer(path) end
 end
 function P.pick_folder()

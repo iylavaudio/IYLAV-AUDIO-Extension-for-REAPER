@@ -24,7 +24,7 @@ MAJ=${VER%%.*}; NUM=$(echo "$VER" | tr -d '.')
 URL="https://www.reaper.fm/files/$MAJ.x/reaper${NUM}_universal.dmg"
 T=$(mktemp -d /tmp/flowreaper.XXXXXX) || { log "no temp dir"; exit 0; }
 log "REAPER $VER: downloading $URL"
-if ! curl -fsSL --max-time 600 "$URL" -o "$T/reaper.dmg"; then
+if ! curl --proto =https --proto-redir =https -fsSL --max-time 600 "$URL" -o "$T/reaper.dmg"; then
   log "download failed – REAPER not changed"; rm -rf "$T"; exit 0
 fi
 log "downloaded ($(du -h "$T/reaper.dmg" | awk '{print $1}')); waiting for REAPER (pid $RPID) to quit"

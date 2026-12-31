@@ -85,7 +85,7 @@ Your REAPER settings are saved first. If you change your mind, **Restore my REAP
 - **It is free,** for paid music work too. It may not be sold or passed on as part of another product. Full text: [LICENSE](LICENSE).
 - **The licence is closed,** but you may change the scripts on your own Mac for your own use. Parts by other authors keep their own licences, listed in `Console/THIRD_PARTY_NOTICES.txt` and in the INFO window.
 - **Nothing is sent from your projects.** What goes online, and when, is listed in INFO > ONLINE.
-- **It does not imitate famous hardware.** For amp or tape colour, use the plug-ins you like. Our own guitar amp, [IYLAV AUDIO – Amp Suite](https://github.com/iylavaudio/IYLAV-AUDIO-Amp-Suite), is free, too.
+- **It does not imitate famous hardware.** For amp or tape colour, use the plug-ins you like.
 - **This is version 1.0.** It has been tested on few Macs so far, so your reports count.
 
 ## Questions and problems

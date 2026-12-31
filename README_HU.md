@@ -85,7 +85,7 @@ A REAPER beállításait előbb elmenti. Ha meggondolod magad, a **Restore my RE
 - **Ingyenes,** fizetett zenei munkára is. Nem adható el, és nem adható tovább más termék részeként. A teljes szöveg: [LICENSE](LICENSE).
 - **A licenc zárt,** de a scripteket a saját Maceden, saját használatra módosíthatod. A más szerzőktől származó részek a saját licencük alatt maradnak, a listájuk a `Console/THIRD_PARTY_NOTICES.txt` fájlban és az INFO ablakban van.
 - **A projektjeidből semmit nem küld el.** Hogy mi megy az internetre és mikor, azt az INFO > ONLINE lap sorolja fel.
-- **Nem utánoz híres hardvereket.** Erősítő- vagy szalaghangzáshoz használd a kedvenc pluginjaidat. A saját gitárerősítőnk, az [IYLAV AUDIO – Amp Suite](https://github.com/iylavaudio/IYLAV-AUDIO-Amp-Suite) szintén ingyenes.
+- **Nem utánoz híres hardvereket.** Erősítő- vagy szalaghangzáshoz használd a kedvenc pluginjaidat.
 - **Ez az 1.0-s verzió.** Eddig kevés Macen próbáltuk ki, ezért minden visszajelzés számít.
 
 ## Kérdés, hiba

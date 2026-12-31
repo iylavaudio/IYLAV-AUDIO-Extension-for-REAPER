@@ -393,6 +393,7 @@ end
 local function set_named(tr, fx, pattern, value, who)
   local p = L.param(tr, fx, pattern)
   if not p then
+    if reaper.TrackFX_GetNumParams(tr, fx) <= 3 then return end      -- the empty placeholder of a plug-in that is not here: nothing to set, no window
     warn(who .. pattern, ("parameter '%s' not found in: %s"):format(pattern, who))
     return
   end

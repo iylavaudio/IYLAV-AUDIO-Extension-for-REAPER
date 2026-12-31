@@ -65,6 +65,7 @@ pcall(function()
 end)
 IN.L = L
 PR.L = L
+local CV = dofile(dir .. "convert_lib.lua").init({ L = L, G = G, M = M, A = A, PR = PR, IN = IN, dir = dir })   -- projects of older versions
 
 reaper.gmem_attach(M.GMEM)
 
@@ -1200,6 +1201,16 @@ local function fx_dump()
   dump(reaper.GetMasterTrack(0), "master")
   out:close()
 end
+-- a project saved with IYLAV's former plug-ins: changed over before the strips are looked at (convert_lib.lua)
+local function convert_old()
+  local R = CV.tick(proj_id()); if not R then return end
+  local hu = false
+  pcall(function() hu = dofile(dir .. "lang_lib.lua").lang() == "hu" end)
+  local msg = CV.message(R, hu); if msg then NT.show(msg, 25) end
+  local f = io.open((os.getenv("HOME") or "") .. "/Reaper/Console/install.log", "a")
+  if f then f:write(CV.log(R)); f:close() end
+  if R.errors[1] then error(R.errors[1], 0) end
+end
 local function loop_body()
   local now = reaper.time_precise()
   pcall(tcp_guard)          -- sávnézet-zár: az automatikus csatornasáv-beillesztés előtt
@@ -1207,6 +1218,7 @@ local function loop_body()
   local params = false
   if now - last_scan > 0.05 then
     last_scan = now; params = true
+    guard("convert", convert_old)
     auto_strips()
     pcall(instruments_realtime)
     ensure_master()

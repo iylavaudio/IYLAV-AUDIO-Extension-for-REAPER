@@ -72,6 +72,8 @@ local function setup_comp(tr, i)
   L.set_named(tr, i, "^knee", 0, G.COMP)
 end
 
+function G.setup(tr, i, key) if key == "eq" then return setup_eq(tr, i) end return setup_comp(tr, i) end      -- (convert_lib.lua)
+
 -- ReaEQ + ReaComp a panel után
 function G.build(tr, c)
   G.add_eq(tr, c)

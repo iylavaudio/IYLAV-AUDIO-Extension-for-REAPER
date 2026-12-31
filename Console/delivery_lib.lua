@@ -433,10 +433,12 @@ function D.measure(a, b, warm)
   if not I then return nil, why end
   return I, TP, part
 end
+-- the folder name comes from the project, maybe from somebody else: in single quotes the shell runs nothing in it
+local function sq(s) return "'" .. tostring(s):gsub("'", "'\\''") .. "'" end
 function D.open_folder(dir)
   reaper.RecursiveCreateDirectory(dir, 0)
   if reaper.CF_ShellExecute then reaper.CF_ShellExecute(dir)
-  else os.execute((reaper.GetOS():find("Win") and 'start "" "' or 'open "') .. dir .. '"') end
+  else os.execute("/usr/bin/open " .. sq(dir)) end
 end
 
 -- the menu (gfx.showmenu must be passed in)
@@ -456,8 +458,7 @@ function D.menu(showmenu, check)
   if reaper.CountTracks(0) == 0 then reaper.MB("The project is empty.", "IYLAV – Delivery", 0); return end
   local dir, name = D.out_dir()
   if id == "open" then
-    if reaper.CF_ShellExecute then reaper.CF_ShellExecute(dir)
-    else os.execute((reaper.GetOS():find("Win") and 'start "" "' or 'open "') .. dir .. '"') end
+    D.open_folder(dir)
     return
   end
   local proj = reaper.EnumProjects(-1)

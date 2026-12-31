@@ -56,6 +56,9 @@ T.LINES = {
   ["On: hover over anything in the Console to see what it does."] = "Bekapcsolva: vidd az egeret bármire a Console-ban, és megmutatja, mire való.",
   ["Learn cards: mixing cheat sheet, mics, effects and instruments, outboards, glossary, mixing and musician styles."] = "Tanulókártyák: keverési puska, mikrofonok, effektek és hangszerek, hardverek, szójegyzék, keverési és előadói stílusok.",
   ["Metronome on / off."] = "Metronóm be / ki.",
+  ["Lit: the track you select is ready to record by itself."] = "Világít: a kijelölt sáv magától felvételre kész.",
+  ["Off: only a track whose REC key you press."] = "Nem világít: csak az a sáv, amelyiknek megnyomod a REC gombját.",
+  ["Puts the channel strip back on this track."] = "Visszateszi a csatornacsíkot erre a sávra.",
   ["Save the project (lit = unsaved changes)."] = "A projekt mentése (világít = van mentetlen változás).",
   ["Chromatic tuner on the selected track's input."] = "Kromatikus hangoló a kijelölt sáv bemenetén.",
   ["IYLAV AGENT (Cmd+K)"] = "IYLAV AGENT (Cmd+K)",
@@ -201,6 +204,8 @@ T.FRAG = {
 
 -- menüpontok (a Console menüi és az eszközök menüi); kulcs = az angol menüpont jelölők (! # < >) nélkül
 T.MENU = {
+  ["Guitar / bass track   (you hear yourself at once)"] = "Gitár- / basszussáv   (azonnal hallod magad)",
+  ["Mono audio track   (vocal, one mic – press MON to hear it)"] = "Mono hangsáv   (ének, egy mikrofon – a MON gombbal hallod)",
   ["Click while recording"] = "Klikk felvétel közben",
   ["Click in playback"] = "Klikk lejátszás közben",
   ["Count-in: off"] = "Beszámolás: ki",
@@ -540,6 +545,8 @@ T.MB_FRAG = {
   { "Yes = update now      No = later      Cancel = skip this version", "Igen = frissítés most      Nem = később      Mégse = ezt a verziót kihagyom" },
   { "Restart REAPER now to finish the update?", "Újraindítod most a REAPER-t a frissítés befejezéséhez?" },
   { "Updated to ", "Frissítve erre: " }, { "The update failed (", "A frissítés nem sikerült (" },
+  { " was NOT installed: IYLAV's key file is missing here, so the signature cannot be checked.\nPlease install IYLAV again from its page. Your projects and settings stay.",
+    " NEM települt: az IYLAV kulcsfájlja itt hiányzik, ezért az aláírás nem ellenőrizhető.\nTelepítsd újra az IYLAV-ot az oldaláról. A projektjeid és a beállításaid megmaradnak." },
   { "(MIX PRESETS shows the new items – no restart needed.)", "(A MIX PRESETS mutatja az újakat – nem kell újraindítás.)" },
 }
 T.LINES["New projects start with every module off – an empty sheet."] = "Új projektben minden modul ki van kapcsolva – üres lappal indulsz."

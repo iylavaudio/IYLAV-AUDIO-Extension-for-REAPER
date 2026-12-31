@@ -265,6 +265,9 @@ function U.tick()
         if e:match("^signature") or e:match("^older version") then
           S.unsigned = S.want
           info("Update " .. tostring(S.want) .. " was NOT installed: it is not signed by IYLAV's developer (" .. e .. ").\nNothing was changed. Please tell the person who gave you IYLAV.")
+        elseif e == "release key missing" then
+          S.unsigned = S.want
+          info("Update " .. tostring(S.want) .. " was NOT installed: IYLAV's key file is missing here, so the signature cannot be checked.\nPlease install IYLAV again from its page. Your projects and settings stay.")
         else info("The update failed (" .. e .. ").") end
       end
     elseif now - S.t0 > 400 then

@@ -5,7 +5,7 @@
 # Source: the "drumkit" branch of the public repository (DRSKit.tar.xz in parts below 100 MB + manifest.txt with its
 # SHA-256), without a key. If it cannot be read there: the private workshop, with the read key in the macOS Keychain (if any).
 OWNER="iylavaudio"
-REPO="Flow-Extension-for-Reaper"
+REPO="IYLAV-AUDIO-Extension-for-REAPER-dev"
 SERVICE="TheFlowExtension-GitHub"
 ACCT="${USER:-$(id -un)}"
 API="https://api.github.com/repos/$OWNER/$REPO"
@@ -35,8 +35,8 @@ T=$(mktemp -d /tmp/flowkit.XXXXXX) || kfail "tempdir"
 trap 'rm -rf "$T"; rm -f "$KD/downloading_$KIT.txt"' EXIT
 echo "folder=$T" >> "$KD/downloading_$KIT.txt"      # (IYLAV - Downloads shows from it how much has arrived)
 raw() {
-  curl -fsSL --max-time "$3" "$RAWP/$KB/$1" -o "$2" && return 0
-  [ -n "$K" ] && curl -fsSL --max-time "$3" -H "Authorization: Bearer $K" -H "Accept: application/vnd.github.raw" "$API/contents/$1?ref=$KB" -o "$2"
+  curl --proto =https --proto-redir =https -fsSL --max-time "$3" "$RAWP/$KB/$1" -o "$2" && return 0
+  [ -n "$K" ] && curl --proto =https --proto-redir =https -fsSL --max-time "$3" -H "Authorization: Bearer $K" -H "Accept: application/vnd.github.raw" "$API/contents/$1?ref=$KB" -o "$2"
 }
 raw manifest.txt "$T/manifest.txt" 30 || kfail "the download page does not answer – check the internet connection"
 SHA=$(sed -n 's/^sha256=//p' "$T/manifest.txt" | tr -d ' \r\n')

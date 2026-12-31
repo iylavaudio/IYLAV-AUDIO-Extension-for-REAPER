@@ -1,4 +1,4 @@
--- IYLAV - Downloads: sample sets, IYLAV AUDIO – Amp Suite, the REAPER User Guide and the stem separation model in one list – tick what you need, or
+-- IYLAV - Downloads: sample sets, the REAPER User Guide and the stem separation model in one list – tick what you need, or
 -- take everything. The work is in downloads_lib.lua. Opened once after the first installation, later from the Console menu.
 local dir = debug.getinfo(1, "S").source:match("^@(.*[\\/])") or ""
 local W, L = dofile(dir .. "win_lib.lua"), dofile(dir .. "downloads_lib.lua")

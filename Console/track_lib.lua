@@ -99,11 +99,20 @@ function TK.input_label(tr)
   return "MIDI " .. (d.ch == 0 and "ALL" or ("CH" .. d.ch)), "MIDI input: " .. devname .. ", " .. chs
 end
 
+-- A new audio track starts without monitoring: a microphone near the speakers would howl. Guitar and bass tracks are heard at once
+-- (they are played through an amp plug-in); the name decides, or the menu entry.
+local function plays_live(name)
+  local l = " " .. name:lower() .. " "
+  if l:find("drum") or l:find("dob") or l:find("mic") or l:find("mik") or l:find("acoustic") or l:find("akuszt") then return false end
+  return l:find("guitar") ~= nil or l:find("gitar") ~= nil or l:find("gitár", 1, true) ~= nil or l:find("gitÁr", 1, true) ~= nil or l:find("%f[%a]gtr%f[%A]") ~= nil or l:find("%f[%a]bass%f[%A]") ~= nil or l:find("basszus") ~= nil
+end
+TK.plays_live = plays_live
+
 local function set_input(tr, v, midi)
   reaper.Undo_BeginBlock()
   reaper.SetMediaTrackInfo_Value(tr, "I_RECINPUT", v)
   if v >= 0 then
-    if reaper.GetMediaTrackInfo_Value(tr, "I_RECMON") < 1 then reaper.SetMediaTrackInfo_Value(tr, "I_RECMON", 1) end
+    if reaper.GetMediaTrackInfo_Value(tr, "I_RECMON") < 1 and (midi or plays_live(select(2, reaper.GetTrackName(tr)))) then reaper.SetMediaTrackInfo_Value(tr, "I_RECMON", 1) end
     if midi then reaper.SetMediaTrackInfo_Value(tr, "I_RECMODE", 0) end      -- record: input
   end
   reaper.Undo_EndBlock("Console: set track input", -1)
@@ -251,14 +260,14 @@ function TK.next_input(stereo)
   for i = reaper.CountTracks(0) - 1, 0, -1 do if c then break end; c = of(reaper.GetTrack(0, i)) end
   return c or 0
 end
-function TK.add_audio(stereo, input_idx)
-  local def = (stereo and "Stereo " or "Mono ") .. (count_named(stereo and "Stereo" or "Mono") + 1)
-  local name = ask_name(def, stereo and "stereo audio" or "mono audio")
+function TK.add_audio(stereo, input_idx, live)
+  local kind = live and "Guitar" or stereo and "Stereo" or "Mono"
+  local name = ask_name(kind .. " " .. (count_named(kind) + 1), live and "guitar / bass" or stereo and "stereo audio" or "mono audio")
   if not name then return end
   reaper.Undo_BeginBlock(); reaper.PreventUIRefresh(1)
   local tr = new_track(name)
   reaper.SetMediaTrackInfo_Value(tr, "I_RECINPUT", (stereo and 1024 or 0) + (input_idx or 0))
-  reaper.SetMediaTrackInfo_Value(tr, "I_RECMON", 1)
+  reaper.SetMediaTrackInfo_Value(tr, "I_RECMON", (live or plays_live(name)) and 1 or 0)
   reaper.SetMediaTrackInfo_Value(tr, "I_RECMODE", 0)
   reaper.PreventUIRefresh(-1); reaper.Undo_EndBlock("Console: add " .. (stereo and "stereo" or "mono") .. " audio track", -1)
   reaper.TrackList_AdjustWindows(false)
@@ -589,7 +598,8 @@ function TK.add_tree()
   if #list == 0 then gtr_list[1] = { label = "No instruments found", off = true } end
   return {
     { label = "ADD TRACK – what kind?", off = true }, { sep = true },
-    { label = "Mono audio track   (vocal, guitar, bass, one mic)", fn = function() TK.add_audio(false, TK.next_input(false)) end },
+    { label = "Guitar / bass track   (you hear yourself at once)", fn = function() TK.add_audio(false, TK.next_input(false), true) end },
+    { label = "Mono audio track   (vocal, one mic – press MON to hear it)", fn = function() TK.add_audio(false, TK.next_input(false)) end },
     { label = "Stereo audio track   (a mixer or outboard gear, L / R)", fn = function() TK.add_audio(true, TK.next_input(true)) end },
     { label = "Guitar → bass   (sounds one octave lower after recording)", fn = function() TK.add_guitar_bass(TK.next_input(false)) end },
     { sep = true },

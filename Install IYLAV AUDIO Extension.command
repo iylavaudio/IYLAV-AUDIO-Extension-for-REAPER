@@ -42,6 +42,9 @@ if pgrep -xiq reaper; then
 fi
 
 DEST="$RES/Scripts/Console"
+# a private folder of its own for temporary files (in /tmp another user of this Mac could place a link under a known name)
+TD=$(mktemp -d "${TMPDIR:-/tmp}/iylav.XXXXXX") || { echo "No temporary folder – installation cancelled."; read -r -p "Press Enter to close… " _; exit 1; }
+trap 'rm -rf "$TD"' EXIT
 # The first installation: REAPER's settings are saved, and the user says whether IYLAV may set REAPER up (setup_lib.lua).
 CHOICE="$RES/Data/TheFlow/setup_choice.txt"; SETUP=all
 [ -f "$CHOICE" ] && SETUP=$(tr -cd 'a-z' < "$CHOICE")
@@ -106,7 +109,7 @@ VK="$HERE/Console/extras/reaper-vkbmap.txt"
 # virtual MIDI keyboard: follows the macOS keyboard (Hungarian → Hungarian Mac map, anything else → REAPER's English default)
 KL=$(/usr/bin/defaults read com.apple.HIToolbox AppleCurrentKeyboardLayoutInputSourceID 2>/dev/null)
 case "$KL" in
-  *keylayout.Hungarian-QWERTY) sed -e 's/^Y /@@ /' -e 's/^Z /Y /' -e 's/^@@ /Z /' "$VK" > /tmp/flow_vkb.txt; VKF=/tmp/flow_vkb.txt ;;
+  *keylayout.Hungarian-QWERTY) sed -e 's/^Y /@@ /' -e 's/^Z /Y /' -e 's/^@@ /Z /' "$VK" > "$TD/flow_vkb.txt"; VKF="$TD/flow_vkb.txt" ;;
   *keylayout.Hungarian) VKF="$VK" ;;
   *) VKF="" ;;
 esac
@@ -133,15 +136,15 @@ T32=$(awk '/^\[/{s=($0=="[Floating toolbar 32]")} s && /^item_/{n++} END{print n
 if [ "$SETUP" != own ] && [ "${T32:-0}" = "0" ] && [ -f "$INI" ] && ! grep -q '^toolbar:main=' "$INI"; then
   if ! grep -qF "[Floating toolbar 32]" "$MENU" 2>/dev/null; then
     touch "$MENU"
-    printf '[Floating toolbar 32]\ncustomized=1\n\n' | cat - "$MENU" 2>/dev/null > /tmp/flow_menu.ini && cp -f /tmp/flow_menu.ini "$MENU"
+    printf '[Floating toolbar 32]\ncustomized=1\n\n' | cat - "$MENU" 2>/dev/null > "$TD/flow_menu.ini" && cp -f "$TD/flow_menu.ini" "$MENU"
   fi
-  awk '{print} $0=="[REAPER]" && !d {print "toolbar:main=43"; d=1}' "$INI" > /tmp/flow_reaper.ini && cp -f /tmp/flow_reaper.ini "$INI"
+  awk '{print} $0=="[REAPER]" && !d {print "toolbar:main=43"; d=1}' "$INI" > "$TD/flow_reaper.ini" && cp -f "$TD/flow_reaper.ini" "$INI"
   echo "✓ Toolbar: IYLAV toolbar at the top of the window, nothing above the track panels"
 fi
 
 # track panel width: narrower track panels, more room for the timeline (IYLAV default, only on a new setup)
 if [ "$SETUP" != own ] && [ -f "$INI" ] && ! grep -q '^leftpanewid=' "$INI"; then
-  awk '{print} $0=="[REAPER]" && !d {print "leftpanewid=279"; d=1}' "$INI" > /tmp/flow_reaper.ini && cp -f /tmp/flow_reaper.ini "$INI"
+  awk '{print} $0=="[REAPER]" && !d {print "leftpanewid=279"; d=1}' "$INI" > "$TD/flow_reaper.ini" && cp -f "$TD/flow_reaper.ini" "$INI"
   echo "✓ Track panels: IYLAV width (more room for the timeline)"
 fi
 
