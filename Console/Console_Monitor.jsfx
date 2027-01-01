@@ -186,6 +186,7 @@ abs(gt - gsm) < 0.00001 ? ( gsm = gt; );      // arrives exactly: with everythin
 spl0 = xL * gsm; spl1 = xR * gsm;
 
 @gfx 640 496
+function hl(en, hu) ( gmem[900011] >= 1 ? hu : en; );      // the language of the Console
 // IYLAV's face
 function mg_set(i, v) ( slider(i) = v; slider_automate(slider(i)); sliderchange(slider(i)); );
 function mg_over(x, y, w, h) ( fui_mx >= x && fui_mx <= x + w && fui_my >= y && fui_my <= y + h; );
@@ -215,7 +216,7 @@ function mg_pol(x, y, bit, s) local(on) ( on = (pol & bit) != 0;
   mg_over(x, y, 76, 26) && fui_click ? ( mg_set(17, on ? pol - bit : pol + bit); fui_click = 0; ); mg_over(x, y, 76, 26); );
 
 fui_begin(640, 496);
-fui_title("Console Monitor", "only what you hear, never the rendered mix");
+fui_title("Console Monitor", hl("only what you hear, never the rendered mix", "csak amit hallasz, a kész mixbe nem kerül bele"));
 fui_card(14, 40, 612, 130, "BANDS");
 mg_band(1, "SUB", e1, 20, xo1); mg_band(2, "LOW", e2, xo1, xo2); mg_band(3, "MID", e3, xo2, xo3); mg_band(4, "HI-MID", e4, xo3, xo4); mg_band(5, "HIGH", e5, xo4, 20000);
 fui_button(546, 44, 68, 20, 0, "CLEAR") ? ( mg_i = 6; loop(10, mg_set(mg_i, 0); mg_i += 1; ); );

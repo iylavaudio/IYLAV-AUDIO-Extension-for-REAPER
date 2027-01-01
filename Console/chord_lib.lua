@@ -284,6 +284,7 @@ end
 -- kiírt név, pl. "D flat major" – a súgóbuborékhoz
 local function root_words(p)
   local n = pname(p)
+  if C.hu and C.hu() then return #n > 1 and n .. " (" .. (use_sharps() and FLAT or SHARP)[p % 12 + 1] .. ")" or n end
   local w = n:gsub("b$", " flat"):gsub("#$", " sharp")
   if #n > 1 then
     local o = (use_sharps() and FLAT or SHARP)[p % 12 + 1]
@@ -298,6 +299,17 @@ local function ord(n)
   local u = n % 10
   return n .. (u == 1 and "st" or u == 2 and "nd" or u == 3 and "rd" or "th")
 end
+-- the same words in Hungarian ("moll 7", "dúr", "domináns 9")
+local function hu_words(s)
+  if s:find("^power chord") then return "power chord (alaphang + kvint)" end
+  if s:find("^half%-dim") then return "félszűkített szeptim (m7b5)" end
+  if s == "major with flat 5th" then return "dúr, leszállított kvinttel" end
+  s = s:gsub("minor%-major", "moll-dúr"):gsub("major", "dúr"):gsub("minor", "moll"):gsub("dominant", "domináns")
+    :gsub("diminished", "szűkített"):gsub("^dim ", "szűkített "):gsub("augmented", "bővített"):gsub("perfect", "tiszta"):gsub("suspended", "sus")
+    :gsub("without (%w+)", "%1 nélkül"):gsub("flat ", "b"):gsub("sharp ", "#"):gsub("(%d+)[snrt][tdh]", "%1"):gsub("octave", "oktáv")
+  return s
+end
+local function is_hu() return C.hu ~= nil and C.hu() end
 function C.quality_words(key)
   local e = N[key] and N[key].expanded or ""
   if key == "1 8" then return "power chord (root + 5th)" end
@@ -346,13 +358,17 @@ function C.roman(ch, k)
 end
 function C.long_name(ch)
   if not ch then return "" end
-  if ch.key == "1" then return root_words(ch.root) .. " " .. (ch.root // 12 - 1) .. " (single note)" end
-  local s = root_words(ch.root) .. " " .. C.quality_words(ch.key)
-  if ch.inv then s = s .. ", " .. pname(ch.inv) .. " in the bass" end
+  if ch.key == "1" then return root_words(ch.root) .. " " .. (ch.root // 12 - 1) .. (is_hu() and " (egy hang)" or " (single note)") end
+  local s = root_words(ch.root) .. " " .. (is_hu() and hu_words(C.quality_words(ch.key)) or C.quality_words(ch.key))
+  if ch.inv then s = s .. (is_hu() and ", basszus: " .. pname(ch.inv) or ", " .. pname(ch.inv) .. " in the bass") end
   local t = {}
   for _, p in ipairs(C.tones(ch)) do t[#t + 1] = pname(p) end
-  s = s .. "\nNotes: " .. table.concat(t, " ")
   local r = C.roman(ch)
+  if is_hu() then
+    local kn = C.key_name():gsub(" minor", "-moll"):gsub(" major", "-dúr")
+    return s .. "\nHangok: " .. table.concat(t, " ") .. "\nHangnem: " .. kn .. "  ·  " .. (r or "nem a hangnem része")
+  end
+  s = s .. "\nNotes: " .. table.concat(t, " ")
   s = s .. "\nKey: " .. C.key_name() .. (r and ("  ·  " .. r) or "  ·  outside the key")
   return s
 end
@@ -705,6 +721,9 @@ end
 -- scriptjét követi (MIT).
 local MB = {}
 C.MB = MB
+local okl, LG = pcall(dofile, (debug.getinfo(1, "S").source:match("^@(.*[\\/])") or "") .. "lang_lib.lua")
+function C.hu() return okl and LG and LG.hu() or false end
+function C.L(t) return okl and LG and LG.t(t) or t end          -- Hungarian (msg_hu.lua)
 local OSN = (reaper.GetOS and reaper.GetOS()) or ""
 local IS_WIN, IS_MAC = OSN:match("Win"), (OSN:match("OSX") or OSN:match("mac"))
 local function geom()
@@ -755,6 +774,7 @@ local function tip_hide()
 end
 local function tip(t, x, y)
   if not t or t == "" then if MB.tip or MB.tbm then tip_hide() end return end
+  t = C.L(t)
   local wnd = MB.view
   if not wnd then return end
   if not x then x, y = reaper.GetMousePosition(); x, y = x + 14, y + 18 end

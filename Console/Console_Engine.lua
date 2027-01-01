@@ -49,10 +49,7 @@ end
 local TR = dofile(dir .. "trainer_lib.lua")
 do -- Hungarian message boxes when the user chose HU
   local ok, LG = pcall(dofile, dir .. "lang_lib.lua")
-  if ok and LG and LG.trmb then
-    local _mb = reaper.MB
-    reaper.MB = function(m, t, k) if LG.lang() == "hu" then m = LG.trmb(m) end return _mb(m, t, k) end
-  end
+  if ok and LG and LG.hook_dialogs then LG.hook_dialogs() end
 end
 local UPD = dofile(dir .. "updater_lib.lua")   -- frissítés a GitHubról
 UPD.notice = NT.show
@@ -279,6 +276,7 @@ local function do_track(tr)
     -- opened: what was set in the plug-ins' own windows stays (the panel takes it over)
     pcall(L.sync_strip_rea, tr, c, v)
     L.apply(tr, v, nil)
+    A.pull(tr, c, v)             -- an existing send keeps its level, the knob follows; a missing one is made
     A.sync(tr, v, nil)
   else
     local changed, any = {}, false
@@ -300,6 +298,7 @@ local function do_track(tr)
     if not any and tnow - OWNBACK_T[key] > (own and 0.05 or 0.5) then
       OWNBACK_T[key] = tnow
       pcall(L.sync_strip_rea, tr, c, v)          -- edits in the plug-ins' own windows → the panel
+      A.pull(tr, c, v, true)                     -- send levels set in REAPER's or the Routing window, too; deleted sends
     end
   end
   cache[key] = v
@@ -1134,7 +1133,10 @@ local function guard(name, f, ...)
 end
 -- diagnosis (1.101.340): ~/Reaper/Console/fx_dump_request.txt → fx_dump.txt: every plug-in of the selected track and the
 -- master (containers included) with on / off, offline, input / output pins and every parameter's shown value
+local fxd_t = 0
 local function fx_dump()
+  local now = reaper.time_precise(); if now - fxd_t < 1 then return end
+  fxd_t = now
   local home = os.getenv("HOME") or ""
   local rq = home .. "/Reaper/Console/fx_dump_request.txt"
   local f0 = io.open(rq, "r"); if not f0 then return end
@@ -1156,7 +1158,7 @@ local function fx_dump()
       local okl, v = reaper.TrackFX_GetNamedConfigParm(tr, fx, k)
       if okl and v and v ~= "" and v ~= "0" then out:write(string.format("%s   latency %s = %s\n", string.rep("  ", depth), k, v)) end
     end
-    local okg, grs = reaper.TrackFX_GetNamedConfigParm(tr, fx, "GainReduction_dB")   -- ReaComp / ReaXcomp report it here
+    local okg, grs = reaper.TrackFX_GetNamedConfigParm(tr, fx, "GainReduction_dB")   -- ReaComp / ReaLimit report it here
     if okg and grs and grs ~= "" then out:write(string.format("%s   gain reduction (host) %s dB\n", string.rep("  ", depth), grs)) end
     for pin = 0, math.max(ins, outs) - 1 do
       local li, hi = reaper.TrackFX_GetPinMappings(tr, fx, 0, pin)
@@ -1211,6 +1213,25 @@ local function convert_old()
   if f then f:write(CV.log(R)); f:close() end
   if R.errors[1] then error(R.errors[1], 0) end
 end
+-- several new tracks at once (window "IYLAV - New tracks", TK.request_rows in track_lib.lua): tracks, strips and colours in one undo step
+local function add_rows()
+  local s = reaper.GetExtState("Console", "add_rows")
+  if s == "" then return end
+  reaper.DeleteExtState("Console", "add_rows", false)
+  TK_E = TK_E or dofile(dir .. "track_lib.lua")
+  local n, failed = 0, {}
+  reaper.Undo_BeginBlock(); reaper.PreventUIRefresh(1)
+  local ok, err = xpcall(function()
+    local list, bad = TK_E.add_rows(TK_E.unpack_rows(s))
+    n, failed = #list, bad
+    auto_strips()
+    for _, tr in ipairs(list) do do_track(tr) end
+    if AUTO_NAMES then auto_names() end
+  end, debug.traceback)
+  reaper.PreventUIRefresh(-1); reaper.Undo_EndBlock("Console: add " .. n .. " tracks", -1)
+  if not ok then error(err, 0) end
+  TK_E.tell_failed(failed)
+end
 local function loop_body()
   local now = reaper.time_precise()
   pcall(tcp_guard)          -- sávnézet-zár: az automatikus csatornasáv-beillesztés előtt
@@ -1219,6 +1240,7 @@ local function loop_body()
   if now - last_scan > 0.05 then
     last_scan = now; params = true
     guard("convert", convert_old)
+    guard("add_rows", add_rows)
     auto_strips()
     pcall(instruments_realtime)
     ensure_master()

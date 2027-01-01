@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1 – 2027-01-01
+- **AUX sends keep their level:** a send set in REAPER's own routing window or mixer shows on the strip and stays when the project is opened again. Until now the Console put its old level back.
+- **Routing window** in IYLAV's look, opened by the AUX SENDS title: every send, receive and hardware output of the track in one place.
+- **Several tracks at once:** + TRACK > Several tracks at once… adds up to 64 of a kind in one step, with numbered names and the inputs one after the other.
+- **Only measured values:** where nothing was measured yet, the Console, the REFERENCE window and the Analyzer show "–" instead of a figure.
+- **One language at a time:** in the Hungarian interface windows, menus and messages are Hungarian throughout. The knobs of the strips, the master and the plug-ins stay English.
+- **Analyzer** in the same look as the other windows.
+- **Console in line:** switches, fader scales and keys stand in straight columns.
+- **LIMITER and DE-ESS titles** always open their window.
+- **Less load** from the tuner, the meters and the channel strips, with the same results.
+
 ## 1.0.1 – 2026-12-31
 - **Projects from versions before 1.0** open with REAPER's plug-ins in the strips and your saved settings; what has no successor is named, and the old project file is copied first.
 - **A channel stays in the Console when its strip plug-in is deleted**, with a key that puts the strip back.

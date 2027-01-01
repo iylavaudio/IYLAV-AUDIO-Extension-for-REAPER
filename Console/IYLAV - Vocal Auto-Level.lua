@@ -53,7 +53,7 @@ end
 local function measure()
   local voc, mus, sel = {}, {}, {}
   for i = 0, reaper.CountSelectedTracks(0) - 1 do local tr = reaper.GetSelectedTrack(0, i); sel[tr] = true; if has_audio(tr) then voc[#voc + 1] = tr end end
-  if #voc == 0 then ERR = H("Select the vocal track (or several) with a recording on it, then press MEASURE.", "Jelöld ki az énekesávot (vagy többet), amelyen felvétel van, aztán nyomd meg a MEASURE gombot.") return end
+  if #voc == 0 then ERR = H("Select the vocal track (or several) with a recording on it, then press MEASURE.", "Jelöld ki az énekesávot (vagy többet), amelyen felvétel van, aztán nyomd meg a MÉRÉS gombot.") return end
   for i = 0, reaper.CountTracks(0) - 1 do
     local tr = reaper.GetTrack(0, i)
     if not sel[tr] and reaper.GetMediaTrackInfo_Value(tr, "B_MUTE") == 0 and has_audio(tr) then mus[#mus + 1] = tr end
@@ -67,13 +67,13 @@ local function measure()
   local function step(f)
     JOB.f = (k + f) / n
     coroutine.yield()
-    if reaper.EnumProjects(-1, "") ~= proj then ERR = H("The project was changed. Press MEASURE.", "Másik projekt lett aktív. Nyomd meg a MEASURE gombot."); return false end
+    if reaper.EnumProjects(-1, "") ~= proj then ERR = H("The project was changed. Press MEASURE.", "Másik projekt lett aktív. Nyomd meg a MÉRÉS gombot."); return false end
     return true
   end
   local r = { NF = NF, len = len, voc = {}, nmus = #mus, proj = proj }
   local music = {}
   for _, tr in ipairs(mus) do
-    if not reaper.ValidatePtr2(0, tr, "MediaTrack*") then ERR = H("A track was deleted meanwhile. Press MEASURE.", "Közben törlődött egy sáv. Nyomd meg a MEASURE gombot.") return end
+    if not reaper.ValidatePtr2(0, tr, "MediaTrack*") then ERR = H("A track was deleted meanwhile. Press MEASURE.", "Közben törlődött egy sáv. Nyomd meg a MÉRÉS gombot.") return end
     local v = reaper.GetMediaTrackInfo_Value(tr, "D_VOL")
     if not track_ms(tr, v * v, music, len, step) then return end
     k = k + 1
@@ -86,7 +86,7 @@ local function measure()
     r.mdb[i] = sm
   end
   for _, tr in ipairs(voc) do
-    if not reaper.ValidatePtr2(0, tr, "MediaTrack*") then ERR = H("A track was deleted meanwhile. Press MEASURE.", "Közben törlődött egy sáv. Nyomd meg a MEASURE gombot.") return end
+    if not reaper.ValidatePtr2(0, tr, "MediaTrack*") then ERR = H("A track was deleted meanwhile. Press MEASURE.", "Közben törlődött egy sáv. Nyomd meg a MÉRÉS gombot.") return end
     local ms, d = {}, {}
     if not track_ms(tr, 1, ms, len, step) then return end
     for i = 1, NF do d[i] = db(ms[i] or 0) end
@@ -250,7 +250,7 @@ local function graph(U)
     local _, _, _, pr = U.mouse()
     if pr then reaper.SetEditCurPos(math.max(0, (m - GX) / GW * R.len), true, true) end
     U.tip(GX, GY, GW, GH + 6 + G2, { H("PREVIEW", "ELŐNÉZET"), H("Dark red = the vocal (brighter where it sings), yellow = the music, bright red = the volume ride that APPLY writes. Click = the cursor goes there.",
-      "Sötétvörös = az ének (világosabb, ahol énekel), sárga = a zene, élénkvörös = a hangerőgörbe, amelyet az APPLY beír. Kattintás = oda ugrik a kurzor.") })
+      "Sötétvörös = az ének (világosabb, ahol énekel), sárga = a zene, élénkvörös = a hangerőgörbe, amelyet az ALKALMAZ beír. Kattintás = oda ugrik a kurzor.") })
   end
 end
 local function set(k, v) P[k] = v; save(); MSG = nil; calc = nil end
@@ -262,21 +262,21 @@ local function draw(U)
     tip = { "RANGE", H("How much the ride may turn the vocal up or down at most. 4 – 6 dB is natural, 8 – 10 dB for a very uneven take.", "Legfeljebb ennyivel emelheti vagy halkíthatja az éneket. 4 – 6 dB természetes, 8 – 10 dB nagyon egyenetlen felvételhez.") } }, 80, y + 52, 32)
   local own = R and R.voc[show] and R.voc[show].own
   local shown = P.bal or own or 0
-  U.knob({ id = "bal", label = "BALANCE", v = math.max(-20, math.min(20, shown)), lo = -20, hi = 20, def = nil, step = 0.5, show = function() return P.bal and string.format("%+.1f dB", P.bal) or "KEEP" end,
+  U.knob({ id = "bal", label = "BALANCE", v = math.max(-20, math.min(20, shown)), lo = -20, hi = 20, def = nil, step = 0.5, show = function() return P.bal and string.format("%+.1f dB", P.bal) or H("KEEP", "MARAD") end,
     set = function(v) set("bal", v) end, dead = not R,
     tip = { "BALANCE", H("How far the vocal stands above the music. KEEP = as it is on average now, only the ups and downs are evened out. Double-click = KEEP.",
-      "Mennyivel szóljon az ének a zene fölött. KEEP = átlagban ahogy most, csak az egyenetlenséget simítja. Dupla kattintás = KEEP."),
+      "Mennyivel szóljon az ének a zene fölött. MARAD = átlagban ahogy most, csak az egyenetlenséget simítja. Dupla kattintás = MARAD."),
       own and string.format(H("Now: %+.1f dB on average (before the plug-ins and the vocal's fader).", "Most: átlagban %+.1f dB (a pluginek és az ének faderje előtt mérve)."), own) or nil } }, 220, y + 52, 32)
-  U.title("SPEED", 320, y, 230)
-  local s = U.choice(320, y + 34, 230, 30, { { 1, "SLOW" }, { 2, "MEDIUM" }, { 3, "FAST" } }, P.speed, { "SPEED",
-    H("How quickly the ride follows. SLOW = whole lines, MEDIUM = words, FAST = syllables (can sound nervous).", "Milyen gyorsan követi az éneket. SLOW = sorok, MEDIUM = szavak, FAST = szótagok (nyugtalanul szólhat).") })
+  U.title(H("SPEED", "SEBESSÉG"), 320, y, 230)
+  local s = U.choice(320, y + 34, 230, 30, { { 1, H("SLOW", "LASSÚ") }, { 2, H("MEDIUM", "KÖZEPES") }, { 3, H("FAST", "GYORS") } }, P.speed, { H("SPEED", "SEBESSÉG"),
+    H("How quickly the ride follows. SLOW = whole lines, MEDIUM = words, FAST = syllables (can sound nervous).", "Milyen gyorsan követi az éneket. LASSÚ = sorok, KÖZEPES = szavak, GYORS = szótagok (nyugtalanul szólhat).") })
   if s then set("speed", s) end
-  if U.key(320, y + 74, 230, 30, "TIME SELECTION ONLY", P.ts, { "TIME SELECTION ONLY",
+  if U.key(320, y + 74, 230, 30, H("TIME SELECTION ONLY", "CSAK AZ IDŐKIJELÖLÉS"), P.ts, { H("TIME SELECTION ONLY", "CSAK AZ IDŐKIJELÖLÉS"),
     H("Lit = only the selected part is written, the rest of the envelope stays. Without a time selection the whole song is taken.", "Világít = csak a kijelölt rész íródik be, a görbe többi része marad. Időkijelölés nélkül az egész dalt veszi.") }) then set("ts", not P.ts) end
-  if U.key(590, y, 140, 30, "MEASURE", false, { "MEASURE", H("Measures again: after another vocal track was selected, or the music, its faders or mutes were changed.", "Újra mér: ha másik énekesávot jelöltél ki, vagy a zene, a faderei vagy a némításai változtak.") }, JOB ~= nil) then W.after = start end
-  if U.key(740, y, 140, 30, "REMOVE", false, { "REMOVE", H("Sets the Trim Volume envelope of the vocal back to 0 dB (in the time selection only, when that key is lit).", "0 dB-re állítja vissza az ének Trim Volume görbéjét (csak az időkijelölésben, ha az a gomb világít).") }, not R) then write(true) end
-  if U.key(590, y + 40, 290, 64, "APPLY", R ~= nil, { "APPLY", H("Writes the volume ride (bright red) into the vocal's Trim Volume envelope. Your fader and its automation stay free. One undo step; APPLY again replaces it.",
-    "Beírja a hangerőgörbét (élénkvörös) az ének Trim Volume automatizálásába. A fader és a saját automatizálása szabad marad. Egy visszavonási lépés; az újabb APPLY felülírja.") }, not R) then write(false) end
+  if U.key(590, y, 140, 30, H("MEASURE", "MÉRÉS"), false, { H("MEASURE", "MÉRÉS"), H("Measures again: after another vocal track was selected, or the music, its faders or mutes were changed.", "Újra mér: ha másik énekesávot jelöltél ki, vagy a zene, a faderei vagy a némításai változtak.") }, JOB ~= nil) then W.after = start end
+  if U.key(740, y, 140, 30, H("REMOVE", "TÖRLÉS"), false, { H("REMOVE", "TÖRLÉS"), H("Sets the Trim Volume envelope of the vocal back to 0 dB (in the time selection only, when that key is lit).", "0 dB-re állítja vissza az ének Trim Volume görbéjét (csak az időkijelölésben, ha az a gomb világít).") }, not R) then write(true) end
+  if U.key(590, y + 40, 290, 64, H("APPLY", "ALKALMAZ"), R ~= nil, { H("APPLY", "ALKALMAZ"), H("Writes the volume ride (bright red) into the vocal's Trim Volume envelope. Your fader and its automation stay free. One undo step; APPLY again replaces it.",
+    "Beírja a hangerőgörbét (élénkvörös) az ének Trim Volume automatizálásába. A fader és a saját automatizálása szabad marad. Egy visszavonási lépés; az újabb ALKALMAZ felülírja.") }, not R) then write(false) end
   if R and #R.voc > 1 then
     if U.key(20, HH - 46, 28, 26, "‹") then show = (show - 2) % #R.voc + 1 end
     if U.key(52, HH - 46, 28, 26, "›") then show = show % #R.voc + 1 end
@@ -310,7 +310,7 @@ W.open({ title = TITLE, id = ID, head = "VOCAL AUTO-LEVEL", w = WW, h = HH, acce
       until reaper.time_precise() - t0 > 0.03
       return true
     end
-    if R and reaper.EnumProjects(-1, "") ~= R.proj then R = nil; ERR = H("The project was changed. Press MEASURE.", "Másik projekt lett aktív. Nyomd meg a MEASURE gombot.") return true end
+    if R and reaper.EnumProjects(-1, "") ~= R.proj then R = nil; ERR = H("The project was changed. Press MEASURE.", "Másik projekt lett aktív. Nyomd meg a MÉRÉS gombot.") return true end
     if R and P.ts then
       local a, b = reaper.GetSet_LoopTimeRange(false, false, 0, 0, false)
       if a ~= tsa or b ~= tsb then tsa, tsb, calc = a, b, nil return true end

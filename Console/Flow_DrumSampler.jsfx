@@ -2129,6 +2129,7 @@ mode < 0.5 ? (
 );
 
 @gfx 560 490
+function hl(en, hu) ( gmem[900011] >= 1 ? hu : en; );      // the language of the Console
 // resolution-independent drawing: drawn at the screen's real resolution (Retina / HiDPI), same size on screen
 g_S = max(1, gfx_ext_retina);
 g_W = gfx_w / g_S; g_H = gfx_h / g_S;
@@ -2136,12 +2137,12 @@ g_mx = mouse_x / g_S; g_my = mouse_y / g_S;
 flook_tone = 1; fui_begin(g_W, g_H);   // the Console look + IYLAV knobs and help bubbles (flow_ui.jsfx-inc)
 flook_ns = 2; fui_plate(6, 50, g_W - 12, g_H - 50 - 22); flook_ns = 0; flook_band(g_S * 30); flook_brand(g_S * (12), g_S * (7), g_S, "Drum Sampler");
 gfx_setfont(2, "Flow Panel", g_S * (14.5)); flook_dim(); gfx_x = g_S * (12); gfx_y = g_S * (32);
-kit_state == 2 ? gfx_drawstr(sprintf(#s, "%s – %s   |   %s   |   %s   |   voices %d", #kitname, #kitinfo, mode < 0.5 ? "SINGLE" : "MULTI", persp ? "listener view" : "drummer view", nact)) :
-kit_state == 3 ? ( gfx_set(0.886, 0.450, 0.360); gfx_drawstr(sprintf(#s, "Kit could not be loaded: %s", #err)); ) :
-dl ? ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(sprintf(#s, kit >= 0.5 ? "Importing %s – it loads by itself when ready." : "Downloading %s – it loads by itself when ready.", #kitname)); ) :
-dle ? ( gfx_set(0.886, 0.450, 0.360); gfx_drawstr(sprintf(#s, "Kit download failed: %s", #dlerr)); ) :
-!kit_missing ? ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(sprintf(#s, "Loading %s…", #kitname)); ) :
-( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(dlreq ? "The Console asks you first." : sprintf(#s, kit >= 0.5 ? "%s is not imported yet – press IMPORT KIT (once)." : "%s is not installed yet – press DOWNLOAD KIT (once).", #kitname)); );
+kit_state == 2 ? gfx_drawstr(sprintf(#s, hl("%s – %s   |   %s   |   %s   |   voices %d", "%s – %s   |   %s   |   %s   |   szólamok: %d"), #kitname, #kitinfo, mode < 0.5 ? "SINGLE" : "MULTI", persp ? hl("listener view", "a hallgató felől") : hl("drummer view", "a dobos felől"), nact)) :
+kit_state == 3 ? ( gfx_set(0.886, 0.450, 0.360); gfx_drawstr(sprintf(#s, hl("Kit could not be loaded: %s", "A dobszett nem tölthető be: %s"), #err)); ) :
+dl ? ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(sprintf(#s, kit >= 0.5 ? hl("Importing %s – it loads by itself when ready.", "Másolás: %s – ha kész, magától betölt.") : hl("Downloading %s – it loads by itself when ready.", "Letöltés: %s – ha kész, magától betölt."), #kitname)); ) :
+dle ? ( gfx_set(0.886, 0.450, 0.360); gfx_drawstr(sprintf(#s, hl("Kit download failed: %s", "A dobszett letöltése nem sikerült: %s"), #dlerr)); ) :
+!kit_missing ? ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(sprintf(#s, hl("Loading %s…", "Betöltés: %s…"), #kitname)); ) :
+( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(dlreq ? hl("The Console asks you first.", "A Console előbb rákérdez.") : sprintf(#s, kit >= 0.5 ? hl("%s is not imported yet – press IMPORT KIT (once).", "%s – még nincs beolvasva: nyomd meg az IMPORT KIT gombot (egyszer kell).") : hl("%s is not installed yet – press DOWNLOAD KIT (once).", "%s – még nincs telepítve: nyomd meg a DOWNLOAD KIT gombot (egyszer kell)."), #kitname)); );
 // own switches (REAPER's drop-down lists do not move their tick for these): click = choose
 click = (mouse_cap & 1) && !lastcap;
 // ---- help bubbles (IYLAV): while the Console's HELP key is on (gmem 900010) the element under the mouse is
@@ -2317,5 +2318,5 @@ fui_tip(fui_key(g_W - 66, g_H - 62, 54, 20, 9, 1, "SB −"), 109, "Snare bottom 
 tip_draw();
 lastcap = mouse_cap & 1;
 flook_dim(); gfx_setfont(2, "Flow Panel", g_S * 13); gfx_x = g_S * (12); gfx_y = g_S * (g_H - 18);
-gfx_drawstr(cur_kit == 1 ? "SMDrums – recorded by Scott McLean, edited and programmed by Tod Stillwell (free for productions)" : "DRSKit v1.0 – DrumGizmo team & DRSDrums, CC BY 4.0");
+gfx_drawstr(cur_kit == 1 ? hl("SMDrums – recorded by Scott McLean, edited and programmed by Tod Stillwell (free for productions)", "SMDrums – felvette Scott McLean, szerkesztette és programozta Tod Stillwell (zenei munkához ingyenes)") : "DRSKit v1.0 – DrumGizmo team & DRSDrums, CC BY 4.0");
 fui_end();

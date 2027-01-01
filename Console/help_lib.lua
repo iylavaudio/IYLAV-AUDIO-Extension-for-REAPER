@@ -58,6 +58,7 @@ H.TIPS = {
   ["KEY:+ MRK"]        = { "ADD MARKER", "Puts a marker at the cursor – verse, chorus, a mistake to fix." },
   ["KEY:▸ MRK"]        = { "NEXT MARKER", "Jumps to the marker after the cursor." },
   ["HEAD:"]            = { "", "Click = opens its window." },
+  ["HEAD:AUX SENDS"]   = { "AUX SENDS", "Click = the track's routing: sends, receives, outputs, channels.", "Click again = closes it." },
   ["SEND:NAME"]        = { "", "Click = rename this bus." },
   ["SEND"]             = { "AUX SEND", "Sends this channel to an AUX bus (groups, reverb, delay).", "Reverb / delay: start around -15 dB and raise until you just hear it.", "Double-click = -10 dB / OFF. Click the name = rename the bus." },
   ["⋯"]                = { "ALL CONTROLS", "Opens the card with every control; click again for the compact view." },

@@ -74,16 +74,17 @@ gs += (g - gs) * 0.002;
 spl0 *= gs; spl1 *= gs;
 
 @gfx 440 300
+function hl(en, hu) ( gmem[900011] >= 1 ? hu : en; );      // the language of the Console
 // the panel in IYLAV look (2026-12-20)
 fui_begin(440, 300);
-fui_title("Amp Input", "the level an amp model expects");
+fui_title("Amp Input", hl("the level an amp model expects", "az a szint, amit egy erősítőmodell vár"));
 fui_card(14, 40, 412, 168, "INPUT");
 fui_tip(fui_knob(1, -24, 36, 0.1, 0, 80, 118, 24, 1, "GAIN", 0, "%+.1f dB"), 1, "GAIN: input level into the amp; LEARN sets it for you.", "GAIN: bemeneti szint az erősítő felé; a LEARN beállítja helyetted.");
 fui_tip(fui_knob(3, -18, 0, 0.5, -14, 190, 118, 24, 2, "TARGET", 0, "%.1f dBFS"), 3, "TARGET: the peak level LEARN aims for (-14 dBFS is a good amp input).", "TARGET: a csúcsszint, amire a LEARN beállít (-14 dBFS jó erősítő-bemenet).");
 fui_button(270, 96, 130, 26, slider2 > 0.5, slider2 > 0.5 ? "LEARNING…" : "LEARN") ? ( slider2 = slider2 > 0.5 ? 0 : 1; slider_automate(slider2); sliderchange(slider2); );
 flook_well(); gfx_rect(fui_S * 270, fui_S * 130, fui_S * 130, fui_S * 6, 1);
 flook_accent(); gfx_rect(fui_S * 270, fui_S * 130, fui_S * 130 * max(0, min(1, slider4)), fui_S * 6, 1);
-flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 11.5); fui_text(270, 144, slider5 > -119 ? sprintf(#, "last peak %.1f dBFS", slider5) : "not learned yet");
+flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 11.5); fui_text(270, 144, slider5 > -119 ? sprintf(#, hl("last peak %.1f dBFS", "utolsó csúcs %.1f dBFS"), slider5) : hl("not learned yet", "még nincs betanítva"));
 fui_help(224, "LEARN: play your loudest part for about 4 s – GAIN is set so those peaks reach TARGET.",
               "LEARN: játszd a leghangosabb részt kb. 4 mp-ig – a GAIN úgy áll be, hogy a csúcsok elérjék a TARGET-et.");
 fui_tip(fui_mx >= 270 && fui_mx <= 400 && fui_my >= 96 && fui_my <= 122, 99, "LEARN: play your loudest part for about 4 s – GAIN is set so those peaks reach TARGET.", "LEARN: játszd a leghangosabb részt kb. 4 mp-ig – a GAIN úgy áll be, hogy ezek a csúcsok elérjék a TARGET-et.");

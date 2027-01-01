@@ -76,7 +76,7 @@ G.TERMS = {
   { "eq", "Maszkolás (elfedés)", "Két hang ugyanabban a frekvenciatartományban elfedi egymást (pl. lábdob és basszus 60–100 Hz körül). Javítás: EQ (helycsinálás), panoráma vagy sidechain." },
   { "eq", "Sár / dobozosság / élesség", "Tipikus problémás tartományok: sár 200–400 Hz, dobozosság 400–800 Hz, orrhang 1 kHz körül, élesség 2–5 kHz, sziszegés 5–9 kHz. Söpörj végig, hogy megtaláld, aztán vágj óvatosan." },
   { "eq", "Levegő / jelenlét", "A jelenlét (2–5 kHz) előrébb hozza a hangot; a levegő (10–16 kHz) nyitottá és „drágává” teszi. Finoman emeld." },
-  { "eq", "Match EQ", "Megméri egy referencia hangszínét, és a mixedet felé formálja. Útmutatónak hasznos, nem robotpilótának. Az IYLAV-ban: referencia stúdió > MATCH ▾ > Tone Match." },
+  { "eq", "Match EQ", "Megméri egy referencia hangszínét, és a mixedet felé formálja. Útmutatónak hasznos, nem robotpilótának. Az IYLAV-ban: referencia stúdió > ILLESZTÉS ▾ > Tone Match." },
 
   -- ZENGETŐ ÉS DELAY
   { "space", "Zengetés (reverb)", "Egy terem visszaverődései: térbe helyezi a hangot, mélységet ad. Általában buszon (aux), amire több sáv küld. Az IYLAV-ban: a REVERB busz." },

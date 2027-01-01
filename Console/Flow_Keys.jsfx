@@ -889,6 +889,7 @@ spl0 = (al + ol * 0.935 + cv) * gout;
 spl1 = (ar + orr * 0.935 + cv) * gout;
 
 @gfx 640 440
+function hl(en, hu) ( gmem[900011] >= 1 ? hu : en; );      // the language of the Console
 // resolution-independent drawing: drawn at the screen's real resolution (Retina / HiDPI), same size on screen
 g_S = max(1, gfx_ext_retina);
 g_W = gfx_w / g_S; g_H = gfx_h / g_S;
@@ -897,13 +898,13 @@ flook_tone = 1; fui_begin(g_W, g_H); kn_y = max(g_H - 138, 298); flook_ns = 1; f
 flook_brand(g_S * (12), g_S * (7), g_S, "Keys");
 gfx_setfont(2, "Flow Panel", g_S * (14.5)); flook_dim(); gfx_x = g_S * (12); gfx_y = g_S * (32);
 kit_state == 2 ? (
-  strcpy(#rot, ""); cur_inst == 2 ? ( lfast ? ( strcpy(#rot, "   |   rotary FAST"); ) : ( strcpy(#rot, "   |   rotary slow"); ); );
-  gfx_drawstr(sprintf(#s, "%s   |   sustain pedal %s%s", #kitname, pedal ? "down" : "up", #rot));
-) : kit_state == 3 ? ( gfx_set(0.886, 0.450, 0.360); gfx_drawstr(sprintf(#s, "Samples could not be loaded: %s", #err));
-) : dl ? ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr("Downloading the piano and e-piano samples – they load by themselves when ready.");
-) : dle ? ( gfx_set(0.886, 0.450, 0.360); gfx_drawstr(sprintf(#s, "Download failed: %s", #dlerr));
-) : !kit_missing ? ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(sprintf(#s, "Loading the %s…", #kitname));
-) : ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(dlreq ? "Starting the download – the Console asks you first." : "The piano / e-piano samples are not installed yet – press DOWNLOAD (once, both together)."); );
+  strcpy(#rot, ""); cur_inst == 2 ? ( lfast ? ( strcpy(#rot, hl("   |   rotary FAST", "   |   forgó hangszóró GYORS")); ) : ( strcpy(#rot, hl("   |   rotary slow", "   |   forgó hangszóró lassú")); ); );
+  gfx_drawstr(sprintf(#s, hl("%s   |   sustain pedal %s%s", "%s   |   kitartópedál %s%s"), #kitname, pedal ? hl("down", "lent") : hl("up", "fent"), #rot));
+) : kit_state == 3 ? ( gfx_set(0.886, 0.450, 0.360); gfx_drawstr(sprintf(#s, hl("Samples could not be loaded: %s", "A hangminták nem tölthetők be: %s"), #err));
+) : dl ? ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(hl("Downloading the piano and e-piano samples – they load by themselves when ready.", "A zongora és az elektromos zongora hangmintáinak letöltése – ha kész, magától betölt."));
+) : dle ? ( gfx_set(0.886, 0.450, 0.360); gfx_drawstr(sprintf(#s, hl("Download failed: %s", "A letöltés nem sikerült: %s"), #dlerr));
+) : !kit_missing ? ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(sprintf(#s, hl("Loading the %s…", "Betöltés: %s…"), #kitname));
+) : ( gfx_set(0.863, 0.722, 0.396); gfx_drawstr(dlreq ? hl("Starting the download – the Console asks you first.", "Indul a letöltés – a Console előbb rákérdez.") : hl("The piano / e-piano samples are not installed yet – press DOWNLOAD (once, both together).", "A hangminták még nincsenek telepítve – nyomd meg a DOWNLOAD gombot (egyszer kell).")); );
 click_ = (mouse_cap & 1) && !lastcap;
 // ---- help bubbles (IYLAV): while the Console's HELP key is on (gmem 900010) the element under the mouse is
 // explained, in English or Hungarian as the Console is set (gmem 900011). Drawing-thread variables only (tip_…).
@@ -1096,5 +1097,5 @@ loop(88,
 flook_dim(); gfx_x = g_S * (12); gfx_y = g_S * (ky + kh + 6); gfx_setfont(2, "Flow Panel", g_S * 13.5);
 cur_inst == 1 ? ( gfx_drawstr("jRhodes3d – Jeffrey Learman, CC BY 4.0 (github.com/sfzinstruments/jlearman.jRhodes3d)"); );
 cur_inst == 0 ? ( gfx_drawstr("Salamander Grand Piano V3 – Alexander Holm, CC BY 3.0"); );
-cur_inst >= 2 ? ( gfx_drawstr("Modelled in IYLAV – no samples"); );
+cur_inst >= 2 ? ( gfx_drawstr(hl("Modelled in IYLAV – no samples", "Az IYLAV-ban modellezve – hangminták nélkül")); );
 fui_end();

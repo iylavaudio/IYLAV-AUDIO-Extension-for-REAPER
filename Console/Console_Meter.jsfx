@@ -4,7 +4,7 @@ slider64:0<0,1,1>-selftest
 // the sound through unchanged. The Console, the Analyzer (LOUDNESS, TRUE PEAK) and the Reference Meter of the mix show what it measures.
 // Calculation: flow_loud.jsfx-inc. gmem "MasterChannel":
 //   3100 momentary LUFS (400 ms)   3101 short-term (3 s)          3102 integrated (BS.1770-4)   3103 max true peak dBTP
-//   3104 true peak, short hold     3105 correlation (-1 … +1)     3106 seconds measured         3107 counter, every 100 ms
+//   3104 true peak, short hold     3105 correlation (-1 … +1, -2 = none)    3106 seconds measured         3107 counter, every 100 ms
 //   3108 100 ms blocks above -1 dBTP   3109 max sample peak dBFS  3110 LRA (LU)                 3111 momentary max
 //   3112 short-term max            3113 true peak, falls with 3 s (dBTP)   3114 resets so far   3115 time_precise() = alive
 //   3116 audio blocks so far       3117 / 3118 true peak L / R and 3119 / 3120 sample peak L / R of the last audio block (linear)
@@ -14,6 +14,7 @@ slider64:0<0,1,1>-selftest
 options:gmem=MasterChannel
 import flow_fir.jsfx-inc
 import flow_loud.jsfx-inc
+import flow_fft.jsfx-inc
 in_pin:left input
 in_pin:right input
 out_pin:left output
@@ -39,7 +40,28 @@ gpos = 0; gdec = 0;
 last_reset = gmem[3150]; last_stop = gmem[3122]; block_t = time_precise();
 stopped = 1;
 // ---- spectrum for the Console's METERING card (2026-12-20): 32 log bands 25 Hz – 16 kHz → gmem 3950 … 3981 (3200 … 3711 is the goniometer) (dB, +3 dB/oct tilt)
-SPB = 5000; SFB = 8000; sp_w = 0; sp_n = 0;
+// the work of one spectrum is spread over 1024 samples (21 ms at 48 kHz) (flow_fft.jsfx-inc): before, one audio block in about 40 had to do all of it
+SPB = 5000; SPC = 8000; sp_w = 0; sp_n = 0; sp_st = -1; sf.sft_init(2048, 524288);
+sp_i = 0; loop(2048, SPC[sp_i] = 0.5 - 0.5 * cos(2 * $pi * sp_i / 2048); sp_i += 1; );
+function sp_step() local(i, j, k, f0, f1, b1, pm, pw, d, o) (
+  (sp_st & 1) ? 0 : sp_st < 256 ? (                       // the last 2048 samples, oldest first, windowed
+    i = sp_st * 8; k = 0;
+    loop(16, j = sf.a + 2 * (sf.q * k + sp_st / 2); j[0] = SPB[(sp_r + i) & 2047] * SPC[i]; j[1] = 0; i += 1; k += 1; );
+  ) : sp_st < 512 ? ( (sp_st & 15) == 0 ? sf.sft_sub((sp_st - 256) / 16); )
+  : sp_st < 768 ? sf.sft_join((sp_st - 512) / 2, 0)
+  : (sp_st & 7) == 0 ? (
+    k = (sp_st - 768) / 8;
+    f0 = 25 * 640 ^ (k / 32); f1 = 25 * 640 ^ ((k + 1) / 32);
+    i = max(1, floor(f0 * 2048 / srate)); b1 = max(i, min(1023, floor(f1 * 2048 / srate)));
+    pm = 0; j = sf.b + 2 * i;
+    loop(b1 - i + 1, pw = j[0] * j[0] + j[1] * j[1]; pw > pm ? ( pm = pw; ); j += 2; );
+    d = 10 * log10(pm * 0.0000038147 + 0.000000000001) + 3 * log(sqrt(f0 * f1) / 1000) / log(2);
+    o = gmem[3950 + k];
+    gmem[3950 + k] = d > o ? d : max(d, o - 1.5);
+  );
+  sp_st += 1;
+  sp_st == 1024 ? ( sp_st = -1; sp_cnt += 1; gmem[3982] = sp_cnt; );     // the spectrum is alive (the Console draws it only while this moves)
+);
 sp_k = 0; loop(32, gmem[3950 + sp_k] = -120; sp_k += 1; );
 
 @block
@@ -54,26 +76,10 @@ now_t = time_precise(); gmem[3122] != last_stop && now_t - block_t > 0.15 ? ( la
 // the peaks of the audio block that has just gone through
 blocks += 1; gmem[3117] = lm.tpl; gmem[3118] = lm.tpr; gmem[3119] = ssl; gmem[3120] = ssr; gmem[3116] = blocks; gmem[3115] = time_precise();
 lm.lu_peaks(); ssl = ssr = 0;
-sp_n >= srate * 0.05 ? (
-  sp_n = 0;
-  sp_i = 0;
-  loop(2048, sp_j = (sp_w + sp_i) & 2047; SFB[2 * sp_i] = SPB[sp_j] * (0.5 - 0.5 * cos(2 * $pi * sp_i / 2048)); SFB[2 * sp_i + 1] = 0; sp_i += 1; );
-  fft(SFB, 2048); fft_permute(SFB, 2048);
-  sp_k = 0;
-  loop(32,
-    sp_f0 = 25 * 640 ^ (sp_k / 32); sp_f1 = 25 * 640 ^ ((sp_k + 1) / 32);
-    sp_b0 = max(1, floor(sp_f0 * 2048 / srate)); sp_b1 = max(sp_b0, min(1023, floor(sp_f1 * 2048 / srate)));
-    sp_pm = 0; sp_i = sp_b0;
-    loop(sp_b1 - sp_b0 + 1, sp_pw = SFB[2 * sp_i] * SFB[2 * sp_i] + SFB[2 * sp_i + 1] * SFB[2 * sp_i + 1]; sp_pw > sp_pm ? ( sp_pm = sp_pw; ); sp_i += 1; );
-    sp_db = 10 * log10(sp_pm * 0.0000038147 + 0.000000000001) + 3 * log(sqrt(sp_f0 * sp_f1) / 1000) / log(2);
-    sp_old = gmem[3950 + sp_k];
-    sp_db > sp_old ? ( gmem[3950 + sp_k] = sp_db; ) : ( gmem[3950 + sp_k] = max(sp_db, sp_old - 1.5); );
-    sp_k += 1;
-  );
-  sp_cnt += 1; gmem[3982] = sp_cnt;     // the spectrum is alive (the Console draws it only while this moves)
-);
+sp_n >= srate * 0.05 && sp_st < 0 ? ( sp_n = 0; sp_st = 0; sp_r = sp_w; );
 
 @sample
+sp_st >= 0 ? sp_step();                 // before the ring is written: the oldest samples are read first
 SPB[sp_w] = (spl0 + spl1) * 0.5; sp_w = (sp_w + 1) & 2047; sp_n += 1;
 l = spl0; r = spl1;
 // the sample peaks of the block 8 samples late, like the true peak: otherwise a peak at the end of a block looked like an inter-sample one
@@ -101,6 +107,6 @@ new_block ? (
   tphold *= 0.93;                         // falls back in about 1.5 s
   (play_state & 1) && tphold > 0.8913 ? ( overs += 1; );      // 100 ms blocks above -1 dBTP
   publish();
-  gmem[3105] = (cLL > 0.0000000001 && cRR > 0.0000000001) ? cLR / sqrt(cLL * cRR) : 1;
+  gmem[3105] = (cLL > 0.0000000001 && cRR > 0.0000000001) ? cLR / sqrt(cLL * cRR) : -2;
   cnt += 1; gmem[3107] = cnt;
 );

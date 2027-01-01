@@ -4,6 +4,7 @@
 -- without js_ReaScriptAPI the native message box is used.
 local N = {}
 local S = {}
+local okl, LG = pcall(dofile, (debug.getinfo(1, "S").source:match("^@(.*[\\/])") or "") .. "lang_lib.lua")
 
 local function argb(r, g, b, a) return ((a or 255) << 24) | (r << 16) | (g << 8) | b end
 local BG, BORDER, ACC = argb(30, 32, 38), argb(62, 66, 76), argb(26, 188, 152)
@@ -26,6 +27,7 @@ end
 
 -- text: first line bold-ish (white), further lines grey; secs: how long it stays (default 4.5)
 function N.show(text, secs)
+  if okl and LG and LG.lang() == "hu" then text = LG.trmb(text) end
   -- the Console Mixer (often on the other monitor) shows the same notice in its own window
   reaper.SetExtState("Console", "notice_mx", string.format("%.3f", reaper.time_precise() + math.max(6, secs or 4.5)) .. "\t" .. text, false)
   if not (reaper.JS_Composite and reaper.JS_LICE_CreateBitmap) then

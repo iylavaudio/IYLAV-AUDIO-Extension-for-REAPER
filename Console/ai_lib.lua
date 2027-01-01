@@ -33,6 +33,8 @@ A.STEM_MODEL = dir .. "ai/models/HTDemucs6s.mlpackage/Manifest.json"
 A.STEM_SOURCE = dir .. "ai/models/HTDemucs6s_source.txt"
 A.STEM_PAGE = "https://huggingface.co/adefossez/HTDemucs-6s"
 A.STEM_LICENCE = "https://github.com/adefossez/demucs#license"
+local okl, LGT = pcall(dofile, dir .. "lang_lib.lua")
+local function TR(s) return okl and LGT and LGT.t(s) or s end          -- Hungarian (msg_hu.lua)
 local function hungarian() local ok, LG = pcall(dofile, dir .. "lang_lib.lua"); return ok and LG and LG.lang and LG.lang() == "hu" end
 function A.has_stem_model() return exists(A.STEM_MODEL) and exists(A.STEM_SOURCE) end
 function A.stem_ready() return A.has_stem_model() and reaper.GetExtState("Console", "stem_licence") ~= "" end
@@ -109,7 +111,7 @@ function A.ensure_stem_model(then_fn, on_no)
     if f then sz = f:seek("end") or 0; f:close() end
     gfx.set(0.165, 0.160, 0.152); gfx.rect(0, 0, gfx.w, gfx.h)
     gfx.setfont(1, "Arial", 15, string.byte("b")); gfx.set(0.925, 0.894, 0.816); gfx.x, gfx.y = 14, 12
-    gfx.drawstr("Downloading the stem separation model")
+    gfx.drawstr(TR("Downloading the stem separation model"))
     gfx.setfont(1, "Arial", 13); gfx.set(0.85, 0.85, 0.83); gfx.x, gfx.y = 14, 64
     gfx.drawstr(string.format("%.1f MB   ·   %d s", sz / 1048576, math.floor(reaper.time_precise() - t0)))
     local p = math.min(1, sz / 54884136)
@@ -175,9 +177,9 @@ function A.run(label, args, done)
     local p = 0
     for v in s:gmatch("P (%d+)") do p = tonumber(v) end
     gfx.set(0.165, 0.160, 0.152); gfx.rect(0, 0, gfx.w, gfx.h)
-    gfx.setfont(1, "Arial", 15, string.byte("b")); gfx.set(0.925, 0.894, 0.816); gfx.x, gfx.y = 14, 12; gfx.drawstr(label)
+    gfx.setfont(1, "Arial", 15, string.byte("b")); gfx.set(0.925, 0.894, 0.816); gfx.x, gfx.y = 14, 12; gfx.drawstr(TR(label))
     gfx.setfont(1, "Arial", 13); gfx.set(0.85, 0.85, 0.83); gfx.x, gfx.y = 14, 64
-    gfx.drawstr(string.format("%d %%   ·   %d s   (it keeps running if you close this window)", p, math.floor(reaper.time_precise() - t0)))
+    gfx.drawstr(TR(string.format("%d %%   ·   %d s   (it keeps running if you close this window)", p, math.floor(reaper.time_precise() - t0))))
     gfx.set(0.25, 0.25, 0.27); gfx.rect(14, 40, gfx.w - 28, 12)
     gfx.set(0.925, 0.894, 0.816); gfx.rect(14, 40, math.floor((gfx.w - 28) * p / 100), 12)
     gfx.update()

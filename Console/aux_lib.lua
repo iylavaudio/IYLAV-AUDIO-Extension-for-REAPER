@@ -26,10 +26,14 @@ local function track_name(tr) local _, n = reaper.GetTrackName(tr) return n or "
 
 -- a k. busz sávja (create = true: ha nincs, létrehozza)
 local bus_cache = {}
+local bus_none = {}          -- "there is no such bus": kept until the project changes, at most 0.5 s (the mixer asks six times per channel and frame)
 function A.bus(k, create)
   local _, g = reaper.GetProjExtState(0, "Console", "bus" .. k)
   local c = bus_cache[k]
   if c and g ~= "" and reaper.ValidatePtr2(0, c, "MediaTrack*") and reaper.GetTrackGUID(c) == g then return c end
+  local pj, cnt, now = reaper.EnumProjects(-1), reaper.GetProjectStateChangeCount(0), reaper.time_precise()
+  local no = bus_none[k]
+  if not create and no and no.pj == pj and no.cnt == cnt and no.g == g and now - no.t < 0.5 then return nil end
   local tr = track_by_guid(g)
   if tr then bus_cache[k] = tr return tr end
   for i = 0, reaper.CountTracks(0) - 1 do            -- már létező, azonos nevű sáv átvétele
@@ -39,7 +43,7 @@ function A.bus(k, create)
       return t
     end
   end
-  if not create then return nil end
+  if not create then bus_none[k] = { pj = pj, cnt = cnt, g = g, t = now } return nil end
 
   reaper.Undo_BeginBlock()
   reaper.PreventUIRefresh(1)
@@ -103,11 +107,36 @@ function A.update_send(src, k, db)
   if i >= 0 then reaper.SetTrackSendInfo_Value(src, 0, i, "D_VOL", 0) end
 end
 
+-- a level set in REAPER's own windows (routing window, mixer) goes into the panel's knob: what the send really has is shown, and it is
+-- no longer written over when the project is opened again. Only sends that exist; the knob ends at -60 (off) and +6 dB, the send itself is not touched.
+-- gone (while the project is open): a send that was deleted turns its knob off; else it would be made again at the next opening.
+function A.pull(tr, c, v, gone)
+  local n = reaper.GetTrackNumSends(tr, 0)
+  if n < 1 and not gone then return end
+  for k = 1, A.N do
+    local dst = A.bus(k, false)
+    local i = dst and dst ~= tr and find_send(tr, dst) or -1
+    if i >= 0 then
+      local vol, s = reaper.GetTrackSendInfo_Value(tr, 0, i, "D_VOL"), A.FIRST + k - 1
+      local db = vol <= 0.001 and -60 or math.min(6, math.floor(200 * math.log(vol, 10) + 0.5) / 10)
+      if math.abs(db - v[s]) > 0.06 then reaper.TrackFX_SetParam(tr, c, s - 1, db); v[s] = db end
+    elseif gone and dst and v[A.FIRST + k - 1] > A.OFF then
+      local s = A.FIRST + k - 1
+      reaper.TrackFX_SetParam(tr, c, s - 1, -60); v[s] = -60
+    end
+  end
+end
+
 -- a panel értékei alapján (changed = nil: mind)
 function A.sync(tr, v, changed)
   for k = 1, A.N do
     local s = A.FIRST + k - 1
-    if not changed or changed[s] then A.update_send(tr, k, v[s]) end
+    if changed then
+      if changed[s] then A.update_send(tr, k, v[s]) end
+    elseif v[s] > A.OFF then                    -- opened: only a missing send is made, an existing one is left as it is
+      local dst = A.bus(k, false)
+      if not dst or find_send(tr, dst) < 0 then A.ensure_send(tr, k, v[s]) end
+    end
   end
 end
 

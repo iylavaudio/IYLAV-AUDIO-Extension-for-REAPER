@@ -30,7 +30,7 @@ local function listen()
   local take = item and reaper.GetActiveTake(item)
   if not take or reaper.TakeIsMIDI(take) then
     ERR = H("Select one audio item that carries the rhythm (drums, rhythm guitar, piano…), recorded without a click, then press FIND BEATS.",
-      "Jelölj ki egy audio elemet, amely a ritmust hordozza (dob, ritmusgitár, zongora…), metronóm nélkül játszva, aztán nyomd meg a FIND BEATS gombot.")
+      "Jelölj ki egy audio elemet, amely a ritmust hordozza (dob, ritmusgitár, zongora…), metronóm nélkül játszva, aztán nyomd meg a ÜTÉSEK KERESÉSE gombot.")
     return
   end
   local pos, len = reaper.GetMediaItemInfo_Value(item, "D_POSITION"), reaper.GetMediaItemInfo_Value(item, "D_LENGTH")
@@ -178,7 +178,7 @@ local function again(bpm) if D and bpm >= 40 and bpm <= 260 then B = nil; P.one,
 -- ---------------------------------------------------------------- 5. write the markers
 local function write()
   if not (reaper.ValidatePtr2(0, D.item, "MediaItem*") and math.abs(reaper.GetMediaItemInfo_Value(D.item, "D_POSITION") - D.pos) < 0.001) then
-    MSG = H("The item was moved or deleted. Press FIND BEATS again.", "Az elem elmozdult vagy törlődött. Nyomd meg újra a FIND BEATS gombot.") return
+    MSG = H("The item was moved or deleted. Press FIND BEATS again.", "Az elem elmozdult vagy törlődött. Nyomd meg újra a ÜTÉSEK KERESÉSE gombot.") return
   end
   local bt, sm = {}, {}
   for k = 1 + P.one, #B.t do bt[#bt + 1] = B.T[k] end        -- the beats before the "one" belong to the lead-in
@@ -314,10 +314,10 @@ local function draw(U)
   if U.key(20, y + 74, 60, 30, "‹ 1", false, { H("WHERE IS THE ONE?", "HOL AZ EGY?"), H("Moves the bar lines back by one beat.", "Egy ütéssel előbbre teszi az ütemvonalakat.") }, not ok) then P.one = (P.one - 1) % P.bpb; MSG = nil end
   if U.key(210, y + 74, 60, 30, "1 ›", false, { H("WHERE IS THE ONE?", "HOL AZ EGY?"), H("Moves the bar lines on by one beat – until the numbered lines fall on the first beat of the bar.", "Egy ütéssel hátrébb teszi az ütemvonalakat – addig nyomd, amíg a számozott vonalak az ütem első ütésére esnek.") }, not ok) then P.one = (P.one + 1) % P.bpb; MSG = nil end
   U.font(14); U.col(U.INK2); U.text(H("move the one", "az egy helye"), 84, y + 80, 1, 122)
-  U.title("TEMPO", 300, y, 150)
+  U.title(H("TEMPO", "TEMPÓ"), 300, y, 150)
   if U.key(300, y + 34, 72, 30, "÷ 2", false, { "÷ 2", H("Found twice too fast? This looks for the beats again at half the tempo.", "Kétszer olyan gyorsnak találta? Ez fele tempóval keresi újra az ütéseket.") }, not ok or B.avg / 2 < 40) then local v = B.avg / 2; W.after = function() again(v) end end
   if U.key(378, y + 34, 72, 30, "× 2", false, { "× 2", H("Found half as fast? This looks for the beats again at double the tempo.", "Fele olyan gyorsnak találta? Ez dupla tempóval keresi újra az ütéseket.") }, not ok or B.avg * 2 > 260) then local v = B.avg * 2; W.after = function() again(v) end end
-  if U.key(300, y + 74, 150, 30, "TYPE THE TEMPO", false, { "TYPE THE TEMPO", H("You know roughly how fast it is: the beats are looked for close to that.", "Ha nagyjából tudod, milyen gyors: annak a közelében keresi az ütéseket.") }, not D or JOB ~= nil) then
+  if U.key(300, y + 74, 150, 30, H("TYPE THE TEMPO", "TEMPÓ BEÍRÁSA"), false, { H("TYPE THE TEMPO", "TEMPÓ BEÍRÁSA"), H("You know roughly how fast it is: the beats are looked for close to that.", "Ha nagyjából tudod, milyen gyors: annak a közelében keresi az ütéseket.") }, not D or JOB ~= nil) then
     W.after = function()
       local r, s = reaper.GetUserInputs(TITLE, 1, H("Tempo is about (BPM):", "A tempó kb. (BPM):"), B and string.format("%.0f", B.avg) or "120")
       local b = r and tonumber((s:gsub(",", "."):match("%d+%.?%d*")))
@@ -325,14 +325,14 @@ local function draw(U)
     end
   end
   U.title(H("MARKERS", "JELÖLŐK"), 480, y, 130)
-  local mk = U.choice(480, y + 34, 130, 30, { { false, "BEAT" }, { true, "BAR" } }, P.bar, { H("MARKERS", "JELÖLŐK"), H("BEAT = a tempo marker on every beat, follows the playing closely. BAR = one per bar, calmer.", "BEAT = tempójelölő minden ütésen, szorosan követi a játékot. BAR = ütemenként egy, nyugodtabb.") })
+  local mk = U.choice(480, y + 34, 130, 30, { { false, H("BEAT", "ÜTÉS") }, { true, H("BAR", "ÜTEM") } }, P.bar, { H("MARKERS", "JELÖLŐK"), H("BEAT = a tempo marker on every beat, follows the playing closely. BAR = one per bar, calmer.", "ÜTÉS = tempójelölő minden ütésen, szorosan követi a játékot. ÜTEM = ütemenként egy, nyugodtabb.") })
   if mk ~= nil then P.bar = mk; save(); MSG = nil end
   U.font(14); U.col(U.INK2); U.text(H("Smoothing", "Simítás"), 480, y + 80, 0, 62)
   if U.key(544, y + 74, 20, 30, "−", false, { H("SMOOTHING", "SIMÍTÁS"), H("Over how many beats the tempo is evened out. 1 = every beat exactly as played.", "Hány ütésen át simítsa a tempót. 1 = minden ütés pontosan úgy, ahogy játszottad.") }) then P.smooth = math.max(1, P.smooth - 2); save(); if B then smooth_tempo() end end
   U.font(16, true); U.col(U.INK); U.text(P.smooth, 564, y + 80, 1, 26)
   if U.key(590, y + 74, 20, 30, "+", false, { H("SMOOTHING", "SIMÍTÁS"), H("Over how many beats the tempo is evened out. 1 = every beat exactly as played.", "Hány ütésen át simítsa a tempót. 1 = minden ütés pontosan úgy, ahogy játszottad.") }) then P.smooth = math.min(9, P.smooth + 2); save(); if B then smooth_tempo() end end
-  if U.key(640, y, 240, 30, "FIND BEATS", false, { "FIND BEATS", H("Listens to the selected audio item from the start.", "Elölről meghallgatja a kijelölt audio elemet.") }, JOB ~= nil) then W.after = start end
-  if U.key(640, y + 40, 240, 64, "APPLY", ok, { "APPLY", H("Writes these beats as the project's tempo. The recordings stay where they are; the old tempo markers are replaced. One undo step.",
+  if U.key(640, y, 240, 30, H("FIND BEATS", "ÜTÉSEK KERESÉSE"), false, { H("FIND BEATS", "ÜTÉSEK KERESÉSE"), H("Listens to the selected audio item from the start.", "Elölről meghallgatja a kijelölt audio elemet.") }, JOB ~= nil) then W.after = start end
+  if U.key(640, y + 40, 240, 64, H("APPLY", "ALKALMAZ"), ok, { H("APPLY", "ALKALMAZ"), H("Writes these beats as the project's tempo. The recordings stay where they are; the old tempo markers are replaced. One undo step.",
     "Ezeket az ütéseket írja be a projekt tempójának. A felvételek a helyükön maradnak, a régi tempójelölőket lecseréli. Egy visszavonási lépés.") }, not ok) then write() end
   local t = MSG or (ok and string.format(H("%d beats, about %.1f BPM (%.1f – %.1f). Not written yet.", "%d ütés, kb. %.1f BPM (%.1f – %.1f). Még nincs beírva."), #B.t, B.avg, B.lo, B.hi)) or (D and not JOB and ERR) or ""
   U.font(16); U.col(U.INK); U.text(t, 20, HH - 44, 0, WW - 40)
@@ -356,7 +356,7 @@ W.open({ title = TITLE, id = ID, head = "TEMPO TOOL", w = WW, h = HH, accent = C
       until reaper.time_precise() - t0 > 0.03
       return true
     end
-    if D and reaper.EnumProjects(-1, "") ~= D.proj then D, B = nil, nil; ERR = H("The project was changed. Press FIND BEATS.", "Másik projekt lett aktív. Nyomd meg a FIND BEATS gombot.") return true end
+    if D and reaper.EnumProjects(-1, "") ~= D.proj then D, B = nil, nil; ERR = H("The project was changed. Press FIND BEATS.", "Másik projekt lett aktív. Nyomd meg a ÜTÉSEK KERESÉSE gombot.") return true end
     if D and now - last > 0.04 then
       local p = pos()
       if p ~= lp then

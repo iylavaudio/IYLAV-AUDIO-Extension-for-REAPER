@@ -528,14 +528,15 @@ end
 -- language of the help bubbles and the Education: "en" (default) or "hu"; switching reloads the texts
 ST.LG = dofile(dir .. "lang_lib.lua")
 ST.KM = dofile(dir .. "keymap_lib.lua")   -- keyboard shortcuts: REAPER / Pro Tools style
-do local _mb = reaper.MB; reaper.MB = function(m, t, k) if ST.LG.lang() == "hu" then m = ST.LG.trmb(m) end return _mb(m, t, k) end end
-do local _gi = reaper.GetUserInputs; reaper.GetUserInputs = function(t, n, cap, def, ...) if ST.LG.lang() == "hu" then cap = ST.LG.trmb(cap) end
+do local _mb = reaper.MB; reaper.MB = function(m, t, k) if ST.LG.lang() == "hu" then m, t = ST.LG.trmb(m), ST.LG.word(t) end return _mb(m, t, k) end end
+do local _gi = reaper.GetUserInputs; reaper.GetUserInputs = function(t, n, cap, def, ...) if ST.LG.lang() == "hu" then t, cap = ST.LG.word(t), ST.LG.fields(cap) end
   -- the dialog opens where you clicked (Console window, TCP …) – the Engine moves it there
   local mx, my = reaper.GetMousePosition()
   reaper.SetExtState("Console", "dlg_place", t .. "\t" .. math.floor(mx) .. "\t" .. math.floor(my) .. "\t" .. reaper.time_precise(), false)
   local r = table.pack(_gi(t, n, cap, def, ...))
   reaper.DeleteExtState("Console", "dlg_place", false)
   return table.unpack(r, 1, r.n) end end
+do local _gf = reaper.GetUserFileNameForRead; reaper.GetUserFileNameForRead = function(f, t, ...) if ST.LG.lang() == "hu" then t = ST.LG.word(t) end return _gf(f, t, ...) end end
 function ST.lang() return ST.LG.lang() end
 ST.TRC = {}
 function ST.tr_line(l)
@@ -825,6 +826,7 @@ end
 -- szöveg középre, a megadott szélességbe illesztve (szükség esetén kisebb betű, végül rövidítés)
 LABEL_W = 56
 local function ctext_fit(x, y, str, maxw, ff)
+  str = ST.LG.t(str);                                 -- before it is shortened
   (ff or font_small)()
   if gfx.measurestr(str) > maxw then
     if ff and ST.FSZ[ff] then                         -- smaller in small steps (1.101.441), not at once the small font
@@ -1336,6 +1338,10 @@ function ST.name_menu(tr)
   end
 end
 
+-- positions stretch with the column (FLOW_HX), widths do not: a key placed by its left edge drifts away from its neighbours in a
+-- widened column. So keys that belong in one line are placed from one common right edge: IN keys, name plate lamp, AUTO, TAPE, TEST, ▼.
+function ST.sw_right(w) return X(w) - S(ST.SW_PAD or 10) end
+function ST.col_u(w) return 160 - ((ST.SW_PAD or 10) + w) / FLOW_HX end       -- the u of a w wide key that ends on that line
 local function name_plate(w, txt, tr, click, cat, ccol)
   -- header with a category tab: a tab in the track's colour with its
   -- category (GUITAR, DRUMS, AUX BUS …), under it the number and name; selected = name in blue with a blue line
@@ -1366,12 +1372,12 @@ local function name_plate(w, txt, tr, click, cat, ccol)
       local ct = cat:upper()
       local fsz = math.max(9, math.floor(11.5 * s * FSE() + 0.5))
       gfx.setfont(2, "Arial", math.max(8, math.floor(8.6 * s * FSE() + 0.5)))
-      local cw, room = gfx.measurestr(ct), ww - S(14) - (act and S(8) or 0)
+      local cw, room = gfx.measurestr(ct), ww - S(14) - (act and S(11.5) or 0)
       -- a name suggestion or the playlist key sits at the right end of the plate: the name keeps clear of it
       if tr and reaper.ValidatePtr2(0, tr, "MediaTrack*") then
         local _, sg = reaper.GetSetMediaTrackInfo_String(tr, "P_EXT:FlowNameSuggest", "", false)
         if sg and sg ~= "" then room, cw = ww * 0.44, ww
-        elseif reaper.GetMediaTrackInfo_Value(tr, "I_FREEMODE") == 2 and reaper.GetMediaTrackInfo_Value(tr, "I_NUMFIXEDLANES") >= 2 then room, cw = ww - S(52), ww end
+        elseif reaper.GetMediaTrackInfo_Value(tr, "I_FREEMODE") == 2 and reaper.GetMediaTrackInfo_Value(tr, "I_NUMFIXEDLANES") >= 2 then room, cw = ww - S(54), ww end
       end
       gfx.setfont(2, "Arial", fsz, string.byte("b"))
       local t = txt == "" and ct or txt
@@ -1382,11 +1388,11 @@ local function name_plate(w, txt, tr, click, cat, ccol)
       ST._gset(0.95, 0.925, 0.86, 1); gfx.x, gfx.y = X(3) + S(6), ty + (th - gfx.texth) / 2; gfx.drawstr(t)
       if two then
         gfx.setfont(2, "Arial", math.max(8, math.floor(8.6 * s * FSE() + 0.5)))
-        ST._gset(0.95, 0.925, 0.86, 0.75); gfx.x, gfx.y = x0 + ww - S(6) - (act and S(8) or 0) - cw, ty + (th - gfx.texth) / 2; gfx.drawstr(ct)
+        ST._gset(0.95, 0.925, 0.86, 0.75); gfx.x, gfx.y = x0 + ww - S(6) - (act and S(11.5) or 0) - cw, ty + (th - gfx.texth) / 2; gfx.drawstr(ct)
       end
       ST.KEEP, no_flip = false, false
     end
-    if act then ST._gset(0, 0, 0, 0.6); gfx.circle(x0 + ww - S(7), ny + S(4), S(2.9), 1, 1); ST._gset(0.95, 0.42, 0.33, 1); gfx.circle(x0 + ww - S(7), ny + S(4), S(2.1), 1, 1) end
+    if act then ST._gset(0, 0, 0, 0.6); local lx = ST.sw_right(w) - S(2.9); gfx.circle(lx, ny + S(4), S(2.9), 1, 1); ST._gset(0.95, 0.42, 0.33, 1); gfx.circle(lx, ny + S(4), S(2.1), 1, 1) end
     if click then
       local h = { type = "btn", click = click }
       if tr and reaper.ValidatePtr2(0, tr, "MediaTrack*") and tr ~= reaper.GetMasterTrack(0) then
@@ -1468,7 +1474,7 @@ function ST.pl_chip(w, tr)
   local cur = ST.PLAY.current(tr)
   local ww, hh = S(36), S(13)
   local x0, y0 = X(w - 4) - ww, Y(6)
-  hh = S(11.5); x0 = X(w - 3) - ww - S(12)
+  hh = S(11.5); x0 = X(w - 3) - ww - S(14.5)
   gfx.set(0.12, 0.12, 0.14); ST.rbox(x0, y0, ww, hh, hh / 2)
   gfx.set(1.0, 0.68, 0.18); ST.rbox(x0 + S(0.7), y0 + S(0.7), ww - S(1.4), hh - S(1.4), hh / 2)
   font_small(); gfx.set(0.06, 0.06, 0.07)
@@ -1597,7 +1603,7 @@ local function meter(tr, x0, y0, w, h)
   peaks[g] = pk
 end
 
-local function fader(tr, u_slot, u_meter, v0, v1)
+local function fader(tr, u_slot, u_meter, v0, v1, xmax)
   local vol = reaper.GetMediaTrackInfo_Value(tr, "D_VOL")
   local db = lin2db(vol)
   local pos = reaper.DB2SLIDER(db) / 1000
@@ -1611,7 +1617,9 @@ local function fader(tr, u_slot, u_meter, v0, v1)
     for _, d in ipairs({ 12, 6, 0, -6, -12, -24, -40 }) do
       local yy = y1 - (y1 - y0) * (reaper.DB2SLIDER(d) / 1000)
       rgb(0.12, 0.12, 0.13, 0.7); line(x - S(14), yy, x - S(9), yy)
-      rgb(0.20, 0.20, 0.22); ltext(X(u_slot - 34), yy, (d > 0 and "+" or "") .. d)
+      -- the numbers end in one line right beside their marks (a stretched position had drifted away from them)
+      local t = (d > 0 and "+" or "") .. d
+      rgb(0.20, 0.20, 0.22); ltext(x - S(17) - gfx.measurestr(t), yy, t)
     end
   end
   local yc0 = y1 - (y1 - y0) * pos
@@ -1626,7 +1634,7 @@ local function fader(tr, u_slot, u_meter, v0, v1)
     if cap then ST.LK.blit(cap, x, yc0)
     else ST._gset(0.84, 0.81, 0.75, 1); ST.rbox(x - S(6.5), yc0 - S(10), S(13), S(20), S(2)); ST._gset(0.1, 0.09, 0.08, 1); gfx.rect(x - S(5), yc0 - S(0.8), S(10), math.max(2, S(1.6)), 1) end
   end
-  meter(tr, X(u_meter), sy0, S(16), sy1 - sy0)
+  meter(tr, math.min(X(u_meter), xmax or X(u_meter)), sy0, S(16), sy1 - sy0)
   if show_txt then
     font_small(); rgb(0.10, 0.10, 0.11)
     ctext(x, Y(v1 + 10), db <= -149 and "-inf" or string.format("%+.1f", db))
@@ -2032,14 +2040,14 @@ local function input_block(tr, fx)
   -- TAPE be/ki (a régi TAPE fejléc helyett, a TRIM és a PAN között); jobb klikk = a modul ablaka
   local ton = (reaper.TrackFX_GetParam(tr, fx, 26)) > 0.5
   if not ST.MIXC then
-  button(160 - 38, 770, 32, 11, "TAPE", ton, 1, function()
+  button(ST.col_u(32), 770, 32, 11, "TAPE", ton, 1, function()
       if L.find_fx(tr, L.TAPE) < 0 then L.pick_tape(tr) return end      -- empty: choose your own plug-in
       reaper.TrackFX_SetParam(tr, fx, 26, ton and 0 or 1)
     end,
     function() IN.tape_menu(tr, L.TAPE, L.tape_mover) end)
   local tmn = IN.tape_name(tr, L.TAPE)
   local tmd = tmn and IN.REG.which(tmn, "tape")
-  add_tip(X(160 - 38), Y(771), X(160 - 6), Y(781), HELP_COL, { "TAPE / CHARACTER", "A place for your own tape / character plug-in, per channel.",
+  add_tip(X(ST.col_u(32)), Y(771), ST.sw_right(160), Y(781), HELP_COL, { "TAPE / CHARACTER", "A place for your own tape / character plug-in, per channel.",
     "Machine: " .. (tmd and tmd.label or (tmn and (ST.short(tmn)) or "none yet – click to choose one")),
     "It sits before the filters / EQ / dynamics, like a tape playing back into the console.",
     "Right-click = choose / change your plug-in, open its window, or remove it." }, true)
@@ -2051,7 +2059,7 @@ local function input_block(tr, fx)
     -- lit in the colour the Analyzer draws this channel's data in
     local on = sl ~= nil
     if on or not ST.MIXC then
-    button(122, FADER_END - 23, 32, 11, on and ((tt and "TEST " or "PROBE ") .. ST.SLOTS[sl + 1]) or "TEST", on, on and ST.SRC_COL[sl + 1] or 2, function()
+    button(ST.col_u(32), FADER_END - 23, 32, 11, on and ((tt and "TEST " or "PROBE ") .. ST.SLOTS[sl + 1]) or "TEST", on, on and ST.SRC_COL[sl + 1] or 2, function()
         ST.measure(tr, on and "off" or "tone")
       end,
       function()
@@ -2060,7 +2068,7 @@ local function input_block(tr, fx)
         if r == 1 then ST.measure(tr, tt and "off" or "tone") elseif r == 2 then ST.measure(tr, "probe") elseif r == 3 then ST.measure(tr, "off") end
       end)
     -- TEST sits right of the channel meter, bottom-aligned with it
-    add_tip(X(122), Y(FADER_END - 23), X(154), Y(FADER_END - 12), HELP_COL, { "TEST", "Click = a test tone through this channel, measured by the Analyzer on the master (up to four channels, A – D).",
+    add_tip(X(ST.col_u(32)), Y(FADER_END - 23), ST.sw_right(160), Y(FADER_END - 12), HELP_COL, { "TEST", "Click = a test tone through this channel, measured by the Analyzer on the master (up to four channels, A – D).",
       "The signal (sine, IMD, sweep, dynamics) is chosen in the Analyzer. Lit in the colour the Analyzer draws this channel in; click again = off.",
       "Right-click = measure the channel's own signal instead (probe only), or switch off." }, true)
     end
@@ -2084,7 +2092,7 @@ local function input_block(tr, fx)
     end
   end
   -- larger since 1.101.421
-  button(100, 789, 60, 19, "AUTO", learning, 3, function()
+  button(ST.col_u(60), 789, 60, 19, "AUTO", learning, 3, function()
     -- signal order for a guitar / bass: input → Amp Input (measured here) → amp / guitar plug-in → strip (TRIM, EQ,
     -- dynamics) → fader. An amp model sitting behind the strip is moved in front of it first.
     if post and not learning then
@@ -2171,8 +2179,7 @@ local function input_block(tr, fx)
     if math.floor(reaper.time_precise() * 2) % 2 == 0 then col, txt = WARN, "AUTO?" else col, txt = OFFC, "AUTO?" end
     st = "uncal"
   else col, txt = GOOD, "OK"; st = "ok" end
-  local x, y, w2, h2 = X(122), Y(808), S(32), S(10)   -- right under AUTO: AUTO + its level lamp are one function
-  x, y, w2, h2 = X(106), Y(810), S(48), S(12)
+  local x, y, w2, h2 = X(ST.col_u(60)) + S(6), Y(810), S(48), S(12)   -- right under the middle of AUTO: AUTO + its level lamp are one function
   gfx.set(col[1], col[2], col[3]); ST.rbox(x, y, w2, h2, h2 / 2)
   if show_txt then font_btn(); gfx.set(0.06, 0.07, 0.09); no_flip = true; ctext_fit(x + w2 / 2, y + h2 / 2, txt, w2 - S(3), font_btn); no_flip = false end
   -- súgó
@@ -2257,8 +2264,8 @@ local function mixer_part(tr, w, is_master, strip_fx, aux, bare)
   ST.MIXC = strip_fx and not ST.MXX[gk] or bare or false      -- bare = a channel without its strip: the compact card
   header(768, w, is_master and "MASTER" or (ST.MIXC and "PAN & FADER" or "MIX"), 0.92, 0.92, 0.92, nil)
   if strip_fx then
-    button(w - 57, 770, 18, 11, ST.MXX[gk] and "▴" or "⋯", false, 1, function() ST.MXX[gk] = not ST.MXX[gk] end)
-    add_tip(X(w - 57), Y(770), X(w - 39), Y(781), HELP_COL, { "MORE", "Shows the input (IN 1), TRIM, TAPE and TEST; click again for the compact card." }, true)
+    button(w - 56, 770, 20, 11, ST.MXX[gk] and "▴" or "⋯", false, 1, function() ST.MXX[gk] = not ST.MXX[gk] end)
+    add_tip(X(w - 56), Y(770), X(w - 36), Y(781), HELP_COL, { "MORE", "Shows the input (IN 1), TRIM, TAPE and TEST; click again for the compact card." }, true)
   end
   if not is_master and not aux and not ST.MIXC then input_button(tr, 46, 770, strip_fx and (w - 105) or (w - 52), 11) end
   local kr0 = KNOB_R; KNOB_R = (strip_fx and not ST.MIXC) and 15.2 or 21      -- opened: the IN 1 and TAPE keys stand right above
@@ -2272,12 +2279,12 @@ local function mixer_part(tr, w, is_master, strip_fx, aux, bare)
   KNOB_R = kr0
   local mute = reaper.GetMediaTrackInfo_Value(tr, "B_MUTE") > 0.5
   if is_master then
-    button(mid - 30, 832, 60, 12, "MUTE", mute, 2, function()
+    button(mid - 30 / FLOW_HX, 832, 60, 12, "MUTE", mute, 2, function()
       reaper.SetMediaTrackInfo_Value(tr, "B_MUTE", mute and 0 or 1) end)
   else
     local bw = aux and (w - 16) / 2 or (w - 24) / 4   -- MUTE · SOLO · REC · MON
     -- a little wider than the cell, so all four words have the same letter size
-    local kw = aux and bw or bw * 1.42          -- the four keys fill the card evenly (1.101.443)
+    local kw = aux and bw * FLOW_HX or bw * 1.42          -- the four keys fill the card evenly (1.101.443)
     local kd = 0
     button(6 - kd, 832, kw, 12, "MUTE", mute, 2, function()
       reaper.SetMediaTrackInfo_Value(tr, "B_MUTE", mute and 0 or 1) end)
@@ -2324,7 +2331,7 @@ local function mixer_part(tr, w, is_master, strip_fx, aux, bare)
         "REC then turns it into a real recording arm." }, true)
     end
   end
-  fader(tr, mid - 6, mid + 16, 858, FADER_END - 12)   -- the dB value under it stays inside the strip
+  fader(tr, mid - 6, mid + 16, 858, FADER_END - 12, is_master and w == 340 and X(199) - S(20))   -- the dB value under it stays inside the strip
 end
 
 -- ======================================================================= strip oszlop
@@ -2358,7 +2365,7 @@ ST.vu = function(g, u, v, w, h)
   ST.glass(vx, vy, vw, vh)
   local bx, bw2, by, bh2 = vx + S(6), vw - S(12), vy + vh * 0.48, math.max(S(5), vh * 0.20)
   gfx.set(1, 1, 1, 0.06); ST.rbox(bx, by, bw2, bh2, bh2 / 2)
-  local f = math.max(0, math.min(1, g / 20))
+  local f = math.max(0, math.min(1, (g or 0) / 20))
   if f > 0.005 then
     ST.lset(ST.LCD.on); ST.rbox(bx + bw2 * (1 - f), by, bw2 * f, bh2, bh2 / 2)
   end
@@ -2369,7 +2376,7 @@ ST.vu = function(g, u, v, w, h)
       gfx.set(1, 1, 1, 0.18); gfx.rect(tx, by + bh2 + S(1.5), 1, S(3), 1)
     end
     ST.lset(ST.LCD.on); no_flip = true
-    ctext(vx + vw / 2, vy + vh * 0.24, string.format("GR  %.1f dB", g)); no_flip = false
+    ctext(vx + vw / 2, vy + vh * 0.24, g and string.format("GR  %.1f dB", g) or "GR  –"); no_flip = false
   end
   return vx, vy, vw, vh
 end
@@ -2445,28 +2452,31 @@ function ST.freq_field(tr, fx, sidx, u, v, mn, mx, T, col, def, tip)
   local h = tip and HL.TIPS[tip]
   if h then add_tip(tx - S(16), ty - S(6), tx + S(16), ty + S(6), HELP_COL, h, true) end
 end
+-- the gain reduction a plug-in reports, in dB; nil = it reports none (ReaXcomp, many others): "–" is written then, never 0
+function ST.gr_of(tr, fx)
+  if not fx or fx < 0 then return nil end
+  if not reaper.TrackFX_GetEnabled(tr, fx) then return 0 end
+  local p = L.param(tr, fx, "^gain reduction")     -- a plug-in that reports it in a read-only parameter
+  if p then return math.abs((reaper.TrackFX_GetParam(tr, fx, p))) end
+  local ok, sv = reaper.TrackFX_GetNamedConfigParm(tr, fx, "GainReduction_dB")
+  local g = ok and tonumber(sv)
+  return g and math.abs(g) or nil
+end
 -- gain-reduction bar on a card: "GR", an amber bar growing from the right, the value (REAPER reports it for ReaComp)
-function ST.gr_bar(tr, cfx, v)
-  local gr = 0
-  if cfx and cfx >= 0 and reaper.TrackFX_GetEnabled(tr, cfx) then
-    local ok, sv = reaper.TrackFX_GetNamedConfigParm(tr, cfx, "GainReduction_dB")
-    gr = ok and math.abs(tonumber(sv) or 0) or 0
-    -- (a plug-in may report it in their read-only "Gain reduction dB" parameter
-    local p = L.param(tr, cfx, "^gain reduction")
-    if p then gr = math.abs((reaper.TrackFX_GetParam(tr, cfx, p))) end
-  end
-  local x0, x1, yc = X(10), X(150), Y(v)
+function ST.gr_bar(tr, cfx, v, u1)
+  local gr = ST.gr_of(tr, cfx)
+  local x0, x1, yc = X(10), X(u1 or 150), Y(v)
   local lx = x0 + S(14)
   local vx = x1 - S(20) * FLOW_HX
   local bh = math.max(3, math.floor(S(3.5) + 0.5))
   if show_txt then
     gfx.setfont(2, "Arial", math.max(7, math.floor(7.6 * s * FSE() + 0.5)), string.byte("b"))
     ST._gset(0.55, 0.58, 0.64, 1); gfx.x, gfx.y = x0, yc - gfx.texth / 2; gfx.drawstr("GR")
-    local t = string.format("-%.1f", gr)
+    local t = gr and string.format("%.1f", gr < 0.05 and 0 or -gr) or "–"
     gfx.x, gfx.y = x1 - gfx.measurestr(t), yc - gfx.texth / 2; gfx.drawstr(t)
   end
   ST._gset(0.150, 0.040, 0.030, 1); ST.rbox(lx, yc - bh / 2, vx - lx, bh, bh / 2)
-  local w = (vx - lx) * math.min(1, gr / 20)
+  local w = (vx - lx) * math.min(1, (gr or 0) / 20)
   if w > 1 then ST.lset(ST.LCD.on); ST.rbox(vx - w, yc - bh / 2, w, bh, bh / 2) end
 end
 function ST.eq_compact(tr, fx, T)
@@ -2527,11 +2537,11 @@ function ST.send_knob(k, bn, rename)
 end
 
 local function draw_strip(tr, fx)
-  FLOW_HX = W_STRIP / 160
+  FLOW_HX, ST.SW_PAD = W_STRIP / 160, 12
   ST.CARDS_ON = true
   local ok, err = pcall(ST.draw_strip_body, tr, fx)
   ST.CARDS_ON = false; ST.PLATE = nil
-  FLOW_HX = 1
+  FLOW_HX, ST.SW_PAD = 1, nil
   if not ok then error(err, 0) end
 end
 -- a module that is OFF shows only its header and IN key – its controls are hidden
@@ -2658,8 +2668,8 @@ ST.draw_strip_body = function(tr, fx)
   half(80, function()
     if L.find_fx(tr, L.DS) >= 0 then ST.HDR_MOD = { tr = tr, name = L.DS } end
     header(24, 80, "DE-ESS", 0.85, 0.65, 0.20, function() L.open_module(tr, 107) end)
-    pbtn(tr, fx, 37, 60, 27, 18, "IN", 3)
   end)
+  pbtn(tr, fx, 37, ST.col_u(18), 27, 18, "IN", 3)
   if ST.mod_on(tr, fx, 1) then
     pk(tr, fx, 2, 20, 70, 11, 20, 350, 20, 7, true, "HPF", 5, T)
     pk(tr, fx, 3, 60, 70, 11, 3000, 22000, 22000, 7, true, "LPF", 6, T)
@@ -2673,7 +2683,7 @@ ST.draw_strip_body = function(tr, fx)
   ST.HDR_MOD = { tr = tr, name = L.FX.comp }
   header(100, W, "COMP", 0.92, 0.92, 0.92, function() L.open_module(tr, 103) end)
   if ST.mod_on(tr, fx, 10) then sc_button(tr, "strip", 62, 103, 26, 12) end
-  pbtn(tr, fx, 10, 128, 103, 28, "IN", 1)
+  pbtn(tr, fx, 10, ST.col_u(28), 103, 28, "IN", 1)
   -- compact COMP card: THR · RATIO ·
   -- ATK · REL and a gain-reduction bar; the ⋯ key shows all five knobs (MAKE-UP too)
   local cpx = ST.CPX[g]
@@ -2719,10 +2729,10 @@ ST.draw_strip_body = function(tr, fx)
     step_btn(228, G.S.c_rel, 5, { "0.1s", "0.3s", "0.6s", "1.2s", "AUTO" }, "RELEASE")
     sc_button(tr, "bus", 100, 179, 24, 12)
     end
-    pbtn(tr, gcf, G.S.c_in, 128, 179, 28, "IN", 1)
+    pbtn(tr, gcf, G.S.c_in, ST.col_u(28), 179, 28, "IN", 1)
     if bon then
-    local g = G.gr(tr)
-    local vx, vy, vw, vh = ST.vu(g, 5, 194, 58, 47)
+    local g = ST.gr_of(tr, L.find_fx(tr, G.COMP))
+    local vx, vy, vw, vh = ST.vu(g, 5, 194, 58 * FLOW_HX, 47)
     bus_ctx = true
     -- két kisebb tekerő a szűk helyen, hogy ne folyjanak össze (értékív + felirat)
     local lw0, kr0 = LABEL_W, KNOB_R; LABEL_W = 30; KNOB_R = 14.4
@@ -2730,7 +2740,7 @@ ST.draw_strip_body = function(tr, fx)
     pk(tr, gcf, G.S.c_mk, 146, 224, 11, -12, 24, 0, 1, false, "GAIN", 1, BT, G.SPECIAL)
     LABEL_W, KNOB_R = lw0, kr0
     add_tip(vx, vy, vx + vw, vy + vh, { 0.408, 0.745, 0.361 },
-      { "FOLDER BUS COMPRESSOR", string.format("Gain reduction %.1f dB.", g),
+      { "FOLDER BUS COMPRESSOR", string.format("Gain reduction %s dB.", g and string.format("%.1f", g) or "–"),
         "This folder works as a group bus: everything routed into it",
         "(e.g. the outputs of a multichannel drum plugin) is glued here.",
         "Typical drum glue: 4:1, 30 ms attack, AUTO release, 2–4 dB GR.",
@@ -2742,7 +2752,7 @@ ST.draw_strip_body = function(tr, fx)
     card(4, 176, 156, 249, ST.mod_on(tr, fx, 4))
     ST.HDR_MOD = { tr = tr, name = L.FX.gate }
     header(176, W, "GATE", 0.18, 0.55, 0.28, function() L.open_module(tr, 104) end)
-    pbtn(tr, fx, 4, 128, 179, 28, "IN", 1)
+    pbtn(tr, fx, 4, ST.col_u(28), 179, 28, "IN", 1)
     -- five knobs, a real ATTACK instead of FAST ATTACK – as on the COMP row
     if ST.mod_on(tr, fx, 4) then
     local lw0, kr0 = LABEL_W, KNOB_R; LABEL_W = 27; KNOB_R = ST.kbig(16.5, 19.6)      -- five in a row: a little smaller, inside the card
@@ -2761,7 +2771,7 @@ ST.draw_strip_body = function(tr, fx)
   header(252, W, "EQ", 0.700, 0.270, 0.190, function()
     L.open_module(tr, 105)   -- ReaEQ's window
   end)
-  pbtn(tr, fx, 16, 128, 255, 28, "IN", 1)
+  pbtn(tr, fx, 16, ST.col_u(28), 255, 28, "IN", 1)
   local eqx = ST.EQX[g]
   if ST.mod_on(tr, fx, 16) then
     button(104, 255, 20, 12, eqx and "▴" or "⋯", false, 1, function() ST.EQX[g] = not ST.EQX[g] end)
@@ -2852,7 +2862,7 @@ ST.draw_strip_body = function(tr, fx)
     local e = list[i]
     local v = v0 + (i - 1) * RP
     button(4, v + kv, 14, 11, "", e.enabled, 1, function() reaper.TrackFX_SetEnabled(tr, e.idx, not e.enabled) end)
-    local x0, y0, x1, y1 = X(22), Y(v), X(W - 32), Y(v + RH)
+    local x0, y0, x1, y1 = X(4) + S(18), Y(v), X(ST.col_u(26)) - S(3), Y(v + RH)
     -- Modern: dark pill like the name plates
     ST.glass(x0, y0, x1 - x0, y1 - y0)
     if show_txt then
@@ -2871,8 +2881,8 @@ ST.draw_strip_body = function(tr, fx)
     add_hit(x0, y0, x1, y1, { type = "insrow", tr = tr, idx = e.idx, name = e.name,
       click = function() ST.fx_click(tr, e.idx, gfx.mouse_cap) end, rclick = function() IN.row_menu(tr, e) end })
     ST.insdrop_rows[#ST.insdrop_rows + 1] = { tr = tr, y0 = y0, y1 = y1, idx = e.idx }
-    button(W - 29, v + kv, 12, 11, "▲", false, 1, function() IN.move_ins(tr, e.idx, -1) end)
-    button(W - 15, v + kv, 12, 11, "▼", false, 1, function() IN.move_ins(tr, e.idx, 1) end)
+    button(ST.col_u(26), v + kv, 12, 11, "▲", false, 1, function() IN.move_ins(tr, e.idx, -1) end)
+    button(ST.col_u(12), v + kv, 12, 11, "▼", false, 1, function() IN.move_ins(tr, e.idx, 1) end)
   end
   if #list < maxrows then
     local v = v0 + #list * RP
@@ -3033,9 +3043,9 @@ function ST.draw_aux0(tr, k)
     if con then sc_button(tr, "bus", 98, 47, 26, 12) end
     pbtn(tr, gc, G.S.c_in, 128, 47, 28, "IN", 1)
     if con then
-    local gv = G.gr(tr)
-    local vx, vy, vw, vh = ST.vu(gv, 25, 64, 110, 50)
-    add_tip(vx, vy, vx + vw, vy + vh, { 0.408, 0.745, 0.361 }, { "GROUP BUS COMPRESSOR", string.format("Gain reduction %.1f dB.", gv) })
+    local gv = ST.gr_of(tr, L.find_fx(tr, G.COMP))
+    local vx, vy, vw, vh = ST.vu(gv, 80 - 55 / FLOW_HX, 64, 110, 50)
+    add_tip(vx, vy, vx + vw, vy + vh, { 0.408, 0.745, 0.361 }, { "GROUP BUS COMPRESSOR", string.format("Gain reduction %s dB.", gv and string.format("%.1f", gv) or "–") })
     gk(G.S.c_thr, 20, 148, 10, -60, 0, -10, 1, false, "THRESH", 13)
     gk(G.S.c_mk, 60, 148, 10, -12, 24, 0, 1, false, "GAIN", 1)
     gk(G.S.c_sc, 100, 148, 9, 20, 500, 20, 0, true, "SC HPF", 14)
@@ -3098,7 +3108,7 @@ function ST.draw_aux0(tr, k)
       local e = extra[i]
       local v = 488 + (i - 1) * ST.PROW
       button(4, v + 3, 12, 11, "", e.enabled, 1, function() reaper.TrackFX_SetEnabled(tr, e.idx, not e.enabled) end)
-      local x0, y0, x1, y1 = X(20), Y(v), X(W - 4), Y(v + ST.PROW - ST.PGAP)
+      local x0, y0, x1, y1 = X(4) + S(16), Y(v), X(W - 4), Y(v + ST.PROW - ST.PGAP)
       ST.glass(x0, y0, x1 - x0, y1 - y0)
       if show_txt then
         font_small()
@@ -3249,6 +3259,7 @@ local function draw_aux_returns()
     local bt = A.bus(k, false)
     if ST.CARDS_ON then ST.card(X(3), Y(y - 2), X(W - 3), Y(y + 100), bt ~= nil, math.floor(S(18) + 0.5)) end
     header(y, W, "AUX " .. k, 0.561, 0.769, 0.529, bt and function() reaper.SetOnlyTrackSelected(bt) end or nil)
+    if bt then add_tip(X(4), Y(y + 3), X(W - 4), Y(y + 15), HELP_COL, { "AUX " .. k, "Click = selects this bus." }, true) end   -- not a window, as the other titles
     -- névtábla
     local nm = A.DEF[k]
     if bt then local _, n2 = reaper.GetTrackName(bt); if n2 and n2 ~= "" then nm = n2 end end
@@ -3290,10 +3301,10 @@ end
 -- ======================================================================= STREAMING METER (master, a limiter alatt)
 -- A Console Meter (Console_Meter.jsfx, a master lánc végén) méréseit mutatja; minden doboz zöld / sárga /
 -- piros, fölé víve magyarázat és javaslat jelenik meg.
-local SM = { alive_c = -1, alive_t = 0, lim = 0 }
+local SM = { alive_c = -1, alive_t = 0 }
 
 local function meter_box(u, v, w, h, label, value, col, lines)
-  local x, y, ww, hh = X(u), Y(v), S(w), S(h)
+  local x, y, ww, hh = X(u), Y(v), X(u + w) - X(u), S(h)
   rgb(0, 0, 0, 0.5); rect(x - 1, y - 1, ww + 2, hh + 2)
   gfx.gradrect(x, y, ww, hh, 0.05, 0.05, 0.06, 1, 0, 0, 0, 0, 0.02 / math.max(1, hh), 0.02 / math.max(1, hh), 0, 0)
   rgb(col[1], col[2], col[3]); rect(x, y, S(3), hh)
@@ -3318,8 +3329,6 @@ local function streaming_meter(tr, W, grf)
   if alive then SM.seen = true end
   local M_, S_, I_ = reaper.gmem_read(3100), reaper.gmem_read(3101), reaper.gmem_read(3102)
   local TP, CORR, T = reaper.gmem_read(3103), reaper.gmem_read(3105), reaper.gmem_read(3106)
-  local lim = grf("lim")
-  SM.lim = SM.lim * 0.9 + lim * 0.1
   local playing = (reaper.GetPlayState() & 1) == 1
 
   -- a Console Meter a master lánc végén: ha hiányzik, a Console maga teszi fel (munkamenetenként egyszer)
@@ -3758,7 +3767,8 @@ function MON.draw()
     font_btn(); if cardm then gfx.set(0.86, 0.88, 0.92) else rgb(0.08, 0.08, 0.09) end
     ltext(X(6), Y(796), "MONITOR")
   end
-  button(86, 790, 38, 12, "ON", on and exists, 3, function() MON.set(P.on, (on and exists) and 0 or 1) end)
+  local mw = 39 * FLOW_HX       -- the keys fill the card evenly, whatever its width
+  button(86, 790, mw, 12, "ON", on and exists, 3, function() MON.set(P.on, (on and exists) and 0 or 1) end)
   add_tip(X(6), Y(790), X(124), Y(802), HELP_COL,
     { "MIX MONITOR (band solo / mute, mono, side, L / R)", "Runs in the master MONITORING FX chain: it changes only what you hear,",
       "never the rendered / exported mix. ON switches all monitor functions on / off.",
@@ -3768,14 +3778,14 @@ function MON.draw()
   for i, m in ipairs(modes) do
     local u = 6 + ((i - 1) % 3) * 40
     local v = 808 + math.floor((i - 1) / 3) * 18
-    button(u, v, 39, 13, m[1], on and mode == m[2], 1, function() MON.set(P.mode, m[2]); if not on then MON.set(P.on, 1) end end)
+    button(u, v, mw, 13, m[1], on and mode == m[2], 1, function() MON.set(P.mode, m[2]); if not on then MON.set(P.on, 1) end end)
   end
   local pol = math.floor(MON.get(P.pol) + 0.5)
   local pl, pr = pol == 1 or pol == 3, pol == 2 or pol == 3
-  button(6, 846, 39, 13, "Ø L", on and pl, 2, function() MON.set(P.pol, (pl and 0 or 1) + (pr and 2 or 0)) end)
-  button(46, 846, 39, 13, "Ø R", on and pr, 2, function() MON.set(P.pol, (pl and 1 or 0) + (pr and 0 or 2)) end)
+  button(6, 846, mw, 13, "Ø L", on and pl, 2, function() MON.set(P.pol, (pl and 0 or 1) + (pr and 2 or 0)) end)
+  button(46, 846, mw, 13, "Ø R", on and pr, 2, function() MON.set(P.pol, (pl and 1 or 0) + (pr and 0 or 2)) end)
   local dim = MON.get(P.dim) > 0.5
-  button(86, 846, 39, 13, "DIM", on and dim, 3, function() MON.set(P.dim, dim and 0 or 1) end)
+  button(86, 846, mw, 13, "DIM", on and dim, 3, function() MON.set(P.dim, dim and 0 or 1) end)
   add_tip(X(6), Y(808), X(124), Y(858), HELP_COL,
     { "MONITOR MODES", "MONO = L+R (mid), SIDE = L–R: only the stereo difference (reverbs, wide parts, phase issues).",
       "LEFT / RIGHT = one side on both speakers, SWAP = left and right exchanged.",
@@ -3791,8 +3801,9 @@ function MON.draw()
     get = function() return MON.get(P.dimdb) end, set = function(x) MON.set(P.dimdb, x) end })
   KNOB_R, LABEL_W = kr1, lw1
   -- sávok
-  if show_txt then font_btn(); if cardm then gfx.set(0.86, 0.88, 0.92) else rgb(0.08, 0.08, 0.09) end; ltext(X(210), Y(796), "BANDS") end
-  button(290, 790, 40, 12, "CLEAR", false, 1, function()
+  if show_txt then font_btn(); if cardm then gfx.set(0.86, 0.88, 0.92) else rgb(0.08, 0.08, 0.09) end; ltext(X(208), Y(796), "BANDS") end
+  local br = 170 + 130 + 34 / FLOW_HX       -- the line on which the IN keys above end, too
+  button(br - 40 / FLOW_HX, 790, 40, 12, "CLEAR", false, 1, function()
     for k = 0, 9 do MON.set(P.so + k, 0) end end)
   local xo = { 20, MON.get(P.xo), MON.get(P.xo + 1), MON.get(P.xo + 2), MON.get(P.xo + 3), 20000 }
   local function hz(f) return f >= 1000 and string.format("%.1fk", f / 1000):gsub("%.0k", "k") or string.format("%d", math.floor(f + 0.5)) end
@@ -3812,15 +3823,16 @@ function MON.draw()
     end
     -- sávszint (a Monitor JSFX méri, akkor is, ha nincs szóló)
     local db = reaper.gmem_read(3800 + i - 1)
-    local t = math.max(0, math.min(1, (db + 60) / 60))
+    local t = db == 0 and 0 or math.max(0, math.min(1, (db + 60) / 60))      -- exactly 0 = the Monitor has not measured yet
     local bx, by, bw, bh = X(254), Y(v + 3), S(8), S(14)
     ST.glass(bx, by, bw, bh)
     if exists and on then ST.lset(ST.LCD.on); rect(bx + 1, by + bh * (1 - t), bw - 2, bh * t) end
     button(266, v + 4, 30, 12, "S", on and so, 3, function() MON.set(P.so + i - 1, so and 0 or 1) end)
     add_hit(X(266), Y(v + 4), X(296), Y(v + 16), { type = "btn", click = function() MON.set(P.so + i - 1, so and 0 or 1) end,
       rclick = function() MON.solo_excl(i, "so") end })
-    button(300, v + 4, 30, 12, "M", on and mu, 2, function() MON.set(P.mu + i - 1, mu and 0 or 1) end)
-    add_hit(X(300), Y(v + 4), X(330), Y(v + 16), { type = "btn", click = function() MON.set(P.mu + i - 1, mu and 0 or 1) end,
+    local um = br - 30 / FLOW_HX
+    button(um, v + 4, 30, 12, "M", on and mu, 2, function() MON.set(P.mu + i - 1, mu and 0 or 1) end)
+    add_hit(X(um), Y(v + 4), X(br), Y(v + 16), { type = "btn", click = function() MON.set(P.mu + i - 1, mu and 0 or 1) end,
       rclick = function() MON.solo_excl(i, "mu") end })
   end
   -- keresztváltók
@@ -3917,7 +3929,9 @@ ST.MET_GROW = 74
 function ST.met_graph(tr)
   -- the graph ends above the EQ header (at 66 + MET_GROW units; the stretch of the rows below must not reach it) – 1.101.445,
   local y0, y1 = math.max(Y(66), (ST.MET_TOP or 0) + 1), cy + (66 + ST.MET_GROW - 7) * s
-  local sx0, sx1 = X(6), X(110)
+  local gs = math.min(X(164) - X(114), y1 - y0)
+  local gx0 = X(164) - gs                                    -- both end on the card's right line, also when the graph is low
+  local sx0, sx1 = X(6), gx0 - (X(114) - X(110))
   ST.glass(sx0, y0, sx1 - sx0, y1 - y0)
   local n = 32
   local bw = (sx1 - sx0 - S(6)) / n
@@ -3932,7 +3946,6 @@ function ST.met_graph(tr)
     local x = sx0 + S(3) + i * bw
     ST.lset(t > 0.8 and ST.LCD.hot or ST.LCD.on, 0.95); gfx.rect(x, y1 - S(3) - h, math.max(1, bw - 1), h, 1)
   end
-  local gx0, gs = X(114), math.min(X(164) - X(114), y1 - y0)
   local gy0 = y0 + ((y1 - y0) - gs) / 2
   ST.glass(gx0, gy0, gs, gs)
   ST.lset(ST.LCD.on, 0.22)
@@ -3967,13 +3980,15 @@ local function draw_master(tr, fx)
     -- coloured against the loudness target; a click = the Analyzer window
     local alive = reaper.time_precise() - (SM.alive_t or 0) < 2 or SM.seen
     local I_, TP, CORR = reaper.gmem_read(3102), reaper.gmem_read(3103), reaper.gmem_read(3105)
+    if not alive then I_, TP = -150, -150 end
+    local corr_ok = alive and reaper.gmem_read(3100) > -70 and CORR >= -1.01     -- it is the sound of this moment: none in silence or with one side only
     local tgt
     for _, t in ipairs(CAL.targets or {}) do if t.id == CAL.target then tgt = t end end
     local tl, ttp = tgt and tgt.lufs or -14, tgt and tgt.tp or -1
     local cells = {
       { "INTEGRATED", (alive and I_ > -70) and string.format("%.1f", I_) or "—", (I_ > -70 and math.abs(I_ - tl) <= 1) and GOOD or (I_ > -70 and WARN or OFFC) },
       { "TRUE PEAK", (alive and TP > -70) and string.format("%.1f", TP) or "—", (TP > -70 and TP <= ttp + 0.05) and GOOD or (TP > -70 and BAD or OFFC) },
-      { "CORREL.", alive and string.format("%+.2f", CORR) or "—", not alive and OFFC or (CORR >= 0.2 and GOOD or (CORR >= 0 and WARN or BAD)) } }
+      { "CORREL.", corr_ok and string.format("%+.2f", CORR) or "—", not corr_ok and OFFC or (CORR >= 0.2 and GOOD or (CORR >= 0 and WARN or BAD)) } }
     if show_txt then
       gfx.setfont(2, "Arial", math.max(6, math.floor(6.2 * s * FSE() + 0.5)), string.byte("b")); local h1 = gfx.texth
       gfx.setfont(3, "Arial", math.max(9, math.floor(10.5 * s * FSE() + 0.5)), string.byte("b"))
@@ -4051,14 +4066,7 @@ local function draw_master(tr, fx)
   pbtn(tr, fx, 10, 130, 281, 34, "IN", 1)
   ST.slot_key(tr, "comp", 106, 281)
   local comp_own = not M.is_builtin(tr, "comp")
-  local function gr(key)
-    local f2 = L.find_fx(tr, M.FX[key])
-    if f2 < 0 or not reaper.TrackFX_GetEnabled(tr, f2) then return 0 end
-    local p = L.param(tr, f2, "^gain reduction")     -- a plug-in that reports it in a read-only parameter
-    if p then return math.abs((reaper.TrackFX_GetParam(tr, f2, p))) end
-    local ok, sv = reaper.TrackFX_GetNamedConfigParm(tr, f2, "GainReduction_dB")
-    return ok and math.abs(tonumber(sv) or 0) or 0
-  end
+  local function gr(key) return ST.gr_of(tr, L.find_fx(tr, M.FX[key])) end
   local g = gr("comp")
   local comp_on = ST.mod_on(tr, fx, 10)   -- bus comp off: only its header and IN (2026-12-19)
   local mbcx = ST.MXX["master_bc"]
@@ -4075,7 +4083,7 @@ local function draw_master(tr, fx)
     mk(13, 104, 325, 9, 0, 5, 5, 8, false, "ATK", 10, true)
     mk(14, 146, 325, 9, 0, 4, 4, 8, false, "REL", 11, true)
     ST.YOFF = ST.YOFF + 5
-    ST.gr_bar(tr, L.find_fx(tr, M.FX.comp), 359)
+    ST.gr_bar(tr, L.find_fx(tr, M.FX.comp), 359, W - 10)
     KNOB_R, LABEL_W = 16.8, 50
   elseif comp_on then ST.vu(g, 6, 300, 106, 40) end
   if comp_on and not bc_compact then
@@ -4191,7 +4199,7 @@ local function draw_master(tr, fx)
       local e = list[k]
       local v = 598 + (k - 1) * ST.PROW
       button(4, v + 3, 12, 11, "", e.enabled, 1, function() reaper.TrackFX_SetEnabled(tr, e.addr, not e.enabled) end)
-      local x0, y0, x1, y1 = X(20), Y(v), X(W - 4), Y(v + ST.PROW - ST.PGAP)
+      local x0, y0, x1, y1 = X(4) + S(16), Y(v), X(164), Y(v + ST.PROW - ST.PGAP)
       ST.glass(x0, y0, x1 - x0, y1 - y0)
       if show_txt then
         font_small()
@@ -4215,7 +4223,7 @@ local function draw_master(tr, fx)
         end })
     end
     if #list < MAXR then
-      ST.row_key(4, 598 + #list * ST.PROW, W - 8, ST.PROW - ST.PGAP, "+  PLUGIN", nil, false, 1, add)
+      ST.row_key(4, 598 + #list * ST.PROW, 160, ST.PROW - ST.PGAP, "+  PLUGIN", nil, false, 1, add)
     end
     ST.MBOT_L = Y(598 + math.min(MAXR, #list + 1) * ST.PROW + 4)   -- where the left column ends (the MASTER card may move up)
     add_tip(X(4), Y(580), X(W - 4), Y(598 + MAXR * ST.PROW), HELP_COL,
@@ -4262,14 +4270,14 @@ local function draw_master(tr, fx)
         CAL.msg ~= "" and ("Last: " .. CAL.msg) or "For projects with hardware or plug-ins that only work in real time." }, true)
     if show_txt then
       local t = CAL.cur()
-      font_small(); ST.glass(X(4), Y(84) - S(6.5), X(166) - X(4), S(13)); ST.lset(ST.LCD.on)
-      local txt = measuring and string.format("now %.1f LUFS   %s", reaper.gmem_read(3102), CAL.left())
+      font_small(); ST.glass(X(4), Y(84) - S(6.5), X(164) - X(4), S(13)); ST.lset(ST.LCD.on)
+      local txt = measuring and string.format("now %s LUFS   %s", reaper.gmem_read(3102) > -70 and string.format("%.1f", reaper.gmem_read(3102)) or "–", CAL.left())
                   or string.format("target %d LUFS · %d dBTP", t.lufs, t.tp)
       if fast then txt = (CAL.pass or 1) == 1 and "measuring the whole song…" or "checking the loudest part…" end
       if not measuring and CAL.done_t and reaper.time_precise() - CAL.done_t < 25 then
         if CAL.err then txt = "✗ " .. (CAL.short or "not set – see the tip"); ST.lset(ST.LCD.hot) else txt = "✓ " .. (CAL.short or "") end
       end
-      no_flip = true; ctext_fit(X(85), Y(84), txt, S(160)); no_flip = false
+      no_flip = true; ctext_fit(X(84), Y(84), txt, S(160)); no_flip = false
     end
     ST.YOFF = 70     -- MULTIBAND, TAPE, LIMITER and the meter come under it
   end
@@ -4279,9 +4287,11 @@ local function draw_master(tr, fx)
   ST.slot_key(tr, "xcomp", 106, 465)
   local function grbar(v0, val)
     ST.glass(X(56), Y(v0), X(164) - X(56), S(8))
-    local w = math.min(val, 12) / 12 * (X(164) - X(56))
+    local w = math.min(val or 0, 12) / 12 * (X(164) - X(56))
     if w >= 1 then ST.lset(ST.LCD.on); gfx.rect(X(164) - w, Y(v0) + 1, w, S(8) - 2, 1) end
-    if show_txt then font_small(); rgb(0.08, 0.08, 0.09); ltext(X(6), Y(v0 + 4), string.format("GR %.1f dB", val)) end
+    if show_txt then font_small(); rgb(0.08, 0.08, 0.09); ltext(X(6), Y(v0 + 4), val and string.format("GR %.1f dB", val) or "GR –") end
+    if not val then add_tip(X(4), Y(v0 - 2), X(164), Y(v0 + 10), HELP_COL, { "GAIN REDUCTION", ST.LG.lang() == "hu"
+      and "Ez a plugin nem közli a REAPER-rel, mennyit halkít, ezért itt nincs érték." or "This plug-in does not tell REAPER how much it turns down, so there is no value here." }, true) end
   end
   if ST.mod_on(tr, fx, 18) then grbar(481, gr("xcomp")) end
   do local xf = L.find_fx(tr, M.FX.xcomp)
@@ -4366,6 +4376,9 @@ local function draw_master(tr, fx)
     local mid = (Y(0) + Y(H_UNITS)) / 2
     local bot = math.max(ST.MBOT_L or ytop, ST.MBOT_R or ytop) + S(10)
     U = math.floor(math.max(0, math.min(ytop - bot, ytop - mid)) / s)
+    -- EQ and BUS COMP both opened: the left column would run under the MASTER card, so the graph on top gives the missing room
+    local over = ((ST.MBOT_L or ytop) - ytop) / s + (74 - ST.MET_GROW)
+    ST.MET_GROW = math.max(42, math.min(74, math.floor(74 - over)))
   end
   ST.YOFF = -U
   MON.cards(U)
@@ -4419,7 +4432,7 @@ function ST.add_strip(tr)
 end
 function ST.draw_bare(tr)
   local W = 160
-  FLOW_HX = W_STRIP / 160
+  FLOW_HX, ST.SW_PAD = W_STRIP / 160, 12
   ST.CARDS_ON, STRETCH = true, ST.mixU(ST.STRIP)
   local ok, err = pcall(function()
     ST.PLATE = nil
@@ -4438,7 +4451,7 @@ function ST.draw_bare(tr)
     add_tip(X(bu), Y(124), X(W - bu), Y(140), HELP_COL, { "ADD STRIP", "Puts the channel strip back on this track." }, true)
     mixer_part(tr, W, false, nil, nil, true)
   end)
-  ST.CARDS_ON = false; ST.PLATE = nil; FLOW_HX = 1
+  ST.CARDS_ON = false; ST.PLATE = nil; FLOW_HX, ST.SW_PAD = 1, nil
   if not ok then error(err, 0) end
 end
 
@@ -5384,7 +5397,7 @@ function ST.perf_draw(x, y, w, h)
   if bs and sr and sr > 0 then
     parts[#parts + 1] = string.format("%d/%gk %.1fms", bs, sr / 1000, P_.lat_show)
     cols[#cols + 1] = dim
-  elseif reaper.GetOutputLatency then
+  elseif reaper.GetOutputLatency and P_.lat_show > 0 then      -- 0 = no audio device is open
     parts[#parts + 1] = string.format("OUT %.1fms", P_.lat_show)
     cols[#cols + 1] = dim
   end
@@ -5501,7 +5514,7 @@ function ST.export_run(id)
   local ok, msg = ST.DLV.quick(id)
   if ok then
     reaper.SetExtState("Console", "export_last", id, true)
-    if hu then msg = msg:gsub("saved", "kész"):gsub("Export folder", "Export mappa"):gsub(" files", " fájl"):gsub("mixed", "kevert"):gsub("dry", "száraz") end
+    if hu then msg = msg:gsub("saved", "kész"):gsub("Export folder", "az Export mappában"):gsub(" files", " fájl"):gsub("mixed", "kevert"):gsub("dry", "száraz") end
     reaper.SetExtState("Console", "notice_mx", string.format("%.3f\t%s", reaper.time_precise() + 5, "EXPORT  ·  " .. msg), false)
   else reaper.MB(msg, "IYLAV – Export", 0) end
 end
@@ -6274,6 +6287,7 @@ function REF.reset(slot)
   if slot == 1 and REF.KT then REF.KT.reset(0) end
   if slot == 1 and REF.lis_on then REF.lis.reset = REF.lis.reset + 1; REF.lis_write() end
   reaper.gmem_write(REF.G[slot] + 100, reaper.gmem_read(REF.G[slot] + 100) + 1)
+  if slot == 1 then reaper.gmem_write(REF.G[1] + 4, 0) end      -- the old figures count no more, even before the meter runs again
 end
 -- a REFERENCE sáv (létrehozza, ha nincs): master-küldés ki, hardverkimenet 1/2, mérő, szín, üres
 function REF.ensure_track()
@@ -6840,6 +6854,21 @@ function REF.g(slot, off)
   if slot == 2 then return REF.gB(off) end
   return REF.raw(slot, off)
 end
+-- Only what was measured is written or drawn: src_on = the side has a source at all (the meter's memory keeps the last song of a
+-- removed reference, and is 0 before the first one), measured = something was heard, live = it is heard now (a saved song never is)
+function REF.src_on(slot)
+  if slot == 1 then return REF.has_ref() end
+  if slot == 2 then return REF.B_on() end
+  return true
+end
+function REF.measured(slot, secs)
+  local t, tp = REF.g(slot, 4), REF.g(slot, 5)
+  return REF.src_on(slot) and (t or 0) > (secs or 0) and (tp or -100) > -90
+end
+function REF.live(slot)
+  local m = REF.g(slot, 1)
+  return REF.measured(slot) and m ~= nil and m > -70
+end
 -- mentett mérés (bank-elem) egy mérő-mezője, a RefMeter gmem-kiosztása szerint
 function REF.pget(p, off)
   if not p then return off == 4 and 0 or -100 end
@@ -6925,6 +6954,7 @@ end
 function REF.B_reset()
   REF.B.reset = REF.B.reset + 1
   reaper.gmem_write(REF.G[2] + 100, reaper.gmem_read(REF.G[2] + 100) + 1)
+  reaper.gmem_write(REF.G[2] + 4, 0)
   if REF.B_lis() then REF.lis_write() end
 end
 function REF.ensureB()
@@ -8025,6 +8055,7 @@ function REF.draw_compare(px, gy, gw, gh, z, f, txt)
     return n0 > 0 and s0 / n0 or 0
   end
   local notes = {}
+  local function num(fmt, x) return x and string.format(fmt, x) or "–" end   -- a value missing from an old save is not 0
   for i, p in ipairs(list) do
     local y = ty + (i * 22) * z
     local col = REF.src_col(p.src, i)
@@ -8043,13 +8074,13 @@ function REF.draw_compare(px, gy, gw, gh, z, f, txt)
     end
     local vals = {
       vname .. (i == 1 and "  (base)" or ""),
-      string.format("%.1f", p.I or 0),
-      i == 1 and "–" or string.format("%+.1f", (p.I or 0) - (base.I or 0)),
-      string.format("%.1f dBTP", p.TP or 0),
-      string.format("%.1f", plr),
-      string.format("%d %%", math.floor((p.width or 0) + 0.5)),
-      string.format("%d / %d / %d %%", math.floor((p.wl or 0) + 0.5), math.floor((p.wm or 0) + 0.5), math.floor((p.wh or 0) + 0.5)),
-      string.format("%.2f", p.corr or 0),
+      num("%.1f", p.I),
+      i == 1 and "–" or num("%+.1f", p.I and base.I and p.I - base.I),
+      num("%.1f dBTP", p.TP),
+      num("%.1f", (p.sec and p.sec.plr or (p.TP and p.I)) and plr),
+      num("%.0f %%", p.width),
+      p.wl and p.wm and p.wh and string.format("%.0f / %.0f / %.0f %%", p.wl, p.wm, p.wh) or "–",
+      num("%.2f", p.corr),
       i == 1 and "–" or string.format("low %+.1f · high %+.1f · air %+.1f", dlo, dhi, dair),
       p.date or "",
     }
@@ -8155,6 +8186,7 @@ function REF.draw_advice(px, gy, gw, gh, z, f, txt)
     info = "Reference song average vs. the last ~8 s of your mix (changes as the song goes on)."
   end
   f(10, false)
+  info = ST.LG.t(info)
   local maxw = gw - (tx - px) - 280 * z
   while #info > 4 and gfx.measurestr(info) > maxw do info = utf8_chop(info) end
   txt(tx + 10 * z, gy, info, 0.70, 0.70, 0.68)
@@ -8195,7 +8227,8 @@ function REF.draw_advice(px, gy, gw, gh, z, f, txt)
     txt(px + 12 * z, y + (rh - 3 * z) / 2 - 7 * z, lab[a.st] or "", c[1], c[2], c[3])
     txt(px + 80 * z, y + (rh - 3 * z) / 2 - 7 * z, a.cat, 0.75, 0.75, 0.72)
     f(11, false)
-    local t = a.text
+    local text = ST.LG.t(a.text)
+    local t = text
     local maxw = gw - 190 * z - (a.fn and 80 * z or 0)
     if a.fn and a.st ~= "ok" then
       local bx, bw2 = px + gw - 72 * z, 66 * z
@@ -8213,7 +8246,7 @@ function REF.draw_advice(px, gy, gw, gh, z, f, txt)
       f(11, false)
     end
     while #t > 4 and gfx.measurestr(t) > maxw do t = utf8_chop(t) end
-    if t ~= a.text then t = t .. "…" end
+    if t ~= text then t = t .. "…" end
     txt(px + 180 * z, y + (rh - 3 * z) / 2 - 7 * z, t, 0.92, 0.92, 0.90)
     if #a.tracks > 0 then
       local trs = a.tracks
@@ -8237,7 +8270,7 @@ function REF.draw_advice(px, gy, gw, gh, z, f, txt)
       local cx = px + ((i - 1) % 2) * colw
       local cy = y + 20 * z + math.floor((i - 1) / 2) * 18 * z
       if cy > gy + gh then break end
-      local t = "• " .. l
+      local t = "• " .. ST.LG.t(l)
       while #t > 4 and gfx.measurestr(t) > colw - 12 * z do t = utf8_chop(t) end
       txt(cx, cy, t, 0.80, 0.90, 0.80)
     end
@@ -8351,7 +8384,7 @@ function REF.draw(tbh)
   btn(col(3), byl, CW, bh, "REF B", REF.mode == "refb", G2, function() REF.set_mode("refb") end)
   f(12, true)
   local gain = REF.lis_on and REF.lis.gain or (tr and lin2db(reaper.GetMediaTrackInfo_Value(tr, "D_VOL")) or 0)
-  btn(col(4), byl, CW, bh, string.format("MATCH %+.1f dB", gain), REF.match, BLU, function()
+  btn(col(4), byl, CW, bh, string.format("MATCH %s dB", live and string.format("%+.1f", gain) or "–"), REF.match, BLU, function()
     REF.match = not REF.match
     reaper.SetExtState("Console", "ref_match", REF.match and "1" or "0", true)
     if not REF.match then
@@ -8423,7 +8456,7 @@ function REF.draw(tbh)
   if hasB then txt(cx4, ty, "REF B", REF.GRN[1], REF.GRN[2], REF.GRN[3]) end
   local function v(slot, off, fmt, lo)
     local x0 = REF.g(slot, off)
-    if lo and x0 <= lo then return "–" end
+    if not REF.measured(slot) or not x0 or (lo and x0 <= lo) then return "–" end
     return string.format(fmt, x0)
   end
   local rows = {
@@ -8433,10 +8466,10 @@ function REF.draw(tbh)
     { "Short-term max", function(s) return v(s, 11, "%.1f LUFS", -70) end },
     { "True peak max", function(s) return v(s, 5, "%.1f dBTP", -90) end },
     { "Sample peak max", function(s) return v(s, 6, "%.1f dBFS", -90) end },
-    { "PLR (TP – I)", function(s) local i, t = REF.g(s, 3), REF.g(s, 5); return i > -70 and string.format("%.1f dB", t - i) or "–" end },
-    { "Correlation", function(s) return string.format("%+.2f", REF.g(s, 8)) end },
-    { "Stereo width", function(s) return string.format("%d %%", math.floor(REF.g(s, 10) + 0.5)) end },
-    { "Measured", function(s) local t = REF.g(s, 4); return string.format("%d:%02d", math.floor(t / 60), math.floor(t % 60)) end },
+    { "PLR (TP – I)", function(s) local i, t = REF.g(s, 3), REF.g(s, 5); return REF.measured(s) and i > -70 and string.format("%.1f dB", t - i) or "–" end },
+    { "Correlation", function(s) return v(s, 8, "%+.2f") end },
+    { "Stereo width", function(s) return v(s, 10, "%.0f %%") end },
+    { "Measured", function(s) if not REF.measured(s) then return "–" end; local t = REF.g(s, 4); return string.format("%d:%02d", math.floor(t / 60), math.floor(t % 60)) end },
   }
   f(12, false)
   for i, r in ipairs(rows) do
@@ -8455,16 +8488,17 @@ function REF.draw(tbh)
     local bx, bw2, bh2 = cx2, 180 * z, 12 * z
     rgb(0.05, 0.05, 0.06); rect(bx, y + 2 * z, bw2, bh2)
     if mark then rgb(1, 1, 1, 0.25); rect(bx + bw2 * (mark - lo) / (hi - lo), y, 1, bh2 + 4 * z) end
+    if not val then return end             -- nothing is heard now: an empty bar
     local t = math.max(0, math.min(1, (val - lo) / (hi - lo)))
     rgb(col[1], col[2], col[3]); rect(bx + bw2 * t - 2 * z, y + 2 * z, 4 * z, bh2)
   end
   f(11, false)
-  bar(yy, "Phase (live) MIX", REF.g(0, 7), -1, 1, REF.CM, 0)
-  bar(yy + 20 * z, "Phase (live) REF", REF.g(1, 7), -1, 1, REF.CA, 0)
-  bar(yy + 44 * z, "Width (live) MIX", REF.g(0, 9), 0, 150, REF.CM, 100)
-  bar(yy + 64 * z, "Width (live) REF", REF.g(1, 9), 0, 150, REF.CA, 100)
+  bar(yy, "Phase (live) MIX", REF.live(0) and REF.g(0, 7), -1, 1, REF.CM, 0)
+  bar(yy + 20 * z, "Phase (live) REF", REF.live(1) and REF.g(1, 7), -1, 1, REF.CA, 0)
+  bar(yy + 44 * z, "Width (live) MIX", REF.live(0) and REF.g(0, 9), 0, 150, REF.CM, 100)
+  bar(yy + 64 * z, "Width (live) REF", REF.live(1) and REF.g(1, 9), 0, 150, REF.CA, 100)
   if hasB then
-    bar(yy + 84 * z, "Width (live) REF B", REF.g(2, 9), 0, 150, REF.GRN, 100)
+    bar(yy + 84 * z, "Width (live) REF B", REF.live(2) and REF.g(2, 9), 0, 150, REF.GRN, 100)
     yy = yy + 20 * z
   end
   -- a referencia hangneme / tempója / üteme (fájl, bemenet, YouTube vagy Apple Music)
@@ -8473,7 +8507,8 @@ function REF.draw(tbh)
     f(11, true); txt(cx1, ky, "REFERENCE KEY · TEMPO · METER", 0.561, 0.690, 0.800)
     f(12, true)
     local line
-    if REF.profile then
+    if not REF.has_ref() then line = "–"
+    elseif REF.profile then
       local p = REF.profile
       line = (p.key or p.bpm) and string.format("%s  ·  %s  ·  %s   (saved)", p.key or "–", p.bpm and string.format("%.1f BPM", p.bpm) or "–", p.meter or "–")
         or "– (not in this save: play the reference live and save it again)"
@@ -8528,16 +8563,16 @@ function REF.draw(tbh)
       px0, py0 = x1, y1
     end
   end
-  curve(REF.rel(0, 20), REF.CM, 0.45, 1)
-  curve(REF.rel(1, 20), REF.CA, 0.45, 1)
-  if hasB then curve(REF.rel(2, 20), REF.GRN, 0.45, 1) end
-  if REF.g(0, 4) > 2 then curve(REF.rel(0, 60), REF.CM, 1, math.max(2, math.floor(2 * z))) end
-  if REF.g(1, 4) > 2 then curve(REF.rel(1, 60), REF.CA, 1, math.max(2, math.floor(2 * z))) end
-  if hasB and REF.g(2, 4) > 2 then curve(REF.rel(2, 60), REF.GRN, 1, math.max(2, math.floor(2 * z))) end
+  if REF.live(0) then curve(REF.rel(0, 20), REF.CM, 0.45, 1) end
+  if REF.live(1) then curve(REF.rel(1, 20), REF.CA, 0.45, 1) end
+  if hasB and REF.live(2) then curve(REF.rel(2, 20), REF.GRN, 0.45, 1) end
+  if REF.measured(0, 2) then curve(REF.rel(0, 60), REF.CM, 1, math.max(2, math.floor(2 * z))) end
+  if REF.measured(1, 2) then curve(REF.rel(1, 60), REF.CA, 1, math.max(2, math.floor(2 * z))) end
+  if hasB and REF.measured(2, 2) then curve(REF.rel(2, 60), REF.GRN, 1, math.max(2, math.floor(2 * z))) end
   -- különbség (REF – MIX) sávonként
   local dy = gy + gh + 14 * z
   local dh2 = math.min(60 * z, ph - (dy - py) - 30 * z)
-  if dh2 > 20 * z and REF.g(0, 4) > 2 and REF.g(1, 4) > 2 then
+  if dh2 > 20 * z and REF.measured(0, 2) and REF.measured(1, 2) then
     f(10, true); txt(gx, dy - 2 * z, "REF – MIX  (what MATCH corrects)", 0.7, 0.7, 0.68)
     local mr, rr = REF.rel(0, 60), REF.rel(1, 60)
     local mid = dy + 14 * z + dh2 / 2
@@ -8824,7 +8859,7 @@ function REF.KT.draw(tbh)
   btn(px + pw - cw - 12 * z, py + 10 * z, cw, 26 * z, "✕  CLOSE", false, AMB, function() K.open = false end)
   f(12, false)
   txt(px + 18 * z, py + 46 * z, (ST.LG.lang() == "hu" and "Játssz egy ötletet 15–30 másodpercig: gitár vagy billentyű élőben (bekapcsolt bemenet-monitorozással) vagy egy loop." or "Play an idea – guitar or keys live (input monitoring on), or a loop – for 15–30 seconds."), 0.75, 0.75, 0.72)
-  txt(px + 18 * z, py + 66 * z, (ST.LG.lang() == "hu" and "A kijelölt sávot vagy a MASTERT (az egész mixet) hallgatja; az APPLY beállítja a hangnemet, a tempót és az ütemet a REAPER-ben." or "Listens on the selected track or on the MASTER (the whole mix); APPLY sets the key, tempo and meter in REAPER."), 0.75, 0.75, 0.72)
+  txt(px + 18 * z, py + 66 * z, (ST.LG.lang() == "hu" and "A kijelölt sávot vagy a MASTERT (az egész mixet) hallgatja; a BEÁLLÍTÁSA gombok átviszik a hangnemet, a tempót és az ütemet a REAPER-be." or "Listens on the selected track or on the MASTER (the whole mix); APPLY sets the key, tempo and meter in REAPER."), 0.75, 0.75, 0.72)
   local sel = reaper.GetSelectedTrack(0, 0)
   local seln = sel and select(2, reaper.GetTrackName(sel)) or "–"
   local by = py + 96 * z
@@ -8856,11 +8891,11 @@ function REF.KT.draw(tbh)
     return
   end
   f(11, false)
-  if r.locked then txt(col1, yy - 22 * z, (ST.LG.lang() == "hu" and "Az elemzés kész, az eredmény rögzítve. Új méréshez: RESET / LISTEN AGAIN." or "Analysis complete – result fixed. RESET / LISTEN AGAIN for a new measurement."), 0.55, 0.90, 0.55)
+  if r.locked then txt(col1, yy - 22 * z, (ST.LG.lang() == "hu" and "Az elemzés kész, az eredmény rögzítve. Új méréshez: ÚJRA (nulláról)." or "Analysis complete – result fixed. RESET / LISTEN AGAIN for a new measurement."), 0.55, 0.90, 0.55)
   else txt(col1, yy - 22 * z, string.format("Analysing… %d / %d s – the result is fixed after %d seconds.", math.floor(r.secs), REF.KT.LOCK, REF.KT.LOCK), 0.95, 0.8, 0.45) end
   -- HANGNEM
   local key = K.choice.key or (r.key and r.key.name)
-  f(11, true); txt(col1, yy, "KEY", 0.7, 0.7, 0.68)
+  f(11, true); txt(col1, yy, ST.LG.lang() == "hu" and "HANGNEM" or "KEY", 0.7, 0.7, 0.68)
   f(30, true); txt(col1, yy + 16 * z, key or "–", 1.0, 0.85, 0.55)
   if r.key then
     conf(col1, yy + 60 * z, r.keyconf or 0)
@@ -8871,7 +8906,7 @@ function REF.KT.draw(tbh)
   -- TEMPÓ
   local c2 = col1 + 290 * z
   local bpm = r.bpm and r.bpm * (K.choice.mult or 1)
-  f(11, true); txt(c2, yy, "TEMPO", 0.7, 0.7, 0.68)
+  f(11, true); txt(c2, yy, ST.LG.lang() == "hu" and "TEMPÓ" or "TEMPO", 0.7, 0.7, 0.68)
   f(30, true); txt(c2, yy + 16 * z, bpm and string.format("%.1f BPM", bpm) or "–", 1.0, 0.85, 0.55)
   if bpm then
     conf(c2, yy + 60 * z, r.tempoconf or 0)
@@ -8884,7 +8919,7 @@ function REF.KT.draw(tbh)
   -- ÜTEM
   local c3 = c2 + 290 * z
   local meter = K.choice.meter or r.meter
-  f(11, true); txt(c3, yy, "METER", 0.7, 0.7, 0.68)
+  f(11, true); txt(c3, yy, ST.LG.lang() == "hu" and "ÜTEM" or "METER", 0.7, 0.7, 0.68)
   f(30, true); txt(c3, yy + 16 * z, meter or "–", 1.0, 0.85, 0.55)
   if meter then
     conf(c3, yy + 60 * z, r.meterconf or 0)
@@ -9370,7 +9405,7 @@ function ST.ADV.draw(tbh)
   if #A_.list == 0 then f(14, true); txt(lx, ly + 10 * z, hu and "Nem találtam semmit, amin javítani kellene. 👍" or "Nothing to improve found. 👍", 0.45, 0.85, 0.55) end
   A_.total = total
   f(11, false)
-  txt(lx, py + ph - 18 * z, hu and "Lejátszás közben mér: játszd le a dal leghangosabb részét, majd RESCAN. Minden ALKALMAZ egy visszavonási lépés (Cmd+Z)."
+  txt(lx, py + ph - 18 * z, hu and "Lejátszás közben mér: játszd le a dal leghangosabb részét, majd ÚJRA. Minden ALKALMAZ egy visszavonási lépés (Cmd+Z)."
     or "Levels are measured while playing: play the loudest part of the song, then RESCAN. Every APPLY is one undo step (Cmd+Z).", 0.6, 0.62, 0.66)
 end
 ST.SNG = dofile(dir .. "song_lib.lua").init({ REF = REF, M = M, EQS = ST.eqs() })   -- a preset from a song (1.101.407)
@@ -9538,7 +9573,7 @@ function ST.MXP.draw(tbh)
     if r[6] then btn(bx - 2 * z, y + 5 * z, 40 * z, rowh - 10 * z, "✕", false, r[6]) end
     if r[6] then add_tip(bx - 2 * z, y + 5 * z, bx + 38 * z, y + rowh - 5 * z, HELP_COL, { "Delete", "Removes this entry from the bank (asks first)." }, true) end
   end
-  if #items == 0 then f(12, false); txt(lx + 14 * z, listy + 14 * z, P.tab == "mix" and (ST.LG.lang() == "hu" and "Még nincs mentett mix: lent a SAVE CURRENT MIX gomb." or "No saved mixes yet: SAVE CURRENT MIX below.") or (P.tab == "ref" and (ST.LG.lang() == "hu" and "Még nincs mentett referencia." or "No saved references yet.") or (P.tab == "song" and P.q == "") and ST.SNG.tr("No presets yet: choose where to play the song, below.", "Még nincs preset: válaszd ki lent, hol szóljon a dal.") or "Nothing matches."), 0.7, 0.7, 0.68) end
+  if #items == 0 then f(12, false); txt(lx + 14 * z, listy + 14 * z, P.tab == "mix" and (ST.LG.lang() == "hu" and "Még nincs mentett mix: lent a MOSTANI MIX MENTÉSE… gomb." or "No saved mixes yet: SAVE CURRENT MIX below.") or (P.tab == "ref" and (ST.LG.lang() == "hu" and "Még nincs mentett referencia." or "No saved references yet.") or (P.tab == "song" and P.q == "") and ST.SNG.tr("No presets yet: choose where to play the song, below.", "Még nincs preset: válaszd ki lent, hol szóljon a dal.") or "Nothing matches."), 0.7, 0.7, 0.68) end
   -- alsó sor
   local fy = py + ph - foot + 10 * z
   f(11, true)
@@ -9552,7 +9587,7 @@ function ST.MXP.draw(tbh)
     btn(lx, fy, 180 * z, 28 * z, "SAVE CURRENT MIX…", false, function() REF.save_mix() end)
   else
     local x2 = btn(lx, fy, 170 * z, 28 * z, P.tab == "artist" and "+ NEW GENRE…" or "+ NEW MIX STYLE…", false, function() ST.MXP.add(P.tab == "engineer") end)
-    f(10, false); txt(x2 + 6 * z, fy + 8 * z, ST.LG.lang() == "hu" and "Az APPLY felülírja a mostani beállításokat – egy visszavonási lépés (Cmd+Z)." or "APPLY overwrites the current settings – one undo step (Cmd+Z).", 0.55, 0.55, 0.53)
+    f(10, false); txt(x2 + 6 * z, fy + 8 * z, ST.LG.lang() == "hu" and "Az ALKALMAZ felülírja a mostani beállításokat – egy visszavonási lépés (Cmd+Z)." or "APPLY overwrites the current settings – one undo step (Cmd+Z).", 0.55, 0.55, 0.53)
   end
 end
 
@@ -9922,7 +9957,7 @@ function ST.TRN.draw(tbh)
   local cw = gfx.measurestr("✕  CLOSE") + 24 * z
   btn(px + pw - cw - 12 * z, py + 10 * z, cw, 26 * z, "✕  CLOSE", false, AMB, function() P.open = false end)
   f(12, false)
-  txt(px + 18 * z, py + 46 * z, (ST.LG.lang() == "hu" and "Jelöld ki a gyakorolt részt (időkijelölés), állítsd be a sebességeket, és nyomd meg a START gombot." or "Select the section you practise (time selection), set the speeds and press START."), 0.75, 0.75, 0.72)
+  txt(px + 18 * z, py + 46 * z, (ST.LG.lang() == "hu" and "Jelöld ki a gyakorolt részt (időkijelölés), állítsd be a sebességeket, és nyomd meg az INDÍTÁS gombot." or "Select the section you practise (time selection), set the speeds and press START."), 0.75, 0.75, 0.72)
   txt(px + 18 * z, py + 64 * z, (ST.LG.lang() == "hu" and "A rész körbe megy; N körönként egy lépéssel gyorsul a célig. Csak a lejátszás sebessége változik, a tempótérkép marad." or "The section loops; after every N loops the speed goes up one step until the target. Only the playrate changes – the tempo map stays."), 0.75, 0.75, 0.72)
 
   -- ---- bal oldal: beállítások
@@ -10822,7 +10857,7 @@ end
 local function fader_edit(tr)
   local db = lin2db(reaper.GetMediaTrackInfo_Value(tr, "D_VOL"))
   local _, nm = reaper.GetTrackName(tr)
-  local ok, txt = reaper.GetUserInputs(TITLE .. " – " .. nm, 1, "Volume (dB, -inf … +12):,extrawidth=40",
+  local ok, txt = reaper.GetUserInputs(TITLE .. " – " .. nm, 1, "Volume (dB; -inf … +12):,extrawidth=40",
     db <= -149 and "-inf" or string.format("%.1f", db))
   if not ok then return end
   local l = txt:lower():gsub(",", ".")
@@ -12114,4 +12149,5 @@ ST.loop_body = function()
   gfx.update()
   return true
 end
+ST.LG.hook_gfx()                               -- Hungarian: whatever is drawn or measured goes through msg_hu.lua
 loop()

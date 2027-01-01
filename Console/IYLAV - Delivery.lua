@@ -61,8 +61,8 @@ W.open({ title = "IYLAV – Vocal check", id = "IYLAVVocalCheck", head = "VOCAL 
     if n == 0 and pack then U.col(U.INK); U.text(H("No vocals: the package is made without an instrumental.", "Nincs ének: a csomag instrumentális nélkül készül el."), 20, y, 0, WW - 40)
     elseif n == 0 then U.col({ 0.55, 0.10, 0.06 }); U.text(H("No vocal track was found! Click the vocals in the list.", "Nem találtam énekesávot! Kattints a listában az énekekre."), 20, y, 0, WW - 40)
     else U.col(U.INK); U.text(string.format(H("%d of %d tracks are vocals.", "%d ének a %d sávból."), n, #list), 20, y, 0, WW - 40) end
-    if U.key(WW - 350, HH - 52, 120, 34, "CANCEL", false, { "CANCEL", H("Nothing is rendered. Your marks stay.", "Nem készül fájl. A jelöléseid megmaradnak.") }) then W.quit() end
-    if U.key(WW - 220, HH - 52, 200, 34, "RENDER", n > 0 or pack, { "RENDER", H("Makes the files with these vocals.", "Elkészíti a fájlokat ezekkel az énekekkel.") }, n == 0 and not pack) then
+    if U.key(WW - 350, HH - 52, 120, 34, H("CANCEL", "MÉGSE"), false, { H("CANCEL", "MÉGSE"), H("Nothing is rendered. Your marks stay.", "Nem készül fájl. A jelöléseid megmaradnak.") }) then W.quit() end
+    if U.key(WW - 220, HH - 52, 200, 34, H("RENDER", "FÁJLOK KÉSZÍTÉSE"), n > 0 or pack, { H("RENDER", "FÁJLOK KÉSZÍTÉSE"), H("Makes the files with these vocals.", "Elkészíti a fájlokat ezekkel az énekekkel.") }, n == 0 and not pack) then
       W.after = function() W.done(ask[2]) end
     end
   end })

@@ -130,12 +130,12 @@ local function draw(U)
       set = function(v) P[k[1]] = v; dirty = true end, tip = { k[2], k[6] } }, 66 + (i - 1) * 118, 268, 28)
   end
   U.title(H("ANCHOR", "HORGONY"), 498, 216, 242)
-  local a = U.choice(498, 250, 242, 28, { { 1, "MEAN" }, { 2, "MIN" }, { 3, "MAX" }, { 4, "MID" }, { 5, "ZERO" } }, P.anchor, { H("ANCHOR", "HORGONY"),
+  local a = U.choice(498, 250, 242, 28, { { 1, H("MEAN", "ÁTLAG") }, { 2, "MIN" }, { 3, "MAX" }, { 4, H("MID", "KÖZÉP") }, { 5, H("ZERO", "NULLA") } }, P.anchor, { H("ANCHOR", "HORGONY"),
     H("The value that SCALE leaves alone: the average, the softest, the loudest, the middle of the range or zero.", "Az az érték, amelyhez a SCALE nem nyúl: az átlag, a leghalkabb, a leghangosabb, a tartomány közepe vagy a nulla.") })
   if a then P.anchor = a; dirty = true end
-  if U.key(498, 286, 242, 28, "RESET", false, { "RESET", H("All four knobs back to the start.", "Mind a négy gomb vissza az alapra.") }) then P.scale, P.offset, P.rs, P.re = 100, 0, 100, 100; dirty = true end
-  if U.key(470, HH - 62, 120, 40, "CANCEL", false, { "CANCEL  (Esc)", H("Back to the original values.", "Vissza az eredeti értékekre.") }) then finish(false); W.quit() end
-  if U.key(600, HH - 62, 140, 40, "APPLY", true, { "APPLY  (Enter)", H("Keeps the change, one undo step.", "Megtartja a változást, egy visszavonási lépés.") }) then finish(true); W.quit() end
+  if U.key(498, 286, 242, 28, H("RESET", "ALAPHELYZET"), false, { H("RESET", "ALAPHELYZET"), H("All four knobs back to the start.", "Mind a négy gomb vissza az alapra.") }) then P.scale, P.offset, P.rs, P.re = 100, 0, 100, 100; dirty = true end
+  if U.key(470, HH - 62, 120, 40, H("CANCEL", "MÉGSE"), false, { H("CANCEL  (Esc)", "MÉGSE  (Esc)"), H("Back to the original values.", "Vissza az eredeti értékekre.") }) then finish(false); W.quit() end
+  if U.key(600, HH - 62, 140, 40, H("APPLY", "ALKALMAZ"), true, { H("APPLY  (Enter)", "ALKALMAZ  (Enter)"), H("Keeps the change, one undo step.", "Megtartja a változást, egy visszavonási lépés.") }) then finish(true); W.quit() end
   U.font(15); U.col(U.INK2)
   U.text(H("Drag = turn, Shift = fine, double-click = default", "Húzás = tekerés, Shift = finoman, dupla kattintás = alap"), 20, HH - 50, 0, 430)
 end

@@ -28,6 +28,7 @@ lvl = 0;
 gmem[3000] = 0;
 
 snap = 4096;               // az elemzett ablak lineáris másolata
+SEV = 10000; SOD = 11000; QEV = 12000; QOD = 13000; QEV[0] = QOD[0] = 0;
 state = 0; ctau = 1;
 CH = 24;                   // ennyi periódus-jelöltet számol egy blokkban (a CPU-terhelés szétterítése)
 
@@ -35,16 +36,17 @@ CH = 24;                   // ennyi periódus-jelöltet számol egy blokkban (a 
 function take_snapshot() local(j) (
   j = 0;
   loop(W + TMAX + 2, snap[j] = buf[(wpos + j) % N]; j += 1; );
+  // every second value in two rows, and running sums of their squares: then d(tau) needs only a sum of products
+  j = 0; loop((W + TMAX + 2) / 2, SEV[j] = snap[2 * j]; SOD[j] = snap[2 * j + 1]; QEV[j + 1] = QEV[j] + SEV[j] * SEV[j]; QOD[j + 1] = QOD[j] + SOD[j] * SOD[j]; j += 1; );
   ctau = 1; state = 1;
 );
 
-// 2. lépés: d(tau) darabokban, blokkonként CH darab
-function diff_chunk() local(k, s, j, a, p, q) (
+// 2. lépés: d(tau) darabokban, blokkonként CH darab: sum of (a - b)^2 = sum a^2 + sum b^2 - 2 sum a b (after 1.0.1; REAPER's mem_multiply_sum)
+function diff_chunk() local(h, r, q) (
   loop(CH,
     ctau <= TMAX ? (
-      s = 0; p = snap; q = snap + ctau; j = 0;
-      loop(W / 2, a = p[j] - q[j]; s += a * a; j += 2; );
-      d[ctau] = s;
+      h = floor(ctau / 2); (ctau & 1) ? ( r = SOD; q = QOD; ) : ( r = SEV; q = QEV; );
+      d[ctau] = max(0, QEV[W / 2] + q[h + W / 2] - q[h] - 2 * mem_multiply_sum(SEV, r + h, W / 2));
       ctau += 1;
     );
   );

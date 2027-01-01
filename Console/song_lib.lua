@@ -265,7 +265,7 @@ function S.strength(k)
   c.k = k
   if set_strength(c, old) == false then
     S.cur_c = nil
-    say("The bands of Song Tone could not be changed: press REMOVE, then APPLY again.", "A Song Tone sávjait nem sikerült átállítani: nyomd meg a LEVÉTEL, majd újra az APPLY gombot.", true)
+    say("The bands of Song Tone could not be changed: press REMOVE, then APPLY again.", "A Song Tone sávjait nem sikerült átállítani: nyomd meg a LEVÉTEL, majd újra az ALKALMAZ gombot.", true)
   else store(c) end
   reaper.Undo_EndBlock("Console: song preset strength " .. k .. " %", -1)
 end

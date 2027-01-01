@@ -11,6 +11,12 @@ function RU.kind(tr, fx)
   if not fx or fx < 0 then return nil end
   local ok, id = reaper.TrackFX_GetNamedConfigParm(tr, fx, "fx_ident")
   id = (ok and id or ""):lower():match("([^/\\]*)$") or ""
+  -- an offline plug-in (the limiter while it is switched off) reports no file: its original name tells what it is
+  if id == "" then
+    local ok2, on = reaper.TrackFX_GetNamedConfigParm(tr, fx, "original_name")
+    on = ok2 and on:lower():match("^vst3?i?: (%w+) %(cockos%)") or ""
+    for _, k in ipairs(RU.KINDS) do if on == k then return k end end
+  end
   for _, k in ipairs(RU.KINDS) do if id:find(k .. ".", 1, true) == 1 then return k end end
   return nil
 end

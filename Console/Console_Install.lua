@@ -350,6 +350,15 @@ do
   end
 end
 
+-- 2c3a3e. IYLAV's window for a track's routing; the AUX SENDS title opens it
+do
+  local path = dir .. "IYLAV - Routing.lua"
+  if reaper.file_exists(path) then
+    local id = reaper.AddRemoveReaScript(true, 0, path, true)
+    if id and id ~= 0 then log[#log + 1] = "✓ Routing window action registered (\"IYLAV - Routing\")" end
+  end
+end
+
 -- 2c3a3b. IYLAV – Bass: an action that adds the bass track
 do
   local path = dir .. "IYLAV - Bass.lua"

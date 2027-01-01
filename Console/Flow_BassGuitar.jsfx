@@ -373,19 +373,20 @@ tone < 100 ? (
 spl0 = spl1 = out * gout;
 
 @gfx 700 412
+function hl(en, hu) ( gmem[900011] >= 1 ? hu : en; );      // the language of the Console
 flook_tone = 1; fui_begin(700, 412);
-fui_title("Bass", "sampled bass guitars");
+fui_title("Bass", hl("sampled bass guitars", "hangmintás basszusgitárok"));
 gfx_setfont(2, "Flow Panel", fui_S * 14);
-kit_state == 2 ? ( flook_dim(); sprintf(#ui_s, "%s   |   sustain pedal %s", inst == 1 ? "Growl – four strings, both pickups" : "Dark – five strings, neck pickup", pedal ? "down" : "up"); )
-: kit_state == 3 ? ( flook_alert(); sprintf(#ui_s, "Samples could not be loaded: %s", #err); )
-: dl ? ( flook_warn(); sprintf(#ui_s, "Downloading %s – it loads by itself when ready.", #kitname); )
-: dle ? ( flook_alert(); sprintf(#ui_s, "Download failed: %s", #dlerr); )
-: !kit_missing ? ( flook_warn(); strcpy(#ui_s, "Loading the bass…"); )
-: ( flook_warn(); strcpy(#ui_s, dlreq ? "Starting the download – the Console asks you first." : inst == 1 ? "GROWL is not installed yet – press DOWNLOAD (once)." : "DARK is not installed yet – press DOWNLOAD (once)."); );
+kit_state == 2 ? ( flook_dim(); sprintf(#ui_s, hl("%s   |   sustain pedal %s", "%s   |   kitartópedál %s"), inst == 1 ? hl("Growl – four strings, both pickups", "Growl – négy húr, mindkét hangszedő") : hl("Dark – five strings, neck pickup", "Dark – öt húr, nyaki hangszedő"), pedal ? hl("down", "lent") : hl("up", "fent")); )
+: kit_state == 3 ? ( flook_alert(); sprintf(#ui_s, hl("Samples could not be loaded: %s", "A hangminták nem tölthetők be: %s"), #err); )
+: dl ? ( flook_warn(); sprintf(#ui_s, hl("Downloading %s – it loads by itself when ready.", "Letöltés: %s – ha kész, magától betölt."), #kitname); )
+: dle ? ( flook_alert(); sprintf(#ui_s, hl("Download failed: %s", "A letöltés nem sikerült: %s"), #dlerr); )
+: !kit_missing ? ( flook_warn(); strcpy(#ui_s, hl("Loading the bass…", "A basszus betöltése…")); )
+: ( flook_warn(); strcpy(#ui_s, dlreq ? hl("Starting the download – the Console asks you first.", "Indul a letöltés – a Console előbb rákérdez.") : inst == 1 ? hl("GROWL is not installed yet – press DOWNLOAD (once).", "A GROWL még nincs telepítve – nyomd meg a DOWNLOAD gombot (egyszer kell).") : hl("DARK is not installed yet – press DOWNLOAD (once).", "A DARK még nincs telepítve – nyomd meg a DOWNLOAD gombot (egyszer kell).")); );
 fui_text(14, 35, #ui_s);
 kit_state != 2 && kit_missing && !dl ? (
   fui_button(568, 8, 118, 24, 1, "DOWNLOAD") ? ( gmem[900000] = 22 + inst; dlreq = 1; );
-  fui_tip(fui_mx >= 568 && fui_mx <= 686 && fui_my >= 8 && fui_my <= 32, 90, "DOWNLOAD: gets the chosen bass once (DARK about 81 MB, GROWL about 49 MB, from IYLAV's repository) – the Console asks first.", "DOWNLOAD: egyszer letölti a kiválasztott basszust (DARK kb. 81 MB, GROWL kb. 29 MB, az IYLAV tárolójából) – a Console előbb rákérdez.");
+  fui_tip(fui_mx >= 568 && fui_mx <= 686 && fui_my >= 8 && fui_my <= 32, 90, "DOWNLOAD: gets the chosen bass once (DARK about 81 MB, GROWL about 49 MB, from IYLAV's repository) – the Console asks first.", "DOWNLOAD: egyszer letölti a kiválasztott basszust (DARK kb. 81 MB, GROWL kb. 49 MB, az IYLAV tárolójából) – a Console előbb rákérdez.");
 );
 // GROWL from before 1.101.421: the newer, longer recordings are offered in the status line
 kit_state == 2 && old_set ? (

@@ -225,7 +225,7 @@ local function ask_name(default, kind)
   local mx, my = reaper.GetMousePosition()      -- the naming dialog opens where the track was added (the Engine moves it)
   reaper.SetExtState("Console", "dlg_place", "Console – new " .. kind .. " track" .. "\t" .. math.floor(mx) .. "\t" .. math.floor(my) .. "\t" .. reaper.time_precise(), false)
   local ok, s = reaper.GetUserInputs("Console – new " .. kind .. " track", 1,
-    "Track name (Vocal, Guitar, Bass, Drums, Synth, Keys... sets colour and preset),extrawidth=160", default)
+    "Track name (Vocal / Guitar / Bass / Drums / Synth / Keys … sets colour and preset),extrawidth=160", default)
   if not ok then return nil end
   s = s:gsub("^%s+", ""):gsub("%s+$", "")
   return s ~= "" and s or default
@@ -502,6 +502,143 @@ function TK.ext_midi_tree()
   return out
 end
 
+-- ------------------------------------------------------------------ several tracks at once (window: "IYLAV - New tracks.lua")
+-- A row: { n = how many, kind = "mono" | "stereo" | "guitar" | "midi" | "inst", name = text or nil, inp = first input (0 = input 1),
+-- step = true: every track the next input (else all on the same one), inst = { full, ident, name, param, value, ext, track = track name } }
+TK.show = show
+TK.MAX_ROW = 64
+local ROW_NAME = { mono = "Mono", stereo = "Stereo", guitar = "Guitar", midi = "MIDI" }
+
+-- the names the row's tracks get; taken = names in use (the project's and those of the rows before), filled further here
+function TK.row_names(row, taken)
+  local own = row.name and row.name ~= ""
+  local base = own and row.name or row.kind == "inst" and (row.inst and (row.inst.track or inst_default_name(row.inst)) or "Synth") or ROW_NAME[row.kind]
+  local out = {}
+  if row.n == 1 and (own or row.kind == "inst" and not taken[base]) then out[1] = base; taken[base] = true return out end
+  local k = 1
+  local b, num = base:match("^(.-)%s+(%d%d?)$")              -- "Tom 1" x 3 = Tom 1, Tom 2, Tom 3
+  if b and b ~= "" and own then base, k = b, tonumber(num) end
+  while #out < row.n do
+    local nm = base .. " " .. k
+    if not taken[nm] then taken[nm] = true; out[#out + 1] = nm end
+    k = k + 1
+  end
+  return out
+end
+function TK.names_in_use()
+  local t = {}
+  for i = 0, reaper.CountTracks(0) - 1 do t[select(2, reaper.GetTrackName(reaper.GetTrack(0, i)))] = true end
+  return t
+end
+
+-- the inputs of the row's audio tracks: first channel (from 0), or false where the sound card has no more inputs
+function TK.row_inputs(row)
+  local w, have, out = row.kind == "stereo" and 2 or 1, reaper.GetNumAudioInputs(), {}
+  for i = 1, row.n do
+    local c = (row.inp or 0) + (row.step and (i - 1) * w or 0)
+    out[i] = (not row.step or c + w <= have) and c or false
+  end
+  return out
+end
+
+-- adds the tracks of every row after the selected track, in this order, as one undo step. No track is armed by this (several armed at once
+-- would sound or record together): with AUTO REC on the first new one is selected and armed, the others when they are selected.
+-- Returns the tracks and the names of the instruments that could not be loaded.
+function TK.add_rows(rows)
+  local list, failed, taken = {}, {}, TK.names_in_use()
+  local auto = reaper.GetExtState("Console", "auto_arm") ~= "0"
+  reaper.Undo_BeginBlock(); reaper.PreventUIRefresh(1)
+  local good, err = xpcall(function()
+    for _, row in ipairs(rows) do
+      local names, ins = TK.row_names(row, taken), TK.row_inputs(row)
+      local midi = row.kind == "midi" or row.kind == "inst"
+      for i = 1, row.n do
+        local tr = new_track(names[i])
+        list[#list + 1] = tr
+        if row.kind == "inst" and row.inst then
+          local p = row.inst
+          local fx = reaper.TrackFX_AddByName(tr, p.full, false, -1000)
+          if fx < 0 and p.ident and p.ident ~= "" then fx = reaper.TrackFX_AddByName(tr, p.ident, false, -1000) end
+          if fx < 0 then failed[#failed + 1] = names[i]
+          elseif p.param then reaper.TrackFX_SetParam(tr, fx, p.param, p.value) end
+          for k, v in pairs(p.ext or {}) do reaper.GetSetMediaTrackInfo_String(tr, "P_EXT:" .. k, v, true) end
+        end
+        local inp = midi and TK.MIDI_ALL or ins[i] and ins[i] + (row.kind == "stereo" and 1024 or 0) or -1
+        reaper.SetMediaTrackInfo_Value(tr, "I_RECINPUT", inp)
+        reaper.SetMediaTrackInfo_Value(tr, "I_RECMON", (midi or row.kind == "guitar" or plays_live(names[i])) and 1 or 0)
+        reaper.SetMediaTrackInfo_Value(tr, "I_RECMODE", 0)
+        reaper.SetMediaTrackInfo_Value(tr, "I_RECARM", 0)      -- (in this order: a change of the arm switches the option off)
+        reaper.SetMediaTrackInfo_Value(tr, "B_AUTO_RECARM", auto and inp >= 0 and 1 or 0)
+        if midi then TK.empty_bar(tr, names[i]) end
+      end
+    end
+    if list[1] then
+      reaper.SetOnlyTrackSelected(list[1])
+      if auto and reaper.GetPlayState() & 4 == 0 and reaper.GetMediaTrackInfo_Value(list[1], "I_RECINPUT") >= 0 then      -- (not into a running recording)
+        reaper.SetMediaTrackInfo_Value(list[1], "I_RECARM", 1); reaper.SetMediaTrackInfo_Value(list[1], "B_AUTO_RECARM", 1)
+      end
+    end
+  end, debug.traceback)
+  reaper.PreventUIRefresh(-1)
+  reaper.Undo_EndBlock("Console: add " .. #list .. " tracks", -1)
+  reaper.TrackList_AdjustWindows(false)
+  if not good then error(err, 0) end
+  return list, failed
+end
+
+function TK.tell_failed(failed)
+  if #failed == 0 then return end
+  local ok, LG = pcall(dofile, (debug.getinfo(1, "S").source:match("^@(.*[\\/])") or "") .. "lang_lib.lua")
+  reaper.MB((ok and LG.lang() == "hu" and "Ezeken a sávokon nem töltődött be a hangszer (a sáv hangszer nélkül megvan):\n\n"
+    or "The instrument could not be loaded on these tracks (the tracks are there without it):\n\n") .. table.concat(failed, "\n"), "IYLAV – New tracks", 0)
+end
+-- The Console Engine makes the tracks (ExtState Console / add_rows), because it also puts the strips and colours on them: only so is all of it
+-- one undo step. When it does not take the list within 1.5 s (not running), the tracks are made here. done = called afterwards
+function TK.pack_rows(rows)
+  local out = {}
+  for _, r in ipairs(rows) do
+    local p, ext = r.kind == "inst" and r.inst or {}, {}
+    for k, v in pairs(p.ext or {}) do ext[#ext + 1] = k .. "=" .. v end
+    local f = { r.n, r.kind, r.name or "", r.inp or 0, r.step and 1 or 0, p.full or "", p.ident or "", p.name or "", p.vendor or "", p.track or "", p.param or "", p.value or "", table.concat(ext, ",") }
+    for i = 1, #f do f[i] = tostring(f[i]):gsub("[\t\n]", " ") end
+    out[#out + 1] = table.concat(f, "\t")
+  end
+  return table.concat(out, "\n")
+end
+function TK.unpack_rows(s)
+  local rows = {}
+  for l in s:gmatch("[^\n]+") do
+    local f = {}
+    for v in (l .. "\t"):gmatch("([^\t]*)\t") do f[#f + 1] = v end
+    local r = { n = math.max(1, math.min(TK.MAX_ROW, math.floor(tonumber(f[1]) or 1))), kind = f[2], name = f[3] ~= "" and f[3] or nil, inp = math.floor(tonumber(f[4]) or 0), step = f[5] == "1" }
+    if f[6] ~= "" then
+      r.inst = { full = f[6], ident = f[7], name = f[8], vendor = f[9], track = f[10] ~= "" and f[10] or nil, param = math.tointeger(tonumber(f[11])), value = tonumber(f[12]), ext = {} }
+      for k, v in f[13]:gmatch("([^=,]+)=([^,]*)") do r.inst.ext[k] = v end
+    end
+    rows[#rows + 1] = r
+  end
+  return rows
+end
+function TK.request_rows(rows, done)
+  reaper.SetExtState("Console", "add_rows", TK.pack_rows(rows), false)
+  local t0 = reaper.time_precise()
+  local function wait()
+    if reaper.GetExtState("Console", "add_rows") == "" then if done then done() end return end
+    if reaper.time_precise() - t0 < 1.5 then reaper.defer(wait) return end
+    reaper.DeleteExtState("Console", "add_rows", false)
+    local _, failed = TK.add_rows(rows)
+    TK.tell_failed(failed)
+    if done then done() end
+  end
+  wait()
+end
+
+function TK.open_rows()
+  local d = debug.getinfo(1, "S").source:match("^@(.*[\\/])") or ""
+  local id = reaper.AddRemoveReaScript(true, 0, d .. "IYLAV - New tracks.lua", true)
+  if id and id ~= 0 then reaper.Main_OnCommand(id, 0) end
+end
+
 -- "+ TRACK" menu: first the kind, then the input or the instrument
 function TK.add_tree()
   local ins = audio_inputs()
@@ -605,6 +742,8 @@ function TK.add_tree()
     { sep = true },
     { label = "MIDI track   (software instrument)", sub = midi, instruments = true },
     { label = "Guitar → software instrument   (play a synth from the guitar)", sub = gtr_list, instruments = true },
+    { sep = true },
+    { label = "Several tracks at once…", fn = TK.open_rows },
   }
 end
 function TK.add_menu() show(TK.add_tree()) end

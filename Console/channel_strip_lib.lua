@@ -98,6 +98,9 @@ end
 
 -- Paraméter beállítása valós egységben (dB, ms, Hz, oktáv…): a plugin saját
 -- kijelzett értéke alapján bináris kereséssel találja meg a normalizált értéket.
+-- The position found is remembered per plug-in, parameter and value (many new tracks get the same settings); it counts only when the plug-in
+-- shows the same text there as the first time, otherwise the search runs again.
+local found = {}
 function L.set_value(tr, fx, p, target)
   -- JSFX (IYLAV's own plug-ins and every other JS): the API takes the slider's own value directly – no search.
   local okid, id = reaper.TrackFX_GetNamedConfigParm(tr, fx, "fx_ident")
@@ -110,6 +113,13 @@ function L.set_value(tr, fx, p, target)
     return true
   end
   if target == math.huge then reaper.TrackFX_SetParamNormalized(tr, fx, p, 1); return true end
+  local _, pname = reaper.TrackFX_GetParamName(tr, fx, p, "")
+  local key = okid and id and id ~= "" and target ~= -math.huge and (id .. "|" .. p .. "|" .. (pname or "") .. "|" .. string.format("%.17g", target))
+  local f = key and found[key]
+  if f and fmt_norm(tr, fx, p, 0) == f.lo and fmt_norm(tr, fx, p, 1) == f.hi and fmt_norm(tr, fx, p, f.n) == f.text then
+    reaper.TrackFX_SetParamNormalized(tr, fx, p, f.n)
+    return true
+  end
   local vlo, vhi = parse(fmt_norm(tr, fx, p, 0)), parse(fmt_norm(tr, fx, p, 1))
   if not vlo or not vhi or vlo == vhi then return false end
   local inc = vhi > vlo
@@ -130,7 +140,9 @@ function L.set_value(tr, fx, p, target)
     end
     return (lo + hi) * 0.5
   end
-  reaper.TrackFX_SetParamNormalized(tr, fx, p, (edge(false) + edge(true)) * 0.5)
+  local n = (edge(false) + edge(true)) * 0.5
+  if key then found[key] = { n = n, text = fmt_norm(tr, fx, p, n), lo = fmt_norm(tr, fx, p, 0), hi = fmt_norm(tr, fx, p, 1) } end
+  reaper.TrackFX_SetParamNormalized(tr, fx, p, n)
   return true
 end
 
@@ -766,9 +778,12 @@ function L.open_module(tr, code)
     L.toggle_window(tr, fx)
     return
   end
-  if code == 106 then                       -- AUX SENDS: a sáv routing-ablaka
+  if code == 106 then                       -- AUX SENDS: the track's routing in IYLAV's own window; the same title again closes it
+    local d = debug.getinfo(1, "S").source:match("^@(.*[\\/])") or ""
+    if not L.RT then local ok, r = pcall(dofile, d .. "routing_lib.lua"); L.RT = ok and r or {} end
     reaper.SetOnlyTrackSelected(tr)
-    reaper.Main_OnCommand(40293, 0)         -- Track: View routing and I/O for current/last touched track
+    if L.RT.open and L.RT.open(tr, d) then return end
+    reaper.Main_OnCommand(40293, 0)         -- Track: View routing and I/O for current/last touched track (the window is missing)
     return
   end
   local key = ({ [102] = "flt", [103] = "comp", [104] = "gate", [105] = "eq" })[code]

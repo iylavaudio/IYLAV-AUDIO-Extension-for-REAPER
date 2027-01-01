@@ -398,7 +398,7 @@ GL[gw_i] = spl0; GR[gw_i] = spl1; gw_i = (gw_i + 1) & 4095;
 st_ll = st_a * st_ll + (1 - st_a) * spl0 * spl0; st_rr = st_a * st_rr + (1 - st_a) * spl1 * spl1;
 st_lr = st_a * st_lr + (1 - st_a) * spl0 * spl1;
 st_mm = st_a * st_mm + (1 - st_a) * (spl0 + spl1) * (spl0 + spl1) * 0.25; st_ss = st_a * st_ss + (1 - st_a) * (spl0 - spl1) * (spl0 - spl1) * 0.25;
-ch_t += 1; ch_t >= sb_len ? ( ch_t = 0; CH[ch_i] = st_lr / sqrt(max(st_ll * st_rr, 0.00000000000000000001)); ch_i = (ch_i + 1) % 600; ch_have = min(600, ch_have + 1); );
+ch_t += 1; ch_t >= sb_len ? ( ch_t = 0; CH[ch_i] = min(st_ll, st_rr) > 0.0000000001 ? st_lr / sqrt(st_ll * st_rr) : 9; ch_i = (ch_i + 1) % 600; ch_have = min(600, ch_have + 1); );
 
 @gfx 1000 720
 g_RW = 1000; g_RH = 720;
@@ -407,8 +407,22 @@ g_S = min(gfx_w / g_RW, gfx_h / g_RH); g_S < 0.1 ? ( g_S = 0.1; );
 g_W = gfx_w / g_S; g_H = gfx_h / g_S;
 g_mx = mouse_x / g_S; g_my = mouse_y / g_S;
 flook_update();
-flook_panelbg(gfx_w, gfx_h); flook_ks = 0.94;
+flook_face(gfx_w, gfx_h);      // the brushed silver faceplate, as the Console and the plug-in windows
 v_cap = mouse_cap; v_click = (v_cap & 1) && !(v_lcap & 1);
+
+// text that fits its ground: on the red display glass in the display's light (values bright, labels dimmer), otherwise as flook_draw
+// (ink on silver, cream on graphite). Colours chosen on purpose (sources, green, yellow) stay as they are.
+function adraw(s) local(x, y, r, g, b, a, r1, g1, b1, m) (
+  r = gfx_r; g = gfx_g; b = gfx_b; m = max(r, max(g, b));
+  m < 0.45 ? (
+    x = gfx_x; y = gfx_y; a = gfx_a; gfx_x = max(0, x - 1); gfx_y = min(gfx_h - 1, y + gfx_texth * 0.5); gfx_getpixel(r1, g1, b1); gfx_x = x; gfx_y = y;
+    r1 > 0.08 && r1 < 0.5 && r1 > 1.7 * g1 ? ( m < 0.15 ? flook_lcd() : flook_wtext(); gfx_a = a; gfx_drawstr(s); gfx_set(r, g, b, a); ) : flook_draw(s);
+  ) : flook_draw(s);
+);
+// a display: the red glass in its metal rim (design units)
+function well(x, y, w, h) ( flook_wellbox(g_S * x, g_S * y, g_S * w, g_S * h); );
+function rowfont() ( flook_dim(); gfx_setfont(2, "Flow Panel", g_S * 13.5, 'b'); );      // a label in a row of keys
+function warn_col() ( flook_hot(); );      // a warning on the glass: yellow, because the normal text there is red
 
 // ---- help bubbles (IYLAV): while the Console's HELP key is on (gmem 900010) the element under the mouse is
 // explained, in English or Hungarian as the Console is set (gmem 900011). Drawing-thread variables only (tip_…).
@@ -416,6 +430,7 @@ function tip(en, hu) ( tip_on && !tip_hit ? ( tip_hu ? ( strcpy(#tipn, hu); ) : 
 function tipbox(x, y, w, h, en, hu) (
   g_mx >= x && g_mx < x + w && g_my >= y && g_my < y + h ? ( tip(en, hu); );
 );
+function hl(en, hu) ( gmem[900011] >= 1 ? hu : en; );      // the language of the Console
 function tip_begin() ( tip_on = gmem[900010] >= 1; tip_hu = gmem[900011] >= 1; tip_hit = 0; );
 function tip_draw() local(L, ls, sp, ci, ch, ww, hh, bx, by, bw, bh, k) (
   tip_hit ? (
@@ -440,7 +455,7 @@ function tip_draw() local(L, ls, sp, ci, ch, ww, hh, bx, by, bw, bh, k) (
       gfx_set(0.129, 0.125, 0.122, 1); gfx_rect(g_S * (bx), g_S * (by), g_S * (bw), g_S * (bh));
       gfx_set(0.439, 0.420, 0.390, 1); gfx_rect(g_S * (bx), g_S * (by), g_S * (bw), g_S * (1)); gfx_rect(g_S * (bx), g_S * (by + bh - 1), g_S * (bw), g_S * (1)); gfx_rect(g_S * (bx), g_S * (by), g_S * (1), g_S * (bh)); gfx_rect(g_S * (bx + bw - 1), g_S * (by), g_S * (1), g_S * (bh));
       flook_cream();
-      k = 0; loop(tip_nl, gfx_x = g_S * (bx + 8); gfx_y = g_S * (by + 6 + k * 23); flook_draw(990 + k); k += 1; );
+      k = 0; loop(tip_nl, gfx_x = g_S * (bx + 8); gfx_y = g_S * (by + 6 + k * 23); adraw(990 + k); k += 1; );
     );
   ) : ( strcpy(#tipc, ""); );
 );
@@ -453,9 +468,10 @@ function src_col(s) (
   s == 0 ? gfx_set(1.0, 0.37, 0.24, 1) : ( s == 1 ? gfx_set(0.561, 0.690, 0.800, 1) : ( s == 2 ? gfx_set(1.0, 0.80, 0.42, 1) :
   ( s == 3 ? gfx_set(0.408, 0.745, 0.361, 1) : gfx_set(0.776, 0.530, 0.720, 1); ); ); );
 );
-function vtext(x, y, s) ( (gfx_measurestr(s, v_tw, v_th); v_tw /= g_S; v_th /= g_S; ); gfx_x = g_S * (x - v_tw / 2); gfx_y = g_S * (y); flook_draw(s); );
+function vtext(x, y, s) ( (gfx_measurestr(s, v_tw, v_th); v_tw /= g_S; v_th /= g_S; ); gfx_x = g_S * (x - v_tw / 2); gfx_y = g_S * (y); adraw(s); );
 function key(x, y, w, h, on, txt) local(hit) (
   hit = g_mx >= x && g_mx <= x + w && g_my >= y && g_my <= y + h;
+  flook_ks = 13.5 / (h * 0.88);      // one letter size on every key, whatever its height
   flook_key(g_S * (x), g_S * (y), g_S * (w), g_S * (h), on, 1, txt);      // the Console's own key (Classic lit button / Modern pill)
   hit && v_click;
 );
@@ -465,7 +481,7 @@ function fbox(x, y, w, h) local(hit, t) (
   flook_wellbox(g_S * (x), g_S * (y), g_S * (w), g_S * (h));
   gfx_set(0.867, 0.835, 0.765); gfx_setfont(2, "Flow Panel", g_S * (13), 'b');
   slider13 >= 1000 ? sprintf(#fbt, "%.2f kHz", slider13 / 1000) : sprintf(#fbt, "%d Hz", floor(slider13 + 0.5));
-  (gfx_measurestr(#fbt, v_tw, v_th); v_tw /= g_S; v_th /= g_S; ); gfx_x = g_S * (x + (w - v_tw) / 2); gfx_y = g_S * (y + (h - v_th) / 2); flook_draw(#fbt);
+  (gfx_measurestr(#fbt, v_tw, v_th); v_tw /= g_S; v_th /= g_S; ); gfx_x = g_S * (x + (w - v_tw) / 2); gfx_y = g_S * (y + (h - v_th) / 2); adraw(#fbt);
   !(mouse_cap & 1) ? ( fb_drag = 0; );
   hit && v_click ? ( fb_drag = 1; fb_y0 = g_my; fb_t0 = log(max(20, slider13) / 20) / log(1000); v_click = 0; );
   fb_drag ? (
@@ -491,15 +507,15 @@ function shown(s) ( alive(s) && ((slider5 >> s) & 1); );
 tab = slider6;
 dyn = tab == 4;
 foc = slider4;
-function lufs_col(v, t) ( v < -149 ? flook_dim() : ( abs(v - t) <= 1 ? even_col() : ( v > t ? odd_col() : flook_text(); ); ); );
+function lufs_col(v, t) ( v < -149 ? flook_dim() : ( abs(v - t) <= 1 ? even_col() : ( v > t ? warn_col() : flook_text(); ); ); );
 function lrow(lbl, val, unit, hi) (
-  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (v_y + 4); flook_draw(lbl);
-  hi ? odd_col() : flook_text(); gfx_setfont(1, "Flow Panel", g_S * (20), 'b'); gfx_x = g_S * (v_px + 150); gfx_y = g_S * (v_y); flook_draw(val);
-  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (v_px + 250); gfx_y = g_S * (v_y + 6); flook_draw(unit);
+  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (v_y + 4); adraw(lbl);
+  hi ? warn_col() : flook_text(); gfx_setfont(1, "Flow Panel", g_S * (20), 'b'); gfx_x = g_S * (v_px + 150); gfx_y = g_S * (v_y); adraw(val);
+  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (v_px + 250); gfx_y = g_S * (v_y + 6); adraw(unit);
   v_y += 34;
 );
 function lbar(lbl, val, b_lo, b_hi, y) local(f) (
-  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_bx); gfx_y = g_S * (y + 3); flook_draw(lbl);
+  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_bx); gfx_y = g_S * (y + 3); adraw(lbl);
   f = min(1, max(0, (val - b_lo) / (b_hi - b_lo)));
   flook_leds(g_S * (v_bx + 70), g_S * (y + 3), g_S * (v_bw - 72), g_S * 12, 60, f, (-18 - b_lo) / (b_hi - b_lo), (-1 - b_lo) / (b_hi - b_lo));
 );
@@ -509,7 +525,7 @@ function lufs_str(v) ( v < -149 ? "–" : sprintf(#, "%.1f", v); );
 // two rows: METERING = LOUDNESS, SPECTRUM, STEREO; ANALYZER = SCOPE, DISTORTION, LINEAR,
 // HARMONICS, DYNAMICS
 flook_band(g_S * 44); flook_cream(); gfx_setfont(1, "Flow Panel", g_S * (13), 'b');
-gfx_x = g_S * (14); gfx_y = g_S * (6); flook_draw("METERING"); gfx_x = g_S * (14); gfx_y = g_S * (26); flook_draw("ANALYZER");
+gfx_x = g_S * (14); gfx_y = g_S * (6); adraw("METERING"); gfx_x = g_S * (14); gfx_y = g_S * (26); adraw("ANALYZER");
 // the IYLAV header: top right, beside the first key row
 gfx_w > g_S * 1040 ? flook_brand(gfx_w - g_S * 236, g_S * 13, g_S, "Analyzer") : flook_brand(max(g_S * 800, gfx_w - g_S * 150), g_S * 13, g_S, "");
 v_o = 0;
@@ -540,31 +556,31 @@ tab == 3 ? (
   slider1 == 1 ? ( slider1 = 0; slider13 = 100; slider_automate(1); slider_automate(4096); );
   v_x = 14; v_i = 0;
   loop(3,
-    key(v_x, 46, 92, 20, v_i == 0 ? (slider1 == 0 || slider1 == 1) : slider1 == v_i + 1, v_i == 0 ? "SINE" : (v_i == 1 ? "IMD SMPTE" : "IMD CCIF"))
+    key(v_x, 54, 92, 20, v_i == 0 ? (slider1 == 0 || slider1 == 1) : slider1 == v_i + 1, v_i == 0 ? "SINE" : (v_i == 1 ? "IMD SMPTE" : "IMD CCIF"))
       ? ( slider1 = v_i == 0 ? 0 : v_i + 1; slider_automate(1); );
     v_x += 96; v_i += 1;
   );
-  fbox(304, 46, 84, 20);
+  fbox(304, 54, 84, 20);
   v_x = 394; v_i = 0;
   loop(3, v_f = v_i == 0 ? 100 : (v_i == 1 ? 1000 : 10000);
-    key(v_x, 46, 46, 20, slider1 == 0 && abs(slider13 - v_f) < 0.5, v_i == 0 ? "100" : (v_i == 1 ? "1k" : "10k")) ? ( slider13 = v_f; slider1 = 0; slider_automate(4097); );
+    key(v_x, 54, 46, 20, slider1 == 0 && abs(slider13 - v_f) < 0.5, v_i == 0 ? "100" : (v_i == 1 ? "1k" : "10k")) ? ( slider13 = v_f; slider1 = 0; slider_automate(4097); );
     v_x += 50; v_i += 1; );
-  tipbox(14, 46, 530, 20, "Test signal of every channel's Test Tone: SINE = one sine at the frequency in the box (drag up / down, wheel = 1/3 octave, right-click = 1 kHz; 100 Hz shows the transformers); IMD SMPTE = 60 Hz + 7 kHz; IMD CCIF = 19 + 20 kHz. A channel's test tone is switched on and off with the TEST key on its strip.",
+  tipbox(14, 54, 530, 20, "Test signal of every channel's Test Tone: SINE = one sine at the frequency in the box (drag up / down, wheel = 1/3 octave, right-click = 1 kHz; 100 Hz shows the transformers); IMD SMPTE = 60 Hz + 7 kHz; IMD CCIF = 19 + 20 kHz. A channel's test tone is switched on and off with the TEST key on its strip.",
     "Minden csatorna teszthangja: SINE = egy szinusz a mezőben látható frekvencián (húzd fel / le, görgő = 1/3 oktáv, jobb klikk = 1 kHz; 100 Hz-en a trafók látszanak); IMD SMPTE = 60 Hz + 7 kHz; IMD CCIF = 19 + 20 kHz. A csatorna teszthangját a stripje TEST gombja kapcsolja be és ki.");
-  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (556); gfx_y = g_S * (50); flook_draw("LEVEL");
+  rowfont(); gfx_x = g_S * (556); gfx_y = g_S * (56); adraw("LEVEL");
   v_x = 600; v_l = -30;
   loop(6,
-    key(v_x, 46, 52, 20, slider2 == v_l, sprintf(#, "%d", v_l)) ? ( slider2 = v_l; slider_automate(2); );
+    key(v_x, 54, 52, 20, slider2 == v_l, sprintf(#, "%d", v_l)) ? ( slider2 = v_l; slider_automate(2); );
     v_x += 64; v_l += 6;
   );
-  tipbox(600, 46, 380, 20, "Peak level of the test tone in dBFS. −18 dBFS = 0 dBu, the console's operating level; 0 dBFS = +18 dBu.",
+  tipbox(600, 54, 380, 20, "Peak level of the test tone in dBFS. −18 dBFS = 0 dBu, the console's operating level; 0 dBFS = +18 dBu.",
     "A teszthang csúcsszintje dBFS-ben. −18 dBFS = 0 dBu, a pult munkaszintje; 0 dBFS = +18 dBu.");
 );
 tab == 4 ? (
   v_x = 14;
-  key(v_x, 46, 140, 20, slider1 == 5, "STATIC CURVE") ? ( slider1 = 5; slider_automate(1); );
-  key(v_x + 144, 46, 170, 20, slider1 == 6, "ATTACK / RELEASE") ? ( slider1 = 6; slider_automate(1); );
-  tipbox(v_x, 46, 314, 20, "STATIC CURVE: 1 kHz stepped from −60 to 0 dBFS – output against input. ATTACK / RELEASE: 1 kHz jumping between −6 and −30 dBFS – how fast the gain follows. Needs a channel with Test Tone (track name > right-click > Measure).",
+  key(v_x, 54, 140, 20, slider1 == 5, "STATIC CURVE") ? ( slider1 = 5; slider_automate(1); );
+  key(v_x + 144, 54, 170, 20, slider1 == 6, "ATTACK / RELEASE") ? ( slider1 = 6; slider_automate(1); );
+  tipbox(v_x, 54, 314, 20, "STATIC CURVE: 1 kHz stepped from −60 to 0 dBFS – output against input. ATTACK / RELEASE: 1 kHz jumping between −6 and −30 dBFS – how fast the gain follows. Needs a channel with Test Tone (track name > right-click > Measure).",
     "STATIC CURVE: 1 kHz lépcsőzve −60-tól 0 dBFS-ig – kimenet a bemenet függvényében. ATTACK / RELEASE: 1 kHz −6 és −30 dBFS között ugrálva – milyen gyorsan követ az erősítés. Teszthangos csatorna kell (sávnév > jobb klikk > Measure).");
 );
 
@@ -573,36 +589,36 @@ tab == 1 || (tab >= 3 && tab <= 7) ? (
 v_x = 14; v_s = 0;
 loop(5,
   v_on = shown(v_s); v_al = alive(v_s);
-  flook_well(); gfx_rect(g_S * (v_x), g_S * (70), g_S * (188), g_S * (24), 1);
-  foc == v_s ? ( flook_accent(); gfx_rect(g_S * (v_x), g_S * (70), g_S * (188), g_S * (24), 0); gfx_rect(g_S * (v_x + 1), g_S * (71), g_S * (186), g_S * (22), 0); ) : ( flook_line(); gfx_rect(g_S * (v_x), g_S * (70), g_S * (188), g_S * (24), 0); );
+  well(v_x, 78, 188, 24);
+  foc == v_s ? ( flook_accent(); gfx_rect(g_S * (v_x), g_S * (78), g_S * (188), g_S * (24), 0); gfx_rect(g_S * (v_x + 1), g_S * (79), g_S * (186), g_S * (22), 0); ) : 0;
   v_al ? ( v_on ? src_col(v_s) : flook_dark(); ) : flook_dark();
-  gfx_rect(g_S * (v_x + 6), g_S * (76), g_S * (14), g_S * (12), 1);
-  v_al ? flook_text() : flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_x + 26); gfx_y = g_S * (75);
-  v_al ? flook_draw(src_name(v_s)) : flook_draw(v_s == 0 ? "MASTER" : sprintf(#, "%s – (not measured)", v_s == 1 ? "A" : (v_s == 2 ? "B" : (v_s == 3 ? "C" : "D"))));
-  v_click && g_my >= 70 && g_my <= 94 && g_mx >= v_x && g_mx <= v_x + 188 ? (
+  gfx_rect(g_S * (v_x + 6), g_S * (84), g_S * (14), g_S * (12), 1);
+  v_al ? flook_text() : flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_x + 26); gfx_y = g_S * (83);
+  v_al ? adraw(src_name(v_s)) : adraw(v_s == 0 ? "MASTER" : sprintf(#, hl("%s – (not measured)", "%s – (nincs mérve)"), v_s == 1 ? "A" : (v_s == 2 ? "B" : (v_s == 3 ? "C" : "D"))));
+  v_click && g_my >= 78 && g_my <= 102 && g_mx >= v_x && g_mx <= v_x + 188 ? (
     g_mx <= v_x + 22 ? ( slider5 = slider5 ~ (1 << v_s); slider_automate(16); ) : ( slider4 = v_s; slider_automate(8); );
     v_click = 0;
   );
   v_x += 196; v_s += 1;
 );
-tipbox(14, 70, 972, 24, "Sources: MASTER = the end of the whole chain; A–D = channels with a probe (track name > right-click > Measure). Click the colour square = show / hide, the name = focus (bars and NOISE follow it).",
+tipbox(14, 78, 972, 24, "Sources: MASTER = the end of the whole chain; A–D = channels with a probe (track name > right-click > Measure). Click the colour square = show / hide, the name = focus (bars and NOISE follow it).",
   "Források: MASTER = a teljes lánc vége; A–D = mérőpontos csatornák (sávnév > jobb klikk > Measure). A színes négyzet = mutat / elrejt, a név = kiemelés (az oszlopok és a NOISE ezt követik).");
 );
 
-v_x0 = 14; v_y0 = 104; v_w = 620; v_h = 300;
-v_rx = 652; v_ry = 104; v_rw = 1000 - v_rx - 14;
+v_x0 = 14; v_y0 = 112; v_w = 620; v_h = 300;
+v_rx = 652; v_ry = 112; v_rw = 1000 - v_rx - 14;
 
 tab == 0 ? (
 // ---- LOUDNESS (master)
 lu_t = slider10 == 0 ? -14 : (slider10 == 1 ? -16 : -23);
-v_px = 14; v_py = 70; v_pw = 320; v_ph = 516;
-flook_well(); gfx_rect(g_S * (v_px), g_S * (v_py), g_S * (v_pw), g_S * (v_ph), 1);
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (v_py + 12); flook_draw("INTEGRATED  LUFS");
-lufs_col(lu_i, lu_t); gfx_setfont(1, "Flow Panel", g_S * (46), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (v_py + 30); flook_draw(lufs_str(lu_i));
+v_px = 14; v_py = 78; v_pw = 320; v_ph = 516;
+well(v_px, v_py, v_pw, v_ph);
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (v_py + 12); adraw("INTEGRATED  LUFS");
+lufs_col(lu_i, lu_t); gfx_setfont(1, "Flow Panel", g_S * (46), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (v_py + 30); adraw(lufs_str(lu_i));
 flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (v_py + 82);
-lu_i > -149 ? flook_draw(sprintf(#flook_ps, "%+.1f LU from the %d LUFS target", lu_i - lu_t, lu_t)) : flook_draw(cm_on ? "collects while REAPER plays" : (gmem[3107] > 0 && gmem[3115] == 0 ? "restart REAPER (updated)" : "no Console Meter on the master"));
-tipbox(v_px, v_py, v_pw, 100, "Integrated loudness since playback was started from stop, or since RESET (EBU R128, gated). Measured by the Console Meter at the end of the master, like every loudness figure of the Console. Green = within 1 LU of the target, orange = louder. Streaming services turn louder masters down.",
-  "Az integrált hangosság a lejátszás indítása (álló helyzetből) vagy a RESET óta (EBU R128, kapuzva). A master végén lévő Console Meter méri, ahogy a Console minden hangosság-értékét. Zöld = 1 LU-n belül a célhoz, narancs = hangosabb. A streaming szolgáltatók a hangosabb mastert lehalkítják.");
+lu_i > -149 ? adraw(sprintf(#flook_ps, hl("%+.1f LU from the %d LUFS target", "%+.1f LU a %d LUFS célhoz képest"), lu_i - lu_t, lu_t)) : adraw(cm_on ? hl("collects while REAPER plays", "lejátszás közben gyűjti") : (gmem[3107] > 0 && gmem[3115] == 0 ? hl("restart REAPER (updated)", "indítsd újra a REAPER-t (frissült)") : hl("no Console Meter on the master", "nincs Console Meter a masteren")));
+tipbox(v_px, v_py, v_pw, 100, "Integrated loudness since playback was started from stop, or since RESET (EBU R128, gated). Measured by the Console Meter at the end of the master, like every loudness figure of the Console. Green = within 1 LU of the target, yellow = louder. Streaming services turn louder masters down.",
+  "Az integrált hangosság a lejátszás indítása (álló helyzetből) vagy a RESET óta (EBU R128, kapuzva). A master végén lévő Console Meter méri, ahogy a Console minden hangosság-értékét. Zöld = 1 LU-n belül a célhoz, sárga = hangosabb. A streaming szolgáltatók a hangosabb mastert lehalkítják.");
 v_y = v_py + 112;
 lrow("SHORT-TERM (3 s)", lufs_str(lu_s), "LUFS", 0);
 lrow("MOMENTARY (0.4 s)", lufs_str(lu_m), "LUFS", 0);
@@ -614,7 +630,7 @@ lrow("TRUE PEAK MAX", tp_max > -140 ? sprintf(#, "%.1f", v_tp) : "–", "dBTP", 
 lrow("PLR", lu_i > -149 && tp_max > -140 ? sprintf(#, "%.1f", v_tp - lu_i) : "–", "dB", 0);
 tipbox(v_px, v_py + 106, v_pw, 240, "Short-term = the last 3 s, momentary = the last 0.4 s. LOUDNESS RANGE (LRA) = how much the loudness varies over the song. TRUE PEAK = the real peak between the samples (4× oversampled) – keep it below −1 dBTP for streaming. PLR = true peak − integrated: how much punch the master kept.",
   "Short-term = az utolsó 3 s, momentary = az utolsó 0,4 s. LOUDNESS RANGE (LRA) = mennyit változik a hangosság a dal alatt. TRUE PEAK = a minták közötti valódi csúcs (4× túlmintavételezve) – streaminghez maradjon −1 dBTP alatt. PLR = true peak − integrált: mennyi ütést őrzött meg a master.");
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (v_py + 368); flook_draw("TARGET");
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (v_py + 368); adraw("TARGET");
 v_x = v_px + 14; v_i = 0;
 loop(3, key(v_x, v_py + 386, 92, 24, slider10 == v_i, v_i == 0 ? "-14 STREAM" : (v_i == 1 ? "-16 APPLE" : "-23 EBU")) ? ( slider10 = v_i; slider_automate(512); ); v_x += 98; v_i += 1; );
 tipbox(v_px, v_py + 364, v_pw, 50, "Target loudness: −14 LUFS for most streaming services, −16 for Apple Music / podcasts, −23 for broadcast (EBU R128).",
@@ -622,13 +638,13 @@ tipbox(v_px, v_py + 364, v_pw, 50, "Target loudness: −14 LUFS for most streami
 key(v_px + 14, v_py + 430, 120, 26, 0, "RESET") ? ( lu_req = 1; );
 tipbox(v_px + 14, v_py + 430, 120, 26, "Starts integrated, LRA, the maxima and the history again – e.g. before playing the song from the start.",
   "Újrakezdi az integrált értéket, az LRA-t, a maximumokat és a grafikont – pl. mielőtt a dalt az elejéről lejátszod.");
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (v_py + 470); flook_draw("ITU-R BS.1770-4 · EBU R128 · Tech 3341 / 3342");
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (v_py + 470); adraw("ITU-R BS.1770-4 · EBU R128 · Tech 3341 / 3342");
 // history: short-term (bold) and momentary, the last 120 s
-v_gx = 348; v_gy = 70; v_gw = 638; v_gh = 380;
-flook_well(); gfx_rect(g_S * (v_gx), g_S * (v_gy), g_S * (v_gw), g_S * (v_gh), 1);
-v_d = 0; loop(9, v_yy = v_gy + (-v_d) / 48 * v_gh; flook_grid(); gfx_line(g_S * (v_gx), g_S * (v_yy), g_S * (v_gx + v_gw), g_S * (v_yy)); flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_gx + 4); gfx_y = g_S * (v_yy + 2); flook_draw(sprintf(#flook_ps, "%d", v_d)); v_d -= 6; );
+v_gx = 348; v_gy = 78; v_gw = 638; v_gh = 380;
+well(v_gx, v_gy, v_gw, v_gh);
+v_d = 0; loop(9, v_yy = v_gy + (-v_d) / 48 * v_gh; flook_grid(); gfx_line(g_S * (v_gx), g_S * (v_yy), g_S * (v_gx + v_gw), g_S * (v_yy)); flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_gx + 4); gfx_y = g_S * (v_d > -48 ? v_yy + 2 : v_yy - 17); adraw(sprintf(#flook_ps, "%d", v_d)); v_d -= 6; );
 v_yy = v_gy + (-lu_t) / 48 * v_gh; even_col(); gfx_line(g_S * (v_gx), g_S * (v_yy), g_S * (v_gx + v_gw), g_S * (v_yy)); gfx_line(g_S * (v_gx), g_S * (v_yy + 1), g_S * (v_gx + v_gw), g_S * (v_yy + 1));
-lu_i > -48 ? ( v_yy = v_gy + (-lu_i) / 48 * v_gh; flook_accent(); gfx_x = g_S * (v_gx + v_gw - 90); gfx_y = g_S * (v_yy - 14); flook_draw("integrated"); gfx_line(g_S * (v_gx), g_S * (v_yy), g_S * (v_gx + v_gw), g_S * (v_yy)); );
+lu_i > -48 ? ( v_yy = v_gy + (-lu_i) / 48 * v_gh; flook_accent(); gfx_x = g_S * (v_gx + v_gw - 90); gfx_y = g_S * (v_yy - 14); adraw("integrated"); gfx_line(g_S * (v_gx), g_S * (v_yy), g_S * (v_gx + v_gw), g_S * (v_yy)); );
 v_k = 0;
 loop(2,
   v_k == 0 ? gfx_set(0.620, 0.220, 0.150, 1) : flook_lcd();
@@ -645,44 +661,44 @@ loop(2,
   );
   v_k += 1;
 );
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (12)); gfx_x = g_S * (v_gx + v_gw - 278); gfx_y = g_S * (v_gy + v_gh - 14); flook_draw("last 120 s · bright = short-term, dark = momentary");
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (12)); gfx_x = g_S * (v_gx + v_gw - 278); gfx_y = g_S * (v_gy + v_gh - 14); adraw(hl("last 120 s · bright = short-term, dark = momentary", "120 mp · világos = short-term, sötét = momentary"));
 tipbox(v_gx, v_gy, v_gw, v_gh, "Loudness over the last two minutes: bright = short-term, dark = momentary, green line = the target, the accent line = integrated.",
   "A hangosság az utolsó két percben: világos = short-term, sötét = momentary, zöld vonal = a cél, a kiemelt vonal = az integrált.");
 // bars: momentary, short-term, true peak L / R
-v_bx = 348; v_by2 = 464; v_bw = 638;
+v_bx = 348; v_by2 = 472; v_bw = 638;
 lbar("M", lu_m, -60, 0, v_by2); lbar("S", lu_s, -60, 0, v_by2 + 24);
 lbar("TP", tp_hold, -60, 0, v_by2 + 48);
-flook_line(); v_xx = v_bx + 70 + (v_bw - 70) * (60 + lu_t) / 60; gfx_line(g_S * (v_xx), g_S * (v_by2 - 2), g_S * (v_xx), g_S * (v_by2 + 44));
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); v_d = -60; loop(7, gfx_x = g_S * (v_bx + 70 + (v_bw - 70) * (v_d + 60) / 60 - 8); gfx_y = g_S * (v_by2 + 70); flook_draw(sprintf(#flook_ps, "%d", v_d)); v_d += 10; );
-tipbox(v_bx, v_by2, v_bw, 84, "Live bars: M = momentary loudness, S = short-term (LUFS, the line = the target), TP = true peak now (dBTP, orange above −1).",
-  "Élő sávok: M = momentary hangosság, S = short-term (LUFS, a vonal = a cél), TP = a true peak most (dBTP, −1 felett narancs).");
+flook_cream(); v_xx = v_bx + 70 + (v_bw - 70) * (60 + lu_t) / 60; gfx_line(g_S * (v_xx), g_S * (v_by2 - 2), g_S * (v_xx), g_S * (v_by2 + 44));
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); v_d = -60; loop(7, gfx_x = g_S * (v_bx + 70 + (v_bw - 70) * (v_d + 60) / 60 - 8); gfx_y = g_S * (v_by2 + 70); adraw(sprintf(#flook_ps, "%d", v_d)); v_d += 10; );
+tipbox(v_bx, v_by2, v_bw, 84, "Live bars: M = momentary loudness, S = short-term (LUFS, the line = the target), TP = true peak now (dBTP, red above −1).",
+  "Élő sávok: M = momentary hangosság, S = short-term (LUFS, a vonal = a cél), TP = a true peak most (dBTP, −1 felett piros).");
 );
 tab == 1 ? (
 // ---- SPECTRUM (master + A–D)
 v_x = 14;
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (v_x); gfx_y = g_S * (50); flook_draw("SMOOTH");
-v_x = 70; v_i = 0; loop(3, key(v_x, 46, 58, 20, slider7 == v_i, v_i == 0 ? "1/12" : (v_i == 1 ? "1/6" : "1/3")) ? ( slider7 = v_i; slider_automate(64); ); v_x += 62; v_i += 1; );
-flook_dim(); gfx_x = g_S * (270); gfx_y = g_S * (50); flook_draw("TILT");
-v_x = 310; v_i = 0; loop(3, key(v_x, 46, 58, 20, slider8 == v_i, v_i == 0 ? "0" : (v_i == 1 ? "3 dB" : "4.5 dB")) ? ( slider8 = v_i; slider_automate(128); ); v_x += 62; v_i += 1; );
-key(510, 46, 70, 20, slider9, "HOLD") ? ( slider9 = !slider9; slider_automate(256); memset(PH, -200, 40960); );
+rowfont(); gfx_x = g_S * (v_x); gfx_y = g_S * (56); adraw("SMOOTH");
+v_x = 70; v_i = 0; loop(3, key(v_x, 54, 58, 20, slider7 == v_i, v_i == 0 ? "1/12" : (v_i == 1 ? "1/6" : "1/3")) ? ( slider7 = v_i; slider_automate(64); ); v_x += 62; v_i += 1; );
+rowfont(); gfx_x = g_S * (270); gfx_y = g_S * (56); adraw("TILT");
+v_x = 310; v_i = 0; loop(3, key(v_x, 54, 58, 20, slider8 == v_i, v_i == 0 ? "0" : (v_i == 1 ? "3 dB" : "4.5 dB")) ? ( slider8 = v_i; slider_automate(128); ); v_x += 62; v_i += 1; );
+key(510, 54, 70, 20, slider9, "HOLD") ? ( slider9 = !slider9; slider_automate(256); memset(PH, -200, 40960); );
 // test signal – plays through every channel with TEST on
-flook_dim(); gfx_x = g_S * (598); gfx_y = g_S * (50); flook_draw("SIGNAL");
+rowfont(); gfx_x = g_S * (598); gfx_y = g_S * (56); adraw("SIGNAL");
 v_x = 648; v_i = 0;
-loop(3, key(v_x, 46, 58, 20, v_i == 0 ? (slider1 == 0 || slider1 == 1) : slider1 == v_i + 7, v_i == 0 ? "SINE" : (v_i == 1 ? "PINK" : "WHITE"))
+loop(3, key(v_x, 54, 58, 20, v_i == 0 ? (slider1 == 0 || slider1 == 1) : slider1 == v_i + 7, v_i == 0 ? "SINE" : (v_i == 1 ? "PINK" : "WHITE"))
     ? ( slider1 = v_i == 0 ? 0 : v_i + 7; slider_automate(1); ); v_x += 62; v_i += 1; );
-fbox(838, 46, 84, 20);
-tipbox(598, 46, 330, 20, "Test signal of the channels with TEST on: SINE at the frequency in the box (drag up / down, wheel = 1/3 octave, right-click = 1 kHz), PINK noise (equal energy per octave – reads flat with TILT 3 dB) or WHITE noise (equal energy per Hz). The noise has the RMS of the sine at the set level.",
+fbox(838, 54, 84, 20);
+tipbox(598, 54, 330, 20, "Test signal of the channels with TEST on: SINE at the frequency in the box (drag up / down, wheel = 1/3 octave, right-click = 1 kHz), PINK noise (equal energy per octave – reads flat with TILT 3 dB) or WHITE noise (equal energy per Hz). The noise has the RMS of the sine at the set level.",
   "A TEST-es csatornák jele: SINE a mezőben látható frekvencián (húzd fel / le, görgő = 1/3 oktáv, jobb klikk = 1 kHz), PINK zaj (oktávonként azonos energia – 3 dB TILT-tel vízszintes) vagy WHITE zaj (Hz-enként azonos energia). A zaj RMS-e a beállított szintű szinuszé.");
-tipbox(14, 46, 570, 20, "SMOOTH = how wide each point averages (1/3 octave = calm overview, 1/12 = detail). TILT = a slope per octave around 1 kHz, so a balanced mix reads flat (4.5 dB is common). HOLD = the peaks of the last moments (click again to clear).",
+tipbox(14, 54, 570, 20, "SMOOTH = how wide each point averages (1/3 octave = calm overview, 1/12 = detail). TILT = a slope per octave around 1 kHz, so a balanced mix reads flat (4.5 dB is common). HOLD = the peaks of the last moments (click again to clear).",
   "SMOOTH = milyen szélesen átlagol egy pont (1/3 oktáv = nyugodt áttekintés, 1/12 = részlet). TILT = oktávonkénti dőlés 1 kHz körül, hogy egy kiegyensúlyozott mix vízszintesnek látsszon (4,5 dB a szokásos). HOLD = az elmúlt pillanatok csúcsai (újra kattintva törlődik).");
-v_x0 = 14; v_y0 = 104; v_w = 972; v_h = 482;
-flook_well(); gfx_rect(g_S * (v_x0), g_S * (v_y0), g_S * (v_w), g_S * (v_h), 1);
+v_x0 = 14; v_y0 = 112; v_w = 972; v_h = 482;
+well(v_x0, v_y0, v_w, v_h);
 v_tl = slider8 == 0 ? 0 : (slider8 == 1 ? 3 : 4.5);
 v_sm = slider7 == 0 ? 1 / 24 : (slider7 == 1 ? 1 / 12 : 1 / 6);      // half-width in octaves
 flook_line(); flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13));
-v_d = 0; loop(10, v_yy = v_y0 + (-v_d) / 108 * v_h; flook_grid(); gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy)); flook_wtext(); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_yy + 2); flook_draw(sprintf(#flook_ps, "%d", v_d - 0)); v_d -= 12; );
+v_d = 0; loop(10, v_yy = v_y0 + (-v_d) / 108 * v_h; flook_grid(); gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy)); flook_wtext(); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_d > -108 ? v_yy + 2 : v_yy - 30); adraw(sprintf(#flook_ps, "%d", v_d - 0)); v_d -= 12; );
 v_f = 20; loop(4, v_m = 1; loop(9, v_fx = v_f * v_m; v_fx <= 20000 ? ( v_xx = v_x0 + log(v_fx / 20) / log(1000) * v_w; flook_grid(); gfx_line(g_S * (v_xx), g_S * (v_y0), g_S * (v_xx), g_S * (v_y0 + v_h));
-  (v_m == 1 || v_m == 5) ? ( flook_wtext(); gfx_x = g_S * (v_xx + 2); gfx_y = g_S * (v_y0 + v_h - 12); v_fx >= 1000 ? flook_draw(sprintf(#flook_ps, "%dk", v_fx / 1000)) : flook_draw(sprintf(#flook_ps, "%d", v_fx)); ); ); v_m += 1; ); v_f *= 10; );
+  (v_m == 1 || v_m == 5) ? ( flook_wtext(); gfx_x = g_S * (min(v_xx + 3, v_x0 + v_w - 24)); gfx_y = g_S * (v_y0 + v_h - 16); v_fx >= 1000 ? adraw(sprintf(#flook_ps, "%dk", v_fx / 1000)) : adraw(sprintf(#flook_ps, "%d", v_fx)); ); ); v_m += 1; ); v_f *= 10; );
 v_ord = 0;
 loop(5,                                       // the focused source last (on top)
   v_ss = v_ord < 4 ? (v_ord >= foc ? v_ord + 1 : v_ord) : foc;
@@ -712,15 +728,15 @@ tipbox(v_x0, v_y0, v_w, v_h, "The spectra of the master and the measured channel
 );
 tab == 2 ? (
 // ---- STEREO (master)
-v_gx = 14; v_gy = 70; v_gs = 516;
-flook_well(); gfx_rect(g_S * (v_gx), g_S * (v_gy), g_S * (v_gs), g_S * (v_gs), 1);
+v_gx = 14; v_gy = 78; v_gs = 516;
+well(v_gx, v_gy, v_gs, v_gs);
 v_cx = v_gx + v_gs / 2; v_cy = v_gy + v_gs / 2; v_rad = v_gs / 2 - 14;
 flook_grid(); gfx_line(g_S * (v_cx), g_S * (v_gy + 8), g_S * (v_cx), g_S * (v_gy + v_gs - 8)); gfx_line(g_S * (v_gx + 8), g_S * (v_cy), g_S * (v_gx + v_gs - 8), g_S * (v_cy));
 gfx_line(g_S * (v_cx - v_rad * 0.7071), g_S * (v_cy - v_rad * 0.7071), g_S * (v_cx + v_rad * 0.7071), g_S * (v_cy + v_rad * 0.7071));
 gfx_line(g_S * (v_cx + v_rad * 0.7071), g_S * (v_cy - v_rad * 0.7071), g_S * (v_cx - v_rad * 0.7071), g_S * (v_cy + v_rad * 0.7071));
 flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b');
-gfx_x = g_S * (v_cx - 4); gfx_y = g_S * (v_gy + 6); flook_draw("M"); gfx_x = g_S * (v_gx + 8); gfx_y = g_S * (v_cy - 16); flook_draw("+S"); gfx_x = g_S * (v_gx + v_gs - 22); gfx_y = g_S * (v_cy - 16); flook_draw("−S");
-gfx_x = g_S * (v_cx - v_rad * 0.7071 - 4); gfx_y = g_S * (v_cy - v_rad * 0.7071 - 16); flook_draw("L"); gfx_x = g_S * (v_cx + v_rad * 0.7071); gfx_y = g_S * (v_cy - v_rad * 0.7071 - 16); flook_draw("R");
+gfx_x = g_S * (v_cx - 4); gfx_y = g_S * (v_gy + 6); adraw("M"); gfx_x = g_S * (v_gx + 8); gfx_y = g_S * (v_cy - 16); adraw("+S"); gfx_x = g_S * (v_gx + v_gs - 22); gfx_y = g_S * (v_cy - 16); adraw("−S");
+gfx_x = g_S * (v_cx - v_rad * 0.7071 - 4); gfx_y = g_S * (v_cy - v_rad * 0.7071 - 16); adraw("L"); gfx_x = g_S * (v_cx + v_rad * 0.7071); gfx_y = g_S * (v_cy - v_rad * 0.7071 - 16); adraw("R");
 // auto scale: the recent peak fills about 90 % of the radius
 v_pk = 0; v_j = 0; loop(GN, v_pk = max(v_pk, max(abs(GL[v_j]), abs(GR[v_j]))); v_j += 1; );
 g_scale = v_pk > 0.00001 ? g_scale + (min(40, 0.9 / v_pk) - g_scale) * (min(40, 0.9 / v_pk) < g_scale ? 0.6 : 0.08) : g_scale;
@@ -733,55 +749,57 @@ loop(GN,
   v_j += 1;
 );
 gfx_a = 1;
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_gx + 8); gfx_y = g_S * (v_gy + v_gs - 16); flook_draw(sprintf(#flook_ps, "auto scale ×%.1f", g_scale));
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_gx + 8); gfx_y = g_S * (v_gy + v_gs - 16); adraw(sprintf(#flook_ps, hl("auto scale ×%.1f", "automatikus nagyítás ×%.1f"), g_scale));
 tipbox(v_gx, v_gy, v_gs, v_gs, "Goniometer: mono = a vertical line, wide stereo = a round cloud, a horizontal line = out of phase (disappears in mono). Leaning left / right = the balance.",
   "Goniométer: mono = függőleges vonal, széles sztereó = kerek felhő, vízszintes vonal = ellenfázis (monóban eltűnik). Balra / jobbra dőlés = az egyensúly.");
 v_px = 548; v_pw = 438;
-v_cor = st_lr / sqrt(max(st_ll * st_rr, 0.00000000000000000001));
-flook_well(); gfx_rect(g_S * (v_px), g_S * (70), g_S * (v_pw), g_S * (140), 1);
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (82); flook_draw("CORRELATION");
-v_cor < 0 ? odd_col() : (v_cor < 0.3 ? flook_text() : even_col()); gfx_setfont(1, "Flow Panel", g_S * (30), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (100); flook_draw(sprintf(#flook_ps, "%+.2f", v_cor));
-flook_well(); gfx_rect(g_S * (v_px + 14), g_S * (150), g_S * (v_pw - 28), g_S * (18), 1);
-flook_grid(); gfx_line(g_S * (v_px + 14 + (v_pw - 28) / 2), g_S * (146), g_S * (v_px + 14 + (v_pw - 28) / 2), g_S * (172));
-v_cor < 0 ? odd_col() : even_col(); v_xx = v_px + 14 + (v_pw - 28) * (v_cor + 1) / 2;
-gfx_rect(g_S * (min(v_xx, v_px + 14 + (v_pw - 28) / 2)), g_S * (152), g_S * (abs(v_xx - (v_px + 14 + (v_pw - 28) / 2))), g_S * (14), 1);
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (174); flook_draw("−1"); gfx_x = g_S * (v_px + v_pw / 2 - 3); flook_draw("0"); gfx_x = g_S * (v_px + v_pw - 30); flook_draw("+1");
-tipbox(v_px, 70, v_pw, 140, "Correlation (300 ms): +1 = mono, around +0.3 … +0.8 = healthy stereo, below 0 = phase problems – parts cancel when played in mono.",
+v_cok = min(st_ll, st_rr) > 0.0000000001;      // under -100 dB (silence, one side only; the Console Meter's limit) there is no correlation: "–"
+v_cor = v_cok ? st_lr / sqrt(st_ll * st_rr) : 0;
+well(v_px, 78, v_pw, 140);
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (90); adraw("CORRELATION");
+!v_cok ? flook_text() : (v_cor < 0 ? warn_col() : (v_cor < 0.3 ? flook_text() : even_col())); gfx_setfont(1, "Flow Panel", g_S * (30), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (108); adraw(v_cok ? sprintf(#flook_ps, "%+.2f", v_cor) : "–");
+well(v_px + 14, 158, v_pw - 28, 18);
+flook_grid(); gfx_line(g_S * (v_px + 14 + (v_pw - 28) / 2), g_S * (154), g_S * (v_px + 14 + (v_pw - 28) / 2), g_S * (180));
+v_cor < 0 ? warn_col() : even_col(); v_xx = v_px + 14 + (v_pw - 28) * (v_cor + 1) / 2;
+gfx_rect(g_S * (min(v_xx, v_px + 14 + (v_pw - 28) / 2)), g_S * (160), g_S * (abs(v_xx - (v_px + 14 + (v_pw - 28) / 2))), g_S * (14), 1);
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (182); adraw("−1"); gfx_x = g_S * (v_px + v_pw / 2 - 3); adraw("0"); gfx_x = g_S * (v_px + v_pw - 30); adraw("+1");
+tipbox(v_px, 78, v_pw, 140, "Correlation (300 ms): +1 = mono, around +0.3 … +0.8 = healthy stereo, below 0 = phase problems – parts cancel when played in mono.",
   "Korreláció (300 ms): +1 = mono, kb. +0,3 … +0,8 = egészséges sztereó, 0 alatt = fázisprobléma – monóban részek kioltják egymást.");
-flook_well(); gfx_rect(g_S * (v_px), g_S * (222), g_S * (v_pw), g_S * (150), 1);
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (232); flook_draw("CORRELATION – LAST 60 s");
-v_gx2 = v_px + 14; v_gy2 = 252; v_gw2 = v_pw - 28; v_gh2 = 108;
-flook_well(); gfx_rect(g_S * (v_gx2), g_S * (v_gy2), g_S * (v_gw2), g_S * (v_gh2), 1); flook_grid(); gfx_line(g_S * (v_gx2), g_S * (v_gy2 + v_gh2 / 2), g_S * (v_gx2 + v_gw2), g_S * (v_gy2 + v_gh2 / 2));
+well(v_px, 230, v_pw, 150);
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (240); adraw("CORRELATION – LAST 60 s");
+v_gx2 = v_px + 14; v_gy2 = 260; v_gw2 = v_pw - 28; v_gh2 = 108;
+well(v_gx2, v_gy2, v_gw2, v_gh2); flook_grid(); gfx_line(g_S * (v_gx2), g_S * (v_gy2 + v_gh2 / 2), g_S * (v_gx2 + v_gw2), g_S * (v_gy2 + v_gh2 / 2));
 flook_lcd(); v_j = 0; v_ly = -1;
 loop(ch_have, v_val = CH[(ch_i - ch_have + v_j + 600) % 600]; v_xx = v_gx2 + v_gw2 - (ch_have - 1 - v_j) * v_gw2 / 599; v_yy = v_gy2 + (1 - v_val) / 2 * v_gh2;
-  v_ly >= 0 ? gfx_line(g_S * (v_lx), g_S * (v_ly), g_S * (v_xx), g_S * (v_yy), 1); v_lx = v_xx; v_ly = v_yy; v_j += 1; );
-flook_well(); gfx_rect(g_S * (v_px), g_S * (384), g_S * (v_pw), g_S * (202), 1);
+  v_val > 2 ? ( v_ly = -1; ) : ( v_ly >= 0 ? gfx_line(g_S * (v_lx), g_S * (v_ly), g_S * (v_xx), g_S * (v_yy), 1); v_lx = v_xx; v_ly = v_yy; ); v_j += 1; );
+well(v_px, 392, v_pw, 202);
 v_bal = 10 * log10(max(st_rr, 0.00000000000000000001) / max(st_ll, 0.00000000000000000001));
 v_wid = 10 * log10(max(st_ss, 0.00000000000000000001) / max(st_mm, 0.00000000000000000001));
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (396); flook_draw("BALANCE");
-flook_text(); gfx_setfont(1, "Flow Panel", g_S * (20), 'b'); gfx_x = g_S * (v_px + 150); gfx_y = g_S * (392);
-abs(v_bal) < 0.25 ? flook_draw("centre") : flook_draw(sprintf(#flook_ps, "%.1f dB %s", abs(v_bal), v_bal > 0 ? "right" : "left"));
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (430); flook_draw("WIDTH (S / M)");
-flook_text(); gfx_setfont(1, "Flow Panel", g_S * (20), 'b'); gfx_x = g_S * (v_px + 150); gfx_y = g_S * (426); st_mm > 0.0000001 ? flook_draw(sprintf(#flook_ps, "%.1f dB", v_wid)) : flook_draw("–");
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (464); flook_draw("LEVEL L / R");
-flook_text(); gfx_setfont(1, "Flow Panel", g_S * (20), 'b'); gfx_x = g_S * (v_px + 150); gfx_y = g_S * (460);
-flook_draw(sprintf(#flook_ps, "%.1f / %.1f dB", 10 * log10(max(st_ll, 0.00000000000000000001)), 10 * log10(max(st_rr, 0.00000000000000000001))));
-tipbox(v_px, 384, v_pw, 202, "BALANCE = how much louder one side is (RMS, 300 ms). WIDTH = side level against mid level: about −10 … −6 dB is a typical wide mix, below −20 dB almost mono, near 0 dB very wide or phasey.",
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (404); adraw("BALANCE");
+flook_text(); gfx_setfont(1, "Flow Panel", g_S * (20), 'b'); gfx_x = g_S * (v_px + 150); gfx_y = g_S * (400);
+max(st_ll, st_rr) < 0.0000000001 ? adraw("–") : (abs(v_bal) < 0.25 ? adraw(hl("centre", "közép")) : adraw(sprintf(#flook_ps, "%.1f dB %s", abs(v_bal), v_bal > 0 ? hl("right", "jobb") : hl("left", "bal"))));
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (438); adraw("WIDTH (S / M)");
+flook_text(); gfx_setfont(1, "Flow Panel", g_S * (20), 'b'); gfx_x = g_S * (v_px + 150); gfx_y = g_S * (434); st_mm > 0.0000001 ? adraw(sprintf(#flook_ps, "%.1f dB", v_wid)) : adraw("–");
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_px + 14); gfx_y = g_S * (472); adraw("LEVEL L / R");
+flook_text(); gfx_setfont(1, "Flow Panel", g_S * (20), 'b'); gfx_x = g_S * (v_px + 150); gfx_y = g_S * (468);
+st_ll > 0.00000000000001 ? sprintf(#st_a1, "%.1f", 10 * log10(st_ll)) : strcpy(#st_a1, "–"); st_rr > 0.00000000000001 ? sprintf(#st_a2, "%.1f", 10 * log10(st_rr)) : strcpy(#st_a2, "–");
+adraw(sprintf(#flook_ps, "%s / %s dB", #st_a1, #st_a2));
+tipbox(v_px, 392, v_pw, 202, "BALANCE = how much louder one side is (RMS, 300 ms). WIDTH = side level against mid level: about −10 … −6 dB is a typical wide mix, below −20 dB almost mono, near 0 dB very wide or phasey.",
   "BALANCE = mennyivel hangosabb az egyik oldal (RMS, 300 ms). WIDTH = a side szint a mid szinthez képest: kb. −10 … −6 dB egy tipikus széles mix, −20 dB alatt majdnem mono, 0 dB közelében nagyon széles vagy fázisos.");
 );
 tab == 5 ? (
 // ---- SCOPE: waveform of the focused source (MASTER: L and R), rising zero-crossing trigger
 v_ms = slider11 == 0 ? 1 : (slider11 == 1 ? 2 : (slider11 == 2 ? 5 : (slider11 == 3 ? 10 : (slider11 == 4 ? 20 : 50))));
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (14); gfx_y = g_S * (50); flook_draw("TIME");
-v_x = 60; v_i = 0; loop(6, key(v_x, 46, 52, 20, slider11 == v_i, v_i == 0 ? "1 ms" : (v_i == 1 ? "2 ms" : (v_i == 2 ? "5 ms" : (v_i == 3 ? "10 ms" : (v_i == 4 ? "20 ms" : "50 ms"))))) ? ( slider11 = v_i; slider_automate(1024); ); v_x += 56; v_i += 1; );
-tipbox(14, 46, 380, 20, "Time across the screen. Short times show the shape of one wave (clipping flattens the tops), long times the envelope.",
+rowfont(); gfx_x = g_S * (14); gfx_y = g_S * (56); adraw("TIME");
+v_x = 60; v_i = 0; loop(6, key(v_x, 54, 52, 20, slider11 == v_i, v_i == 0 ? "1 ms" : (v_i == 1 ? "2 ms" : (v_i == 2 ? "5 ms" : (v_i == 3 ? "10 ms" : (v_i == 4 ? "20 ms" : "50 ms"))))) ? ( slider11 = v_i; slider_automate(1024); ); v_x += 56; v_i += 1; );
+tipbox(14, 54, 380, 20, "Time across the screen. Short times show the shape of one wave (clipping flattens the tops), long times the envelope.",
   "Az idő a képernyő szélességén. Rövid idő: egy hullám alakja (a vágás lelapítja a csúcsokat), hosszú idő: a burkoló.");
-v_x0 = 14; v_y0 = 104; v_w = 972; v_h = 482;
-flook_well(); gfx_rect(g_S * (v_x0), g_S * (v_y0), g_S * (v_w), g_S * (v_h), 1);
-flook_line(); v_d = 0; loop(9, v_yy = v_y0 + v_d * v_h / 8; gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy)); v_d += 1; );
+v_x0 = 14; v_y0 = 112; v_w = 972; v_h = 482;
+well(v_x0, v_y0, v_w, v_h);
+flook_grid(); v_d = 0; loop(9, v_yy = v_y0 + v_d * v_h / 8; gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy)); v_d += 1; );
 v_d = 0; loop(11, v_xx = v_x0 + v_d * v_w / 10; gfx_line(g_S * (v_xx), g_S * (v_y0), g_S * (v_xx), g_S * (v_y0 + v_h)); v_d += 1; );
 gfx_set(0.930, 0.500, 0.310, 0.6); gfx_line(g_S * (v_x0), g_S * (v_y0 + v_h * 0.05), g_S * (v_x0 + v_w), g_S * (v_y0 + v_h * 0.05)); gfx_line(g_S * (v_x0), g_S * (v_y0 + v_h * 0.95), g_S * (v_x0 + v_w), g_S * (v_y0 + v_h * 0.95));
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_x0 + 4); gfx_y = g_S * (v_y0 + v_h * 0.05 + 2); flook_draw("0 dBFS"); gfx_x = g_S * (v_x0 + v_w - 60); gfx_y = g_S * (v_y0 + v_h - 14); flook_draw(sprintf(#flook_ps, "%d ms", v_ms));
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_x0 + 4); gfx_y = g_S * (v_y0 + v_h * 0.05 + 2); adraw("0 dBFS"); gfx_x = g_S * (v_x0 + v_w - 60); gfx_y = g_S * (v_y0 + v_h - 14); adraw(sprintf(#flook_ps, "%d ms", v_ms));
 v_n = floor(v_ms * 0.001 * srate);
 v_ch = foc == 0 ? 2 : 1; v_c = 0;
 loop(v_ch,
@@ -810,30 +828,30 @@ loop(v_ch,
   );
   v_c += 1;
 );
-foc == 0 ? ( flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_x0 + v_w - 162); gfx_y = g_S * (v_y0 + 6); flook_draw("MASTER: red L, yellow R"); );
+foc == 0 ? ( flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_x0 + v_w - 162); gfx_y = g_S * (v_y0 + 6); adraw("MASTER: red L, yellow R"); );
 tipbox(v_x0, v_y0, v_w, v_h, "Oscilloscope: the waveform of the focused source (MASTER = left and right; A–D = the channel's probe, mono). The orange lines are 0 dBFS. Flattened tops = clipping; a shifted R against L = phase difference.",
   "Oszcilloszkóp: a kiemelt forrás hullámformája (MASTER = bal és jobb; A–D = a csatorna mérőpontja, mono). A narancs vonalak 0 dBFS. Lelapult csúcsok = vágás; az R eltolódása az L-hez képest = fáziskülönbség.");
 );
 (tab == 6 || tab == 7) ? (
 // ---- LINEAR / HARMONICS (exponential sweep, Farina)
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (14); gfx_y = g_S * (50); flook_draw("LEVEL");
+rowfont(); gfx_x = g_S * (14); gfx_y = g_S * (56); adraw("LEVEL");
 v_x = 60; v_l = -30;
-loop(6, key(v_x, 46, 52, 20, slider2 == v_l, sprintf(#, "%d", v_l)) ? ( slider2 = v_l; slider_automate(2); ); v_x += 56; v_l += 6; );
-tipbox(60, 46, 332, 20, "Peak level of the sweep. Linear behaviour shows best at −18 or lower; the HARMONICS tab keeps every level you measure, so measure several (e.g. −30, −18, −6, 0) to see how the saturation grows.",
+loop(6, key(v_x, 54, 52, 20, slider2 == v_l, sprintf(#, "%d", v_l)) ? ( slider2 = v_l; slider_automate(2); ); v_x += 56; v_l += 6; );
+tipbox(60, 54, 332, 20, "Peak level of the sweep. Linear behaviour shows best at −18 or lower; the HARMONICS tab keeps every level you measure, so measure several (e.g. −30, −18, −6, 0) to see how the saturation grows.",
   "A sweep csúcsszintje. A lineáris viselkedés −18-on vagy alatta látszik a legjobban; a HARMONICS fül minden mért szintet megtart, ezért mérj többet (pl. −30, −18, −6, 0), és látod, hogyan nő a telítés.");
 foc == 0 ? ( v_fs = 1; loop(4, alive(v_fs) && foc == 0 ? ( slider4 = v_fs; foc = v_fs; ); v_fs += 1; ); );
 time_precise() - sw_t > 0.6 && foc > 0 && alive(foc) && gmem[900520 + foc - 1] >= 2 ? (
   sw_t = time_precise();
   v_s = 1; loop(4, alive(v_s) && gmem[900520 + v_s - 1] >= 2 ? sw_compute(v_s); v_s += 1; );
 );
-v_x0 = 14; v_y0 = 104; v_w = 972;
+v_x0 = 14; v_y0 = 112; v_w = 972;
 tab == 6 ? (
   v_h = 300; v_ph = 150; v_py = v_y0 + v_h + 26;
-  flook_well(); gfx_rect(g_S * (v_x0), g_S * (v_y0), g_S * (v_w), g_S * (v_h), 1); gfx_rect(g_S * (v_x0), g_S * (v_py), g_S * (v_w), g_S * (v_ph), 1);
+  well(v_x0, v_y0, v_w, v_h); well(v_x0, v_py, v_w, v_ph);
   v_f = 10; loop(4, v_m = 1; loop(9, v_fx = v_f * v_m; v_fx >= 20 && v_fx <= 20000 ? ( v_xx = v_x0 + log(v_fx / 20) / log(1000) * v_w; flook_grid(); gfx_line(g_S * (v_xx), g_S * (v_y0), g_S * (v_xx), g_S * (v_y0 + v_h)); gfx_line(g_S * (v_xx), g_S * (v_py), g_S * (v_xx), g_S * (v_py + v_ph));
-    (v_m == 1 || v_m == 2 || v_m == 5) && v_fx < 20000 ? ( flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_xx + 2); gfx_y = g_S * (v_y0 + v_h - 12); v_fx >= 1000 ? flook_draw(sprintf(#flook_ps, "%dk", v_fx / 1000)) : flook_draw(sprintf(#flook_ps, "%d", v_fx)); ); ); v_m += 1; ); v_f *= 10; );
-  v_d = 6; loop(7, v_yy = v_y0 + (6 - v_d) / 18 * v_h; flook_grid(); gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy)); flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_yy + 2); flook_draw(sprintf(#flook_ps, "%+d dB", v_d)); v_d -= 3; );
-  v_d = 180; loop(5, v_yy = v_py + (180 - v_d) / 360 * v_ph; flook_grid(); gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy)); flook_wtext(); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_yy + 2); flook_draw(sprintf(#flook_ps, "%d°", v_d)); v_d -= 90; );
+    (v_m == 1 || v_m == 2 || v_m == 5) && v_fx < 20000 ? ( flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (min(v_xx + 3, v_x0 + v_w - 24)); gfx_y = g_S * (v_y0 + v_h - 16); v_fx >= 1000 ? adraw(sprintf(#flook_ps, "%dk", v_fx / 1000)) : adraw(sprintf(#flook_ps, "%d", v_fx)); ); ); v_m += 1; ); v_f *= 10; );
+  v_d = 6; loop(7, v_yy = v_y0 + (6 - v_d) / 18 * v_h; flook_grid(); gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy)); flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_d > -12 ? v_yy + 2 : v_yy - 30); adraw(sprintf(#flook_ps, "%+d dB", v_d)); v_d -= 3; );
+  v_d = 180; loop(5, v_yy = v_py + (180 - v_d) / 360 * v_ph; flook_grid(); gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy)); flook_wtext(); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_d > -180 ? v_yy + 2 : v_yy - 17); adraw(sprintf(#flook_ps, "%d°", v_d)); v_d -= 90; );
   v_s = 1;
   loop(4,
     v_ss = v_s == 4 ? foc : (v_s >= foc ? v_s + 1 : v_s);    // the focused source last
@@ -853,22 +871,22 @@ tab == 6 ? (
   flook_text(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_x0 + 62); gfx_y = g_S * (v_y0 + 6);
   foc > 0 && LINM[foc * 512 + 256] > -150 ? (
     v_g1 = LINM[foc * 512 + floor(511 * log(50) / log(1000))];
-    flook_draw(sprintf(#flook_ps, "%s   1 kHz %+.2f dB   latency %d samples (%.2f ms)", src_name(foc), LINM[foc * 512 + floor(511 * log(50) / log(1000))], R[foc * 40 + 30], R[foc * 40 + 30] * 1000 / srate));
-  ) : ( flook_dim(); flook_draw("Measure a channel: track name > right-click > Measure > Test tone through this channel (or a soundcard input – see help)."); );
-  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_x0 + 62); gfx_y = g_S * (v_py + 4); flook_draw("PHASE (latency removed)");
+    adraw(sprintf(#flook_ps, hl("%s   1 kHz %+.2f dB   latency %d samples (%.2f ms)", "%s   1 kHz %+.2f dB   késleltetés: %d minta (%.2f ms)"), src_name(foc), LINM[foc * 512 + floor(511 * log(50) / log(1000))], R[foc * 40 + 30], R[foc * 40 + 30] * 1000 / srate));
+  ) : ( flook_dim(); adraw(hl("Measure a channel: track name > right-click > Measure > Test tone through this channel (or a soundcard input – see help).", "Mérj meg egy csatornát: sávnév > jobb klikk > Mérés > Teszthang ezen a csatornán át (vagy egy hangkártyabemenetet – lásd a súgót).")); );
+  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_x0 + 62); gfx_y = g_S * (v_py + 4); adraw(hl("PHASE (latency removed)", "FÁZIS (késleltetés nélkül)"));
   tipbox(v_x0, v_y0, v_w, v_h + v_ph + 26, "LINEAR: the exact frequency response (magnitude) and phase of everything between the Test Tone and the probe – it reveals the hidden EQ curves and filters of analog emulations (a head bump, a transformer's low end, a roll-off). Measured with a sweep; the latency is shown and removed from the phase.",
     "LINEAR: a Test Tone és a mérőpont közötti teljes út pontos frekvenciamenete (magnitúdó) és fázisa – megmutatja az analóg emulációk rejtett EQ-görbéit és szűrőit (fejpúp, trafó mélye, levágás). Sweeppel mérve; a késleltetést kiírja, és a fázisból kivonja.");
 ) : (
   // HARMONICS
   v_x = 420; v_i = 0;
-  loop(5, key(v_x, 46, 52, 20, slider12 == v_i, v_i == 0 ? "ALL" : sprintf(#, "H%d", v_i + 1)) ? ( slider12 = v_i; slider_automate(2048); ); v_x += 56; v_i += 1; );
-  tipbox(420, 46, 276, 20, "ALL = the orders H2 … H5 at the chosen level. H2 … H5 = that order at every level you have measured (brighter = louder).",
+  loop(5, key(v_x, 54, 52, 20, slider12 == v_i, v_i == 0 ? "ALL" : sprintf(#, "H%d", v_i + 1)) ? ( slider12 = v_i; slider_automate(2048); ); v_x += 56; v_i += 1; );
+  tipbox(420, 54, 276, 20, "ALL = the orders H2 … H5 at the chosen level. H2 … H5 = that order at every level you have measured (brighter = louder).",
     "ALL = a H2 … H5 rendek a választott szinten. H2 … H5 = az a rend minden mért szinten (világosabb = hangosabb).");
   v_h = 476;
-  flook_well(); gfx_rect(g_S * (v_x0), g_S * (v_y0), g_S * (v_w), g_S * (v_h), 1);
+  well(v_x0, v_y0, v_w, v_h);
   v_f = 10; loop(4, v_m = 1; loop(9, v_fx = v_f * v_m; v_fx >= 20 && v_fx <= 20000 ? ( v_xx = v_x0 + log(v_fx / 20) / log(1000) * v_w; flook_grid(); gfx_line(g_S * (v_xx), g_S * (v_y0), g_S * (v_xx), g_S * (v_y0 + v_h));
-    (v_m == 1 || v_m == 2 || v_m == 5) && v_fx < 20000 ? ( flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_xx + 2); gfx_y = g_S * (v_y0 + v_h - 12); v_fx >= 1000 ? flook_draw(sprintf(#flook_ps, "%dk", v_fx / 1000)) : flook_draw(sprintf(#flook_ps, "%d", v_fx)); ); ); v_m += 1; ); v_f *= 10; );
-  v_d = 0; loop(7, v_yy = v_y0 + (-v_d) / 120 * v_h; flook_grid(); gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy)); flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_yy + 2); flook_draw(sprintf(#flook_ps, "%d dBc", v_d)); v_d -= 20; );
+    (v_m == 1 || v_m == 2 || v_m == 5) && v_fx < 20000 ? ( flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (min(v_xx + 3, v_x0 + v_w - 24)); gfx_y = g_S * (v_y0 + v_h - 16); v_fx >= 1000 ? adraw(sprintf(#flook_ps, "%dk", v_fx / 1000)) : adraw(sprintf(#flook_ps, "%d", v_fx)); ); ); v_m += 1; ); v_f *= 10; );
+  v_d = 0; loop(7, v_yy = v_y0 + (-v_d) / 120 * v_h; flook_grid(); gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy)); flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_d > -120 ? v_yy + 2 : v_yy - 30); adraw(sprintf(#flook_ps, "%d dBc", v_d)); v_d -= 20; );
   v_li = max(0, min(5, floor((slider2 + 30) / 6 + 0.5)));
   v_k = 0;
   loop(slider12 == 0 ? 4 : 6,
@@ -888,12 +906,12 @@ tab == 6 ? (
         v_i += 1;
       );
       gfx_setfont(2, "Flow Panel", g_S * (13), 'b'); gfx_x = g_S * (v_x0 + v_w - 90); gfx_y = g_S * (v_y0 + 8 + v_k * 14);
-      slider12 == 0 ? flook_draw(sprintf(#flook_ps, "H%d", v_ord + 2)) : flook_draw(sprintf(#flook_ps, "%d dBFS", -30 + v_lv * 6));
+      slider12 == 0 ? adraw(sprintf(#flook_ps, "H%d", v_ord + 2)) : adraw(sprintf(#flook_ps, "%d dBFS", -30 + v_lv * 6));
     );
     v_k += 1;
   );
   flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_x0 + 62); gfx_y = g_S * (v_y0 + 6);
-  foc > 0 ? flook_draw(sprintf(#flook_ps, "%s – harmonic level against the fundamental frequency", src_name(foc))) : flook_draw("Measure a channel (track name > Measure > Test tone).");
+  foc > 0 ? adraw(sprintf(#flook_ps, hl("%s – harmonic level against the fundamental frequency", "%s – felharmonikusok szintje az alaphang frekvenciája szerint"), src_name(foc))) : adraw(hl("Measure a channel (track name > Measure > Test tone).", "Mérj meg egy csatornát (sávnév > Mérés > Teszthang)."));
   tipbox(v_x0, v_y0, v_w, v_h, "HARMONICS (Hammerstein analysis): how strong each harmonic order is, in dB below the fundamental, for every fundamental frequency – from one sweep. A tube or tape saturator shows its real behaviour: e.g. more 3rd harmonic in the lows, less in the highs, and how it grows with level.",
     "HARMONICS (Hammerstein-analízis): az egyes felharmonikus-rendek erőssége dB-ben az alaphang alatt, minden alaphang-frekvencián – egyetlen sweepből. A csöves vagy szalagos szaturátor valós viselkedése látszik: pl. mélyben több 3. felharmonikus, magasban kevesebb, és hogyan nő a szinttel.");
 );
@@ -901,15 +919,15 @@ tab == 6 ? (
 (tab == 3 || tab == 4) ? (
 !dyn ? (
   // ---- spectrum: every shown source
-  flook_well(); gfx_rect(g_S * (v_x0), g_S * (v_y0), g_S * (v_w), g_S * (v_h), 1);
-  flook_line();
+  well(v_x0, v_y0, v_w, v_h);
+  flook_grid();
   v_d = -20; loop(7, v_yy = v_y0 + (-v_d) / 140 * v_h; gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy)); v_d -= 20; );
   v_f = 100; loop(3, v_xx = v_x0 + log(v_f / 20) / log(1200) * v_w; gfx_line(g_S * (v_xx), g_S * (v_y0), g_S * (v_xx), g_S * (v_y0 + v_h)); v_f *= 10; );
   flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13));
-  v_d = 0; loop(8, gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_y0 + (-v_d) / 140 * v_h + 2); flook_draw(sprintf(#flook_ps, "%d", v_d)); v_d -= 20; );
-  gfx_x = g_S * (v_x0 + log(5) / log(1200) * v_w - 8); gfx_y = g_S * (v_y0 + v_h + 3); flook_draw("100");
-  gfx_x = g_S * (v_x0 + log(50) / log(1200) * v_w - 6); gfx_y = g_S * (v_y0 + v_h + 3); flook_draw("1k");
-  gfx_x = g_S * (v_x0 + log(500) / log(1200) * v_w - 8); gfx_y = g_S * (v_y0 + v_h + 3); flook_draw("10k");
+  v_d = 0; loop(8, gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_d > -140 ? v_y0 + (-v_d) / 140 * v_h + 2 : v_y0 + v_h - 17); adraw(sprintf(#flook_ps, "%d", v_d)); v_d -= 20; );
+  gfx_x = g_S * (v_x0 + log(5) / log(1200) * v_w - 8); gfx_y = g_S * (v_y0 + v_h + 3); adraw("100");
+  gfx_x = g_S * (v_x0 + log(50) / log(1200) * v_w - 6); gfx_y = g_S * (v_y0 + v_h + 3); adraw("1k");
+  gfx_x = g_S * (v_x0 + log(500) / log(1200) * v_w - 8); gfx_y = g_S * (v_y0 + v_h + 3); adraw("10k");
   v_s = 4;
   loop(5,                     // the focused source last (on top)
     v_ss = v_s == foc ? -1 : v_s;
@@ -941,39 +959,39 @@ tab == 6 ? (
     v_f0 = slider1 == 1 ? 100 : slider13; v_k = 2;
     loop(9, v_fk = v_k * v_f0;
       v_fk < 24000 ? ( v_xx = v_x0 + log(v_fk / 20) / log(1200) * v_w; v_k % 2 == 0 ? even_col() : odd_col();
-        gfx_line(g_S * (v_xx), g_S * (v_y0), g_S * (v_xx), g_S * (v_y0 + 8)); gfx_x = g_S * (v_xx - 3); gfx_y = g_S * (v_y0 + 10); flook_draw(sprintf(#flook_ps, "%d", v_k)); );
+        gfx_line(g_S * (v_xx), g_S * (v_y0), g_S * (v_xx), g_S * (v_y0 + 8)); gfx_x = g_S * (v_xx - 3); gfx_y = g_S * (v_y0 + 10); adraw(sprintf(#flook_ps, "%d", v_k)); );
       v_k += 1; );
   );
   tipbox(v_x0, v_y0, v_w, v_h, "Spectrum of every shown source in its colour (the focused one on top). The numbered marks are the harmonics of the test tone: green = even (warm, 2nd, 4th …), orange = odd (harder, 3rd, 5th …).",
     "Minden látható forrás spektruma a saját színében (a kiemelt felül). A számozott jelek a teszthang felharmonikusai: zöld = páros (meleg, 2., 4. …), narancs = páratlan (keményebb, 3., 5. …).");
 
   // ---- results: one row per shown source, bars for the focused source
-  flook_well(); gfx_rect(g_S * (v_rx), g_S * (v_ry), g_S * (v_rw), g_S * (v_h), 1);
+  well(v_rx, v_ry, v_rw, v_h);
   gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); flook_dim();
-  gfx_x = g_S * (v_rx + 10); gfx_y = g_S * (v_ry + 8); flook_draw("SOURCE");
-  slider1 <= 1 ? ( gfx_x = g_S * (v_rx + 100); flook_draw("THD %"); gfx_x = g_S * (v_rx + 168); flook_draw("THD+N"); gfx_x = g_S * (v_rx + 222); flook_draw("H2"); gfx_x = g_S * (v_rx + 260); flook_draw("H3"); gfx_x = g_S * (v_rx + 290); flook_draw("NOISE"); );
-  slider1 == 2 || slider1 == 3 ? ( gfx_x = g_S * (v_rx + 100); flook_draw("IMD %"); gfx_x = g_S * (v_rx + 180); flook_draw("IMD dB"); gfx_x = g_S * (v_rx + 290); flook_draw("NOISE"); );
-  slider1 == 4 ? ( gfx_x = g_S * (v_rx + 100); flook_draw("LEVEL dBFS"); gfx_x = g_S * (v_rx + 290); flook_draw("NOISE"); );
+  gfx_x = g_S * (v_rx + 10); gfx_y = g_S * (v_ry + 8); adraw("SOURCE");
+  slider1 <= 1 ? ( gfx_x = g_S * (v_rx + 100); adraw("THD %"); gfx_x = g_S * (v_rx + 168); adraw("THD+N"); gfx_x = g_S * (v_rx + 222); adraw("H2"); gfx_x = g_S * (v_rx + 260); adraw("H3"); gfx_x = g_S * (v_rx + 290); adraw("NOISE"); );
+  slider1 == 2 || slider1 == 3 ? ( gfx_x = g_S * (v_rx + 100); adraw("IMD %"); gfx_x = g_S * (v_rx + 180); adraw("IMD dB"); gfx_x = g_S * (v_rx + 290); adraw("NOISE"); );
+  slider1 == 4 ? ( gfx_x = g_S * (v_rx + 100); adraw("LEVEL dBFS"); gfx_x = g_S * (v_rx + 290); adraw("NOISE"); );
   v_y = v_ry + 26; v_s = 0;
   loop(5,
     shown(v_s) ? (
       v_r = R + v_s * 40;
       src_col(v_s); gfx_rect(g_S * (v_rx + 10), g_S * (v_y + 3), g_S * (11.5), g_S * (11.5), 1);
       flook_text(); gfx_setfont(2, "Flow Panel", g_S * (13), v_s == foc ? 'b' : 0);
-      gfx_x = g_S * (v_rx + 26); gfx_y = g_S * (v_y); flook_draw(v_s == 0 ? "MASTER" : (v_s == 1 ? "A" : (v_s == 2 ? "B" : (v_s == 3 ? "C" : "D"))));
+      gfx_x = g_S * (v_rx + 26); gfx_y = g_S * (v_y); adraw(v_s == 0 ? "MASTER" : (v_s == 1 ? "A" : (v_s == 2 ? "B" : (v_s == 3 ? "C" : "D"))));
       slider1 <= 1 ? (
         v_r[7] ? (
-          gfx_x = g_S * (v_rx + 100); gfx_y = g_S * (v_y); flook_draw(sprintf(#flook_ps, "%.4f", v_r[1]));
-          gfx_x = g_S * (v_rx + 168); flook_draw(sprintf(#flook_ps, "%.3f", v_r[2]));
-          gfx_x = g_S * (v_rx + 222); flook_draw(sprintf(#flook_ps, "%.0f", v_r[10])); gfx_x = g_S * (v_rx + 260); flook_draw(sprintf(#flook_ps, "%.0f", v_r[11]));
-        ) : ( gfx_x = g_S * (v_rx + 100); gfx_y = g_S * (v_y); flook_dim(); flook_draw("no test tone"); flook_text(); );
+          gfx_x = g_S * (v_rx + 100); gfx_y = g_S * (v_y); adraw(sprintf(#flook_ps, "%.4f", v_r[1]));
+          gfx_x = g_S * (v_rx + 168); adraw(sprintf(#flook_ps, "%.3f", v_r[2]));
+          gfx_x = g_S * (v_rx + 222); adraw(sprintf(#flook_ps, "%.0f", v_r[10])); gfx_x = g_S * (v_rx + 260); adraw(sprintf(#flook_ps, "%.0f", v_r[11]));
+        ) : ( gfx_x = g_S * (v_rx + 100); gfx_y = g_S * (v_y); flook_dim(); adraw(hl("no test tone", "nincs teszthang")); flook_text(); );
       );
       slider1 == 2 || slider1 == 3 ? (
-        v_r[7] ? ( gfx_x = g_S * (v_rx + 100); gfx_y = g_S * (v_y); flook_draw(sprintf(#flook_ps, "%.4f", v_r[3])); gfx_x = g_S * (v_rx + 180); flook_draw(sprintf(#flook_ps, "%.1f", 20 * log10(max(v_r[3] / 100, 0.0000000001)))); )
-               : ( gfx_x = g_S * (v_rx + 100); gfx_y = g_S * (v_y); flook_dim(); flook_draw("no test tone"); flook_text(); );
+        v_r[7] ? ( gfx_x = g_S * (v_rx + 100); gfx_y = g_S * (v_y); adraw(sprintf(#flook_ps, "%.4f", v_r[3])); gfx_x = g_S * (v_rx + 180); adraw(sprintf(#flook_ps, "%.1f", 20 * log10(max(v_r[3] / 100, 0.0000000001)))); )
+               : ( gfx_x = g_S * (v_rx + 100); gfx_y = g_S * (v_y); flook_dim(); adraw(hl("no test tone", "nincs teszthang")); flook_text(); );
       );
-      slider1 == 4 ? ( gfx_x = g_S * (v_rx + 100); gfx_y = g_S * (v_y); flook_draw(sprintf(#flook_ps, "%.1f", v_r[6])); );
-      gfx_x = g_S * (v_rx + 298); gfx_y = g_S * (v_y); v_r[4] > -199 ? flook_draw(sprintf(#flook_ps, "%.1f", v_r[4])) : flook_draw("silent");
+      slider1 == 4 ? ( gfx_x = g_S * (v_rx + 100); gfx_y = g_S * (v_y); adraw(sprintf(#flook_ps, "%.1f", v_r[6])); );
+      gfx_x = g_S * (v_rx + 298); gfx_y = g_S * (v_y); v_r[4] > -199 ? adraw(sprintf(#flook_ps, "%.1f", v_r[4])) : adraw(hl("silent", "csend"));
       v_y += 18;
     );
     v_s += 1;
@@ -983,7 +1001,7 @@ tab == 6 ? (
   slider1 <= 1 ? (
     v_r = R + foc * 40;
     v_bx = v_rx + 16; v_by = v_ry + 128; v_bh = 130; v_bw = (v_rw - 32) / 9;
-    flook_line(); v_d = 0; loop(8, v_yy = v_by + (-v_d) / 140 * v_bh; gfx_line(g_S * (v_rx + 10), g_S * (v_yy), g_S * (v_rx + v_rw - 10), g_S * (v_yy)); v_d -= 20; );
+    flook_grid(); v_d = 0; loop(8, v_yy = v_by + (-v_d) / 140 * v_bh; gfx_line(g_S * (v_rx + 10), g_S * (v_yy), g_S * (v_rx + v_rw - 10), g_S * (v_yy)); v_d -= 20; );
     v_k = 2;
     loop(9,
       v_val = v_r[8 + v_k]; v_val < -140 ? ( v_val = -140; );
@@ -996,22 +1014,22 @@ tab == 6 ? (
       v_bx += v_bw; v_k += 1;
     );
     flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_rx + 12); gfx_y = g_S * (v_ry + 116);
-    gfx_setfont(2, "Flow Panel", g_S * (11.5)); flook_draw("HARMONICS of "); flook_draw(src_name(foc)); flook_draw("  (dBc, green = even, orange = odd)");
+    gfx_setfont(2, "Flow Panel", g_S * (11.5)); adraw("HARMONICS of "); adraw(src_name(foc)); adraw(hl("  (dBc, green = even, orange = odd)", "  (dBc, zöld = páros, narancs = páratlan)"));
     tipbox(v_rx, v_ry + 116, v_rw, 184, "The harmonics of the focused source, in dB below the fundamental. Even harmonics (green) sound warm and full – typical of transformers and tape; odd ones (orange) sound harder – typical of clipping.",
       "A kiemelt forrás felharmonikusai, dB-ben az alaphang alatt. A páros (zöld) melegnek, teltnek hangzik – trafókra, szalagra jellemző; a páratlan (narancs) keményebbnek – vágásra jellemző.");
   );
 ) : (
   // ---- DYNAMICS plots
-  flook_well(); gfx_rect(g_S * (v_x0), g_S * (v_y0), g_S * (v_w), g_S * (v_h), 1);
+  well(v_x0, v_y0, v_w, v_h);
   flook_line(); flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13));
   slider1 == 5 ? (
     // static curve: in −60 … 0 (x), out −60 … +12 (y)
     v_d = -60; loop(7, v_xx = v_x0 + (v_d + 60) / 60 * v_w; flook_grid(); gfx_line(g_S * (v_xx), g_S * (v_y0), g_S * (v_xx), g_S * (v_y0 + v_h));
-      flook_dim(); gfx_x = g_S * (v_xx - 8); gfx_y = g_S * (v_y0 + v_h + 3); flook_draw(sprintf(#flook_ps, "%d", v_d)); v_d += 10; );
+      flook_dim(); gfx_x = g_S * (v_xx - 8); gfx_y = g_S * (v_y0 + v_h + 3); adraw(sprintf(#flook_ps, "%d", v_d)); v_d += 10; );
     v_d = -60; loop(8, v_yy = v_y0 + v_h - (v_d + 60) / 72 * v_h; flook_grid(); gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy));
-      flook_wtext(); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_yy - 12); flook_draw(sprintf(#flook_ps, "%d", v_d)); v_d += 10; );
-    flook_dim(); gfx_line(g_S * (v_x0), g_S * (v_y0 + v_h), g_S * (v_x0 + v_w), g_S * (v_y0 + v_h - 60 / 72 * v_h));          // 1 : 1
-    gfx_setfont(2, "Flow Panel", g_S * (11.5)); gfx_x = g_S * (v_x0 + v_w - 170); gfx_y = g_S * (v_y0 + v_h + 13); flook_draw("input dBFS (output dBFS up)");
+      flook_wtext(); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_d < 10 ? v_yy - (v_d > -60 ? 14 : 17) : v_y0 + 1); adraw(sprintf(#flook_ps, "%d", v_d)); v_d += 10; );
+    flook_wtext(); gfx_line(g_S * (v_x0), g_S * (v_y0 + v_h), g_S * (v_x0 + v_w), g_S * (v_y0 + v_h - 60 / 72 * v_h));          // 1 : 1
+    gfx_setfont(2, "Flow Panel", g_S * (11.5)); gfx_x = g_S * (v_x0 + v_w - 170); gfx_y = g_S * (v_y0 + v_h - 17); adraw(hl("input dBFS (output dBFS up)", "bemenet dBFS (fel: kimenet)"));
     v_s = 1;
     loop(4,
       shown(v_s) ? (
@@ -1034,11 +1052,11 @@ tab == 6 ? (
   ) : (
     // attack / release: 0 … 2 s (x), −40 … 0 dBFS (y)
     v_d = 0; loop(5, v_xx = v_x0 + v_d / 2 * v_w; flook_grid(); gfx_line(g_S * (v_xx), g_S * (v_y0), g_S * (v_xx), g_S * (v_y0 + v_h));
-      flook_dim(); gfx_x = g_S * (v_xx - 6); gfx_y = g_S * (v_y0 + v_h + 3); flook_draw(sprintf(#flook_ps, "%.1f s", v_d)); v_d += 0.5; );
+      flook_dim(); gfx_x = g_S * (v_xx - 6); gfx_y = g_S * (v_y0 + v_h + 3); adraw(sprintf(#flook_ps, "%.1f s", v_d)); v_d += 0.5; );
     v_d = 0; loop(5, v_yy = v_y0 + (-v_d) / 40 * v_h; flook_grid(); gfx_line(g_S * (v_x0), g_S * (v_yy), g_S * (v_x0 + v_w), g_S * (v_yy));
-      flook_wtext(); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_yy + 2); flook_draw(sprintf(#flook_ps, "%d", v_d)); v_d -= 10; );
-    flook_dim(); gfx_x = g_S * (v_x0 + 62); gfx_y = g_S * (v_y0 + 6); flook_draw("input −6 dBFS");
-    gfx_x = g_S * (v_x0 + v_w / 2 + 8); flook_draw("input −30 dBFS");
+      flook_wtext(); gfx_x = g_S * (v_x0 + 3); gfx_y = g_S * (v_d > -40 ? v_yy + 2 : v_yy - 17); adraw(sprintf(#flook_ps, "%d", v_d)); v_d -= 10; );
+    flook_dim(); gfx_x = g_S * (v_x0 + 62); gfx_y = g_S * (v_y0 + 6); adraw("input −6 dBFS");
+    gfx_x = g_S * (v_x0 + v_w / 2 + 8); adraw("input −30 dBFS");
     v_s = 1;
     loop(4,
       shown(v_s) ? (
@@ -1059,16 +1077,16 @@ tab == 6 ? (
       "A kimenet burkolója egy cikluson át: a bemenet 0 s-nál 24 dB-t ugrik fel, 1 s-nál 24 dB-t le. A kompresszor előbb átengedi az ugrást, aztán lehúzza a szintet (attack); a lépés lefelé után lassan engedi vissza (release).");
   );
   // results per channel
-  flook_well(); gfx_rect(g_S * (v_rx), g_S * (v_ry), g_S * (v_rw), g_S * (v_h), 1);
-  gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); flook_dim(); gfx_x = g_S * (v_rx + 10); gfx_y = g_S * (v_ry + 8); flook_draw("CHANNEL");
-  slider1 == 5 ? ( gfx_x = g_S * (v_rx + 90); flook_draw("GAIN"); gfx_x = g_S * (v_rx + 140); flook_draw("THRESH"); gfx_x = g_S * (v_rx + 205); flook_draw("RATIO"); gfx_x = g_S * (v_rx + 262); flook_draw("GR @ 0"); )
-                 : ( gfx_x = g_S * (v_rx + 90); flook_draw("ATTACK"); gfx_x = g_S * (v_rx + 160); flook_draw("RELEASE"); gfx_x = g_S * (v_rx + 240); flook_draw("GR"); );
+  well(v_rx, v_ry, v_rw, v_h);
+  gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); flook_dim(); gfx_x = g_S * (v_rx + 10); gfx_y = g_S * (v_ry + 8); adraw("CHANNEL");
+  slider1 == 5 ? ( gfx_x = g_S * (v_rx + 90); adraw("GAIN"); gfx_x = g_S * (v_rx + 140); adraw("THRESH"); gfx_x = g_S * (v_rx + 205); adraw("RATIO"); gfx_x = g_S * (v_rx + 262); adraw("GR @ 0"); )
+                 : ( gfx_x = g_S * (v_rx + 90); adraw("ATTACK"); gfx_x = g_S * (v_rx + 160); adraw("RELEASE"); gfx_x = g_S * (v_rx + 240); adraw("GR"); );
   v_y = v_ry + 28; v_s = 1; v_any = 0;
   loop(4,
     alive(v_s) ? (
       v_any = 1;
       src_col(v_s); gfx_rect(g_S * (v_rx + 10), g_S * (v_y + 3), g_S * (11.5), g_S * (11.5), 1);
-      flook_text(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_rx + 26); gfx_y = g_S * (v_y); flook_draw(v_s == 1 ? "A" : (v_s == 2 ? "B" : (v_s == 3 ? "C" : "D")));
+      flook_text(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_rx + 26); gfx_y = g_S * (v_y); adraw(v_s == 1 ? "A" : (v_s == 2 ? "B" : (v_s == 3 ? "C" : "D")));
       slider1 == 5 ? (
         v_b = 880000 + (v_s - 1) * 32;
         abs(gmem[v_b]) > 0.0001 && abs(gmem[v_b + 30]) > 0.0001 ? (
@@ -1079,11 +1097,11 @@ tab == 6 ? (
           // threshold: the low-level line (out = in + g0) meets the top line (slope 1 / ratio through the 0 dBFS point)
           v_th = 999;
           v_gr > 1 && v_rt > 1.05 ? ( v_th = (gmem[v_b + 30] - v_g0) / (1 - 1 / v_rt); v_th < -60 || v_th > 0 ? ( v_th = 999; ); );
-          gfx_x = g_S * (v_rx + 90); gfx_y = g_S * (v_y); flook_draw(sprintf(#flook_ps, "%+.1f", v_g0));
-          gfx_x = g_S * (v_rx + 140); v_th < 900 ? flook_draw(sprintf(#flook_ps, "%.1f dB", v_th)) : flook_draw("–");
-          gfx_x = g_S * (v_rx + 205); v_rt < 50 && v_th < 900 ? flook_draw(sprintf(#flook_ps, "%.1f : 1", v_rt)) : flook_draw("1 : 1");
-          gfx_x = g_S * (v_rx + 262); flook_draw(sprintf(#flook_ps, "%.1f dB", max(0, v_gr)));
-        ) : ( gfx_x = g_S * (v_rx + 90); gfx_y = g_S * (v_y); flook_dim(); flook_draw("measuring… (5 s per curve)"); );
+          gfx_x = g_S * (v_rx + 90); gfx_y = g_S * (v_y); adraw(sprintf(#flook_ps, "%+.1f", v_g0));
+          gfx_x = g_S * (v_rx + 140); v_th < 900 ? adraw(sprintf(#flook_ps, "%.1f dB", v_th)) : adraw("–");
+          gfx_x = g_S * (v_rx + 205); v_rt < 50 && v_th < 900 ? adraw(sprintf(#flook_ps, "%.1f : 1", v_rt)) : adraw("1 : 1");
+          gfx_x = g_S * (v_rx + 262); adraw(sprintf(#flook_ps, "%.1f dB", max(0, v_gr)));
+        ) : ( gfx_x = g_S * (v_rx + 90); gfx_y = g_S * (v_y); flook_dim(); adraw(hl("measuring… (5 s per curve)", "mérés… (5 mp görbénként)")); );
       ) : (
         v_b = 840000 + (v_s - 1) * 2048;
         abs(gmem[v_b + 800]) > 0.0001 && abs(gmem[v_b + 1800]) > 0.0001 ? (
@@ -1098,18 +1116,18 @@ tab == 6 ? (
             v_e1 = v_ef - 24; v_i = 1002;                              // release: from the still-compressed drop up to the settled low
             loop(960, v_rl < 0 && gmem[v_b + v_i] >= v_e1 + 0.632 * v_gr ? ( v_rl = v_i - 1000; ); v_i += 1; );
           );
-          gfx_x = g_S * (v_rx + 90); gfx_y = g_S * (v_y); v_at >= 0 ? flook_draw(sprintf(#flook_ps, "%d ms", v_at)) : flook_draw("–");
-          gfx_x = g_S * (v_rx + 160); v_rl >= 0 ? flook_draw(sprintf(#flook_ps, "%d ms", v_rl)) : flook_draw("–");
-          gfx_x = g_S * (v_rx + 240); flook_draw(sprintf(#flook_ps, "%.1f dB", max(0, v_gr)));
-        ) : ( gfx_x = g_S * (v_rx + 90); gfx_y = g_S * (v_y); flook_dim(); flook_draw("measuring… (2 s per cycle)"); );
+          gfx_x = g_S * (v_rx + 90); gfx_y = g_S * (v_y); v_at >= 0 ? adraw(sprintf(#flook_ps, "%d ms", v_at)) : adraw("–");
+          gfx_x = g_S * (v_rx + 160); v_rl >= 0 ? adraw(sprintf(#flook_ps, "%d ms", v_rl)) : adraw("–");
+          gfx_x = g_S * (v_rx + 240); adraw(sprintf(#flook_ps, "%.1f dB", max(0, v_gr)));
+        ) : ( gfx_x = g_S * (v_rx + 90); gfx_y = g_S * (v_y); flook_dim(); adraw("measuring… (2 s per cycle)"); );
       );
       v_y += 20;
     );
     v_s += 1;
   );
   !v_any ? ( flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_rx + 10); gfx_y = g_S * (v_ry + 32);
-    flook_draw("No channel is measured yet."); gfx_x = g_S * (v_rx + 10); gfx_y = g_S * (v_ry + 50);
-    flook_draw("Track name > right-click > Measure > Test tone."); );
+    adraw(hl("No channel is measured yet.", "Még nincs megmért csatorna.")); gfx_x = g_S * (v_rx + 10); gfx_y = g_S * (v_ry + 50);
+    adraw(hl("Track name > right-click > Measure > Test tone.", "Sávnév > jobb klikk > Mérés > Teszthang.")); );
   tipbox(v_rx, v_ry, v_rw, v_h, slider1 == 5 ? "GAIN = the gain at low level, THRESH = where the gain falls 1 dB below it, RATIO = input change / output change over the top 8 dB, GR @ 0 = gain reduction at 0 dBFS input."
                                              : "ATTACK = time to 63 % of the gain change after the input jumps up, RELEASE = time to 63 % of the recovery after it drops, GR = the gain reduction the jump causes.",
     slider1 == 5 ? "GAIN = erősítés kis szinten, THRESH = ahol az erősítés 1 dB-lel ez alá esik, RATIO = bemenő / kimenő változás a felső 8 dB-ben, GR @ 0 = erősítéscsökkenés 0 dBFS bemenetnél."
@@ -1120,20 +1138,20 @@ tab == 6 ? (
 v_nw = 1000 - 28;
 v_ny = v_y0 + v_h + 26; v_nh = 150;
 v_r = R + foc * 40;
-flook_well(); gfx_rect(g_S * (14), g_S * (v_ny), g_S * (v_nw), g_S * (v_nh), 1);
-flook_text(); gfx_setfont(1, "Flow Panel", g_S * (13), 'b'); gfx_x = g_S * (26); gfx_y = g_S * (v_ny + 8); flook_draw("NOISE");
-dyn ? ( gfx_setfont(2, "Flow Panel", g_S * (13.5)); flook_dim(); gfx_x = g_S * (90); gfx_y = g_S * (v_ny + 10); flook_draw("measured on the DISTORTION tab (the test tones would cover it here)");
+well(14, v_ny, v_nw, v_nh);
+flook_text(); gfx_setfont(1, "Flow Panel", g_S * (13), 'b'); gfx_x = g_S * (26); gfx_y = g_S * (v_ny + 8); adraw("NOISE");
+dyn ? ( gfx_setfont(2, "Flow Panel", g_S * (13.5)); flook_dim(); gfx_x = g_S * (90); gfx_y = g_S * (v_ny + 10); adraw(hl("measured on the DISTORTION tab (the test tones would cover it here)", "a DISTORTION lapon mérhető (itt a teszthangok elfednék)"));
 ) : v_r[4] > -199 ? (
-gfx_setfont(1, "Flow Panel", g_S * (14), 'b'); gfx_x = g_S * (90); gfx_y = g_S * (v_ny + 7); flook_draw(sprintf(#flook_ps, "%.1f dBFS RMS", v_r[4]));
-gfx_setfont(2, "Flow Panel", g_S * (13.5)); flook_dim(); gfx_x = g_S * (240); gfx_y = g_S * (v_ny + 10); flook_draw(sprintf(#flook_ps, "(%.1f dBu)", v_r[4] + 18));
+gfx_setfont(1, "Flow Panel", g_S * (14), 'b'); gfx_x = g_S * (90); gfx_y = g_S * (v_ny + 7); adraw(sprintf(#flook_ps, "%.1f dBFS RMS", v_r[4]));
+gfx_setfont(2, "Flow Panel", g_S * (13.5)); flook_dim(); gfx_x = g_S * (240); gfx_y = g_S * (v_ny + 10); adraw(sprintf(#flook_ps, "(%.1f dBu)", v_r[4] + 18));
 );
-!dyn && v_r[5] > -199 ? ( gfx_x = g_S * (320); gfx_y = g_S * (v_ny + 10); flook_draw(sprintf(#flook_ps, "hum %.1f dBFS", v_r[5])); );
+!dyn && v_r[5] > -199 ? ( gfx_x = g_S * (320); gfx_y = g_S * (v_ny + 10); adraw(sprintf(#flook_ps, hl("hum %.1f dBFS", "búgás %.1f dBFS"), v_r[5])); );
 key(v_nw - 70, v_ny + 6, 70, 20, rf_has, rf_has ? "REF ✓" : "SET REF") ? ( rf_has ? ( rf_has = 0; ) : ( rf_ref = v_r[4]; rf_has = 1; ); );
-rf_has ? ( v_dn = v_r[4] - rf_ref; abs(v_dn) < 0.5 ? flook_text() : ( v_dn > 0 ? odd_col() : even_col(); );
-  gfx_setfont(1, "Flow Panel", g_S * (14), 'b'); gfx_x = g_S * (v_nw - 190); gfx_y = g_S * (v_ny + 8); flook_draw(sprintf(#flook_ps, "Δ %+.1f dB", v_dn)); );
+rf_has ? ( v_dn = v_r[4] - rf_ref; abs(v_dn) < 0.5 ? flook_text() : ( v_dn > 0 ? warn_col() : even_col(); );
+  gfx_setfont(1, "Flow Panel", g_S * (14), 'b'); gfx_x = g_S * (v_nw - 190); gfx_y = g_S * (v_ny + 8); adraw(sprintf(#flook_ps, "Δ %+.1f dB", v_dn)); );
 v_gx = 26; v_gy = v_ny + 34; v_gw = v_nw - 26; v_gh = v_nh - 44;
-flook_well(); gfx_rect(g_S * (v_gx), g_S * (v_gy), g_S * (v_gw), g_S * (v_gh), 1);
-rf_has ? ( flook_dim(); v_yy = v_gy + min(1, max(0, (-40 - rf_ref) / 100)) * v_gh; gfx_line(g_S * (v_gx), g_S * (v_yy), g_S * (v_gx + v_gw), g_S * (v_yy)); );
+well(v_gx, v_gy, v_gw, v_gh);
+rf_has ? ( flook_cream(); v_yy = v_gy + min(1, max(0, (-40 - rf_ref) / 100)) * v_gh; gfx_line(g_S * (v_gx), g_S * (v_yy), g_S * (v_gx + v_gw), g_S * (v_yy)); );
 src_col(foc); v_j = 0; v_ly = -1;
 loop(nh_have,
   v_val = NH[foc * 128 + (nh_i - nh_have + v_j + 120) % 120];
@@ -1142,7 +1160,7 @@ loop(nh_have,
   v_ly >= 0 ? gfx_line(g_S * (v_lx), g_S * (v_ly), g_S * (v_xx), g_S * (v_yy), 1);
   v_lx = v_xx; v_ly = v_yy; v_j += 1;
 );
-flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (10.5)); gfx_x = g_S * (v_gx + 3); gfx_y = g_S * (v_gy + 2); flook_draw("-40"); gfx_x = g_S * (v_gx + 3); gfx_y = g_S * (v_gy + v_gh - 11); flook_draw("-140  dBFS · last 60 s");
+flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (10.5)); gfx_x = g_S * (v_gx + 3); gfx_y = g_S * (v_gy + 2); adraw("-40"); gfx_x = g_S * (v_gx + 3); gfx_y = g_S * (v_gy + v_gh - 11); adraw("-140  dBFS · last 60 s");
 tipbox(14, v_ny, v_nw, v_nh, "Noise floor of the focused source (everything except the test tones and their products), the mains hum (50 / 100 / 150 Hz) and the last 60 s. SET REF stores the value – Δ shows the change, e.g. after switching a plug-in on.",
   "A kiemelt forrás zajszintje (minden, ami nem teszthang és nem annak terméke), a hálózati brumm (50 / 100 / 150 Hz) és az utolsó 60 s. A SET REF eltárolja – a Δ a változást mutatja, pl. egy plugin bekapcsolása után.");
 
@@ -1151,20 +1169,20 @@ tipbox(14, v_ny, v_nw, v_nh, "Noise floor of the focused source (everything exce
 
 // ---- VU (master): two meters, switchable reference / ballistics / source
 tab == 8 ? (
-  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (14); gfx_y = g_S * (50); flook_draw("0 VU =");
+  rowfont(); gfx_x = g_S * (14); gfx_y = g_S * (56); adraw("0 VU =");
   v_x = 62; v_i = 0;
-  loop(4, key(v_x, 46, 52, 20, slider14 == v_i, v_i == 0 ? "-12" : (v_i == 1 ? "-14" : (v_i == 2 ? "-18" : "-20"))) ? ( slider14 = v_i; slider_automate(8192); ); v_x += 56; v_i += 1; );
-  flook_dim(); gfx_x = g_S * (296); gfx_y = g_S * (50); flook_draw("dBFS");
+  loop(4, key(v_x, 54, 52, 20, slider14 == v_i, v_i == 0 ? "-12" : (v_i == 1 ? "-14" : (v_i == 2 ? "-18" : "-20"))) ? ( slider14 = v_i; slider_automate(8192); ); v_x += 56; v_i += 1; );
+  rowfont(); gfx_x = g_S * (296); gfx_y = g_S * (56); adraw("dBFS");
   v_x = 350; v_i = 0;
-  loop(4, key(v_x, 46, 60, 20, slider15 == v_i, v_i == 0 ? "VU" : (v_i == 1 ? "PPM" : (v_i == 2 ? "RMS" : "EBU"))) ? ( slider15 = v_i; slider_automate(16384); ); v_x += 64; v_i += 1; );
-  key(620, 46, 64, 20, slider16 < 0.5, "L / R") ? ( slider16 = 0; slider_automate(32768); );
-  key(688, 46, 64, 20, slider16 >= 0.5, "M / S") ? ( slider16 = 1; slider_automate(32768); );
-  tipbox(14, 46, 740, 20, "0 VU = a sine whose peak is this level (−18 dBFS = 0 dBu, the console's operating level; −14 for hot mixes). It follows the master's loudness target: −14 LUFS (SPOTIFY / YOUTUBE) → −12, −16 LUFS (HI-RES / APPLE) → −14; your own choice here holds until the target changes. VU = the classic needle (300 ms, IEC 60268-17); PPM = a quasi-peak meter (fast rise, 24 dB fall in 2.8 s); RMS = 300 ms RMS, sine-referenced; EBU = EBU R128 loudness, left needle momentary, right short-term, 0 = −23 LUFS. L / R or M / S (mid and side).",
+  loop(4, key(v_x, 54, 60, 20, slider15 == v_i, v_i == 0 ? "VU" : (v_i == 1 ? "PPM" : (v_i == 2 ? "RMS" : "EBU"))) ? ( slider15 = v_i; slider_automate(16384); ); v_x += 64; v_i += 1; );
+  key(620, 54, 64, 20, slider16 < 0.5, "L / R") ? ( slider16 = 0; slider_automate(32768); );
+  key(688, 54, 64, 20, slider16 >= 0.5, "M / S") ? ( slider16 = 1; slider_automate(32768); );
+  tipbox(14, 54, 740, 20, "0 VU = a sine whose peak is this level (−18 dBFS = 0 dBu, the console's operating level; −14 for hot mixes). It follows the master's loudness target: −14 LUFS (SPOTIFY / YOUTUBE) → −12, −16 LUFS (HI-RES / APPLE) → −14; your own choice here holds until the target changes. VU = the classic needle (300 ms, IEC 60268-17); PPM = a quasi-peak meter (fast rise, 24 dB fall in 2.8 s); RMS = 300 ms RMS, sine-referenced; EBU = EBU R128 loudness, left needle momentary, right short-term, 0 = −23 LUFS. L / R or M / S (mid and side).",
     "0 VU = egy szinusz, amelynek csúcsa ez a szint (−18 dBFS = 0 dBu, a pult munkaszintje; −14 forró mixekhez). Követi a master hangossági célját: −14 LUFS (SPOTIFY / YOUTUBE) → −12, −16 LUFS (HI-RES / APPLE) → −14; az itt választott érték a cél változásáig marad. VU = a klasszikus mutató (300 ms, IEC 60268-17); PPM = kvázicsúcs-mérő (gyors emelkedés, 2,8 s alatt 24 dB esés); RMS = 300 ms RMS, szinuszra kalibrálva; EBU = EBU R128 hangosság, bal mutató momentary, jobb short-term, 0 = −23 LUFS. L / R vagy M / S (közép és oldal).");
   vu_ref = 10 ^ ((slider14 == 0 ? -12 : (slider14 == 1 ? -14 : (slider14 == 2 ? -18 : -20))) / 20);
   v_k = 0;
   loop(2,
-    v_mx = 14 + v_k * 490; v_my = 84; v_mw = 476; v_mh = 300;
+    v_mx = 14 + v_k * 490; v_my = 92; v_mw = 476; v_mh = 300;
     v_md = floor(slider15 + 0.5);
     v_md == 3 ? ( v_db = (v_k == 0 ? lu_m : lu_s) + 23; ) : (
       v_val = v_md == 1 ? (v_k == 0 ? pp_l : pp_r) : (v_md == 2 ? sqrt(v_k == 0 ? rs_l : rs_r) * sqrt(2) : (v_k == 0 ? vp_l : vp_r) * $pi / 2);
@@ -1172,7 +1190,7 @@ tab == 8 ? (
     );
     // face
     flook_wellbox(g_S * (v_mx), g_S * (v_my), g_S * (v_mw), g_S * (v_mh));
-    flook_well(); gfx_rect(g_S * (v_mx + 8), g_S * (v_my + 8), g_S * (v_mw - 16), g_S * (v_mh - 16), 1);
+    
     v_cx = v_mx + v_mw / 2; v_cy = v_my + v_mh + 70; v_rr = 290;
     // scale: position = linear amplitude, +3 VU = full scale; 45° each side
     v_j = 0;
@@ -1200,29 +1218,29 @@ tab == 8 ? (
     flook_text(); gfx_setfont(1, "Flow Panel", g_S * (20), 'b'); vtext(v_cx, v_my + v_mh + 12, v_db > -40 ? (v_md == 3 ? sprintf(#, "%+.1f LU   (%.1f LUFS)", v_db, v_db - 23) : sprintf(#, "%+.1f %s", v_db, v_md == 0 ? "VU" : "dB")) : "—");
     v_k += 1;
   );
-  tipbox(14, 84, 966, 340, "VU meter: the needle shows the average level the way the ear hears loudness – mix with it around 0 VU at the chosen reference and the plug-ins get the level they were made for. The PEAK lamp lights above −1 dBFS sample peak.",
+  tipbox(14, 92, 966, 340, "VU meter: the needle shows the average level the way the ear hears loudness – mix with it around 0 VU at the chosen reference and the plug-ins get the level they were made for. The PEAK lamp lights above −1 dBFS sample peak.",
     "VU-mérő: a mutató az átlagszintet mutatja, ahogy a fül a hangerőt hallja – 0 VU körül keverve a választott referenciánál a pluginek azt a szintet kapják, amire készültek. A PEAK lámpa −1 dBFS mintacsúcs fölött világít.");
 );
 
 function tpx(d) ( v_bx + 70 + (min(v_hi, max(v_lo, d)) - v_lo) / (v_hi - v_lo) * (v_bw - 90); );
-function tpcell(x, lbl, val, unit) ( flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (x); gfx_y = g_S * (v_y + 14); flook_draw(lbl);
-    flook_text(); gfx_setfont(1, "Flow Panel", g_S * (30), 'b'); gfx_x = g_S * (x); gfx_y = g_S * (v_y + 34); val > -149 ? flook_draw(sprintf(#flook_ps, "%+.1f", val)) : flook_draw("—");
-    flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (x); gfx_y = g_S * (v_y + 72); flook_draw(unit); );
+function tpcell(x, lbl, val, unit) ( flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (x); gfx_y = g_S * (v_y + 14); adraw(lbl);
+    flook_text(); gfx_setfont(1, "Flow Panel", g_S * (30), 'b'); gfx_x = g_S * (x); gfx_y = g_S * (v_y + 34); val > -139.95 ? adraw(sprintf(#flook_ps, "%+.1f", val)) : adraw(val > -149 ? "< −140" : "—");
+    flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (x); gfx_y = g_S * (v_y + 72); adraw(unit); );
 // ---- TRUE PEAK (master): sample peaks, true peaks (4× interpolated), inter-sample overs
 tab == 10 ? (
   // ---- LIVE SPECTRUM controls
-  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (14); gfx_y = g_S * (50); flook_draw("CURVES");
+  rowfont(); gfx_x = g_S * (14); gfx_y = g_S * (56); adraw("CURVES");
   v_x = 70; v_i = 0;
-  loop(3, key(v_x, 46, 74, 20, slider18 == v_i, v_i == 0 ? "MONO" : (v_i == 1 ? "MID / SIDE" : "LEFT / RIGHT")) ? ( slider18 = v_i; slider_automate(131072); ); v_x += 78; v_i += 1; );
-  flook_dim(); gfx_x = g_S * (318); gfx_y = g_S * (50); flook_draw("TILT");
+  loop(3, key(v_x, 54, v_i == 0 ? 56 : (v_i == 1 ? 80 : 92), 20, slider18 == v_i, v_i == 0 ? "MONO" : (v_i == 1 ? "MID / SIDE" : "LEFT / RIGHT")) ? ( slider18 = v_i; slider_automate(131072); ); v_x += v_i == 0 ? 60 : 84; v_i += 1; );
+  rowfont(); gfx_x = g_S * (318); gfx_y = g_S * (56); adraw("TILT");
   v_x = 352; v_i = 0;
-  loop(5, key(v_x, 46, 36, 20, slider19 == v_i, v_i == 0 ? "0" : (v_i == 1 ? "1.5" : (v_i == 2 ? "3" : (v_i == 3 ? "4.5" : "6")))) ? ( slider19 = v_i; slider_automate(262144); ); v_x += 40; v_i += 1; );
-  flook_dim(); gfx_x = g_S * (556); gfx_y = g_S * (50); flook_draw("dB/oct   SMOOTH");
+  loop(5, key(v_x, 54, 36, 20, slider19 == v_i, v_i == 0 ? "0" : (v_i == 1 ? "1.5" : (v_i == 2 ? "3" : (v_i == 3 ? "4.5" : "6")))) ? ( slider19 = v_i; slider_automate(262144); ); v_x += 40; v_i += 1; );
+  rowfont(); gfx_x = g_S * (556); gfx_y = g_S * (56); adraw("dB/oct   SMOOTH");
   v_x = 664; v_i = 0;
-  loop(3, key(v_x, 46, 44, 20, slider20 == v_i, v_i == 0 ? "1/12" : (v_i == 1 ? "1/6" : "1/3")) ? ( slider20 = v_i; slider_automate(524288); ); v_x += 48; v_i += 1; );
-  key(822, 46, 74, 20, slider21 > 0.5, "PEAKS") ? ( slider21 = slider21 > 0.5 ? 0 : 1; slider_automate(1048576); memset(LP1, -200, 2200); );
-  key(900, 46, 86, 20, 0, "RESET") ? ( memset(LP1, -200, 2200); );
-  tipbox(14, 46, 972, 20, "CURVES: MONO = the sum, MID / SIDE = centre (red) and the stereo difference (yellow), LEFT / RIGHT = each side. TILT lifts the highs (4.5 dB/oct makes a balanced mix look about flat). SMOOTH = how wide a band each point averages. PEAKS = the slowly falling maximum; RESET clears it.",
+  loop(3, key(v_x, 54, 44, 20, slider20 == v_i, v_i == 0 ? "1/12" : (v_i == 1 ? "1/6" : "1/3")) ? ( slider20 = v_i; slider_automate(524288); ); v_x += 48; v_i += 1; );
+  key(822, 54, 74, 20, slider21 > 0.5, "PEAKS") ? ( slider21 = slider21 > 0.5 ? 0 : 1; slider_automate(1048576); memset(LP1, -200, 2200); );
+  key(900, 54, 86, 20, 0, "RESET") ? ( memset(LP1, -200, 2200); );
+  tipbox(14, 54, 972, 20, "CURVES: MONO = the sum, MID / SIDE = centre (red) and the stereo difference (yellow), LEFT / RIGHT = each side. TILT lifts the highs (4.5 dB/oct makes a balanced mix look about flat). SMOOTH = how wide a band each point averages. PEAKS = the slowly falling maximum; RESET clears it.",
     "CURVES: MONO = az összeg, MID / SIDE = a közép (piros) és a sztereó különbség (sárga), LEFT / RIGHT = a két oldal. A TILT megemeli a magasakat (4,5 dB/okt-nál egy kiegyensúlyozott mix nagyjából vízszintes). SMOOTH = milyen széles sávot átlagol egy pont. PEAKS = a lassan eső maximum; a RESET törli.");
   // ---- analysis: two FFTs of the last NL samples (curve 1 = mono / mid / left, curve 2 = side / right)
   v_nc = slider18 == 0 ? 1 : 2;
@@ -1241,18 +1259,18 @@ tab == 10 ? (
     v_c += 1;
   );
   // ---- the plot: log frequency 20 Hz … 20 kHz, +6 … −96 dB (sine peak = 0 dB at 1 kHz with any tilt)
-  v_px = 14; v_py = 76; v_pw = 972; v_ph = 516; v_top = 6; v_bot = -96;
-  flook_well(); gfx_rect(g_S * (v_px), g_S * (v_py), g_S * (v_pw), g_S * (v_ph), 1);
+  v_px = 14; v_py = 84; v_pw = 972; v_ph = 516; v_top = 6; v_bot = -96;
+  well(v_px, v_py, v_pw, v_ph);
   flook_grid(); gfx_setfont(2, "Flow Panel", g_S * (13));
   v_d = 0; loop(9, v_yy = v_py + (v_top - v_d) / (v_top - v_bot) * v_ph; gfx_line(g_S * (v_px), g_S * (v_yy), g_S * (v_px + v_pw), g_S * (v_yy));
-    flook_dim(); gfx_x = g_S * (v_px + 4); gfx_y = g_S * (v_yy + 2); flook_draw(sprintf(#flook_ps, "%d", v_d)); flook_grid(); v_d -= 12; );
+    flook_dim(); gfx_x = g_S * (v_px + 4); gfx_y = g_S * (v_d > -96 ? v_yy + 2 : v_yy - 32); adraw(sprintf(#flook_ps, "%d", v_d)); flook_grid(); v_d -= 12; );
   v_f = 20; v_k = 0;
   loop(30,
     v_ff = v_f * (v_k % 3 == 0 ? 1 : (v_k % 3 == 1 ? 2 : 5));
     v_ff <= 20000 ? (
       v_xx = v_px + log(v_ff / 20) / log(1000) * v_pw;
       flook_grid(); gfx_line(g_S * (v_xx), g_S * (v_py), g_S * (v_xx), g_S * (v_py + v_ph));
-      flook_dim(); vtext(v_xx, v_py + v_ph - 14, v_ff >= 1000 ? sprintf(#, "%dk", v_ff / 1000) : sprintf(#, "%d", v_ff));
+      flook_dim(); vtext(max(v_px + 12, min(v_px + v_pw - 14, v_xx)), v_py + v_ph - 17, v_ff >= 1000 ? sprintf(#, "%dk", v_ff / 1000) : sprintf(#, "%d", v_ff));
     );
     v_k += 1; v_k % 3 == 0 ? v_f *= 10;
   );
@@ -1288,57 +1306,57 @@ tab == 10 ? (
     v_c += 1;
   );
   flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13), 'b'); gfx_x = g_S * (v_px + v_pw - 345); gfx_y = g_S * (v_py + 6);
-  flook_draw(sprintf(#flook_ps, "%s · tilt %.1f dB/oct · FFT %d", slider18 == 0 ? "MONO" : (slider18 == 1 ? "MID (red) / SIDE (yellow)" : "LEFT (red) / RIGHT (yellow)"), v_tilt, NL));
+  adraw(sprintf(#flook_ps, "%s · tilt %.1f dB/oct · FFT %d", slider18 == 0 ? "MONO" : (slider18 == 1 ? hl("MID (red) / SIDE (yellow)", "MID (piros) / SIDE (sárga)") : hl("LEFT (red) / RIGHT (yellow)", "BAL (piros) / JOBB (sárga)")), v_tilt, NL));
   tipbox(v_px, v_py, v_pw, v_ph, "The master's spectrum, live. The fill is the current level, the thin line above it the peak. With MID / SIDE: what sits in the centre (vocal, bass, kick, snare) against what is spread out (the stereo parts) – side above mid in the lows means a wide, phasey low end.",
     "A master spektruma, élőben. A kitöltés az aktuális szint, a fölötte futó vékony vonal a csúcs. MID / SIDE-dal: ami középen szól (ének, basszus, lábdob, pergő) szemben azzal, ami szét van terítve (a sztereó szólamok) – ha a mélyben a side a mid fölött van, széles, fázisos a mély.");
 );
 tab == 9 ? (
-  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (14); gfx_y = g_S * (50); flook_draw("CEILING");
+  rowfont(); gfx_x = g_S * (14); gfx_y = g_S * (56); adraw("CEILING");
   v_x = 74; v_i = 0;
-  loop(5, key(v_x, 46, 56, 20, slider17 == v_i, v_i == 0 ? "0.0" : (v_i == 1 ? "-0.1" : (v_i == 2 ? "-0.3" : (v_i == 3 ? "-1.0" : "-2.0")))) ? ( slider17 = v_i; slider_automate(65536); ); v_x += 60; v_i += 1; );
-  flook_dim(); gfx_x = g_S * (378); gfx_y = g_S * (50); flook_draw("dBTP");
-  key(430, 46, 80, 20, 0, "RESET") ? ( tp_reset = 1; );
-  tipbox(14, 46, 500, 20, "The true-peak ceiling the overs are counted against: −1 dBTP for streaming (EBU R128 / AES), −2 for lossy codecs on hot masters, 0 / −0.1 / −0.3 for CD-style limits. RESET clears the maxima and the counters.",
+  loop(5, key(v_x, 54, 56, 20, slider17 == v_i, v_i == 0 ? "0.0" : (v_i == 1 ? "-0.1" : (v_i == 2 ? "-0.3" : (v_i == 3 ? "-1.0" : "-2.0")))) ? ( slider17 = v_i; slider_automate(65536); ); v_x += 60; v_i += 1; );
+  rowfont(); gfx_x = g_S * (378); gfx_y = g_S * (56); adraw("dBTP");
+  key(430, 54, 80, 20, 0, "RESET") ? ( tp_reset = 1; );
+  tipbox(14, 54, 500, 20, "The true-peak ceiling the overs are counted against: −1 dBTP for streaming (EBU R128 / AES), −2 for lossy codecs on hot masters, 0 / −0.1 / −0.3 for CD-style limits. RESET clears the maxima and the counters.",
     "A true-peak plafon, amelyhez a túllövéseket számolja: −1 dBTP streaminghez (EBU R128 / AES), −2 forró masternél veszteséges kódolóhoz, 0 / −0,1 / −0,3 CD-jellegű határokhoz. A RESET törli a maximumokat és a számlálókat.");
   v_bx = 14; v_bw = 972; v_lo = -30; v_hi = 3;
   // scale
   flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13));
-  v_d = -30; loop(12, vtext(tpx(v_d), 222, sprintf(#, "%d", v_d)); v_d += 3; );
+  v_d = -30; loop(12, vtext(tpx(v_d), 230, sprintf(#, "%d", v_d)); v_d += 3; );
   v_k = 0;
   loop(4,
-    v_y = 90 + v_k * 30 + (v_k >= 2 ? 16 : 0);
+    v_y = 98 + v_k * 30 + (v_k >= 2 ? 16 : 0);
     v_tp = v_k == 0 ? spd_l : (v_k == 1 ? tpd_l : (v_k == 2 ? spd_r : tpd_r));
     v_hd = v_k == 0 ? sph_l : (v_k == 1 ? tph_l : (v_k == 2 ? sph_r : tph_r));
     flook_text(); gfx_setfont(2, "Flow Panel", g_S * (13.5), 'b'); gfx_x = g_S * (v_bx); gfx_y = g_S * (v_y + 6);
-    flook_draw(v_k == 0 ? "L sample" : (v_k == 1 ? "L true" : (v_k == 2 ? "R sample" : "R true")));
+    adraw(v_k == 0 ? "L sample" : (v_k == 1 ? "L true" : (v_k == 2 ? "R sample" : "R true")));
     flook_wellbox(g_S * (tpx(v_lo)), g_S * (v_y), g_S * (tpx(v_hi) - tpx(v_lo)), g_S * (24));
     v_tp > v_lo ? (
       v_k % 2 == 0 ? gfx_set(0.561, 0.690, 0.800) : (v_tp > tp_ceil ? gfx_set(0.886, 0.376, 0.290) : gfx_set(0.408, 0.745, 0.361));
       gfx_rect(g_S * (tpx(v_lo)), g_S * (v_y + 3), g_S * (tpx(v_tp) - tpx(v_lo)), g_S * (18), 1);
     );
-    v_hd > v_lo ? ( flook_text(); gfx_rect(g_S * (tpx(v_hd) - 1), g_S * (v_y + 1), g_S * (2), g_S * (22), 1); );
+    v_hd > v_lo ? ( flook_cream(); gfx_rect(g_S * (tpx(v_hd) - 1), g_S * (v_y + 1), g_S * (2), g_S * (22), 1); );
     v_k += 1;
   );
-  gfx_set(0.886, 0.376, 0.290); gfx_rect(g_S * (tpx(tp_ceil)), g_S * (86), g_S * (2), g_S * (136), 1);
+  gfx_set(0.886, 0.376, 0.290); gfx_rect(g_S * (tpx(tp_ceil)), g_S * (94), g_S * (2), g_S * (136), 1);
   // readouts
-  v_y = 250; flook_well(); gfx_rect(g_S * (14), g_S * (v_y), g_S * (972), g_S * (150), 1);
-  tpcell(30, "TRUE PEAK MAX", max(tpm_l, tpm_r), "dBTP (L / R together)");
+  v_y = 258; well(14, v_y, 972, 150);
+  tpcell(30, "TRUE PEAK MAX", max(tpm_l, tpm_r), hl("dBTP (L / R together)", "dBTP (L / R együtt)"));
   tpcell(230, "SAMPLE PEAK MAX", max(spm_l, spm_r), "dBFS");
-  tpcell(430, "INTER-SAMPLE EXCESS", isp_max > 0 ? isp_max : -150, "dB: how far the true peak rose above the samples");
-  max(tpm_l, tpm_r) > tp_ceil ? gfx_set(0.886, 0.376, 0.290) : flook_text();
-  gfx_setfont(1, "Flow Panel", g_S * (30), 'b'); gfx_x = g_S * (30); gfx_y = g_S * (v_y + 98); flook_draw(sprintf(#flook_ps, "%d", n_over));
-  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (90); gfx_y = g_S * (v_y + 108); flook_draw(sprintf(#flook_ps, "overs above %.1f dBTP", tp_ceil));
-  n_isp > 0 ? gfx_set(0.886, 0.376, 0.290) : flook_text();
-  gfx_setfont(1, "Flow Panel", g_S * (30), 'b'); gfx_x = g_S * (430); gfx_y = g_S * (v_y + 98); flook_draw(sprintf(#flook_ps, "%d", n_isp));
-  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (490); gfx_y = g_S * (v_y + 108); flook_draw("inter-sample overs: only the waveform between the samples is over the ceiling");
-  tipbox(14, 86, 972, 314, "TRUE PEAK: blue = the sample peaks, green / red = the true peak between the samples (4× interpolated, ITU-R BS.1770). A converter, a codec or a sample-rate change rebuilds the waveform between the samples – an inter-sample over then clips there even though no sample reached the ceiling. Watch the inter-sample overs counter while the loudest part plays.",
+  tpcell(430, "INTER-SAMPLE EXCESS", isp_max > 0 ? isp_max : -150, hl("dB: how far the true peak rose above the samples", "dB: ennyivel ment a true peak a minták fölé"));
+  max(tpm_l, tpm_r) > tp_ceil ? warn_col() : flook_text();
+  gfx_setfont(1, "Flow Panel", g_S * (30), 'b'); gfx_x = g_S * (30); gfx_y = g_S * (v_y + 98); adraw(sprintf(#flook_ps, "%d", n_over));
+  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (90); gfx_y = g_S * (v_y + 108); adraw(sprintf(#flook_ps, hl("overs above %.1f dBTP", "túllépés %.1f dBTP fölött"), tp_ceil));
+  n_isp > 0 ? warn_col() : flook_text();
+  gfx_setfont(1, "Flow Panel", g_S * (30), 'b'); gfx_x = g_S * (430); gfx_y = g_S * (v_y + 98); adraw(sprintf(#flook_ps, "%d", n_isp));
+  flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13.5)); gfx_x = g_S * (490); gfx_y = g_S * (v_y + 108); adraw(hl("inter-sample overs: only the waveform between the samples is over the ceiling", "minták közötti túllépés: csak a minták közti hullám megy a plafon fölé"));
+  tipbox(14, 94, 972, 314, "TRUE PEAK: blue = the sample peaks, green / red = the true peak between the samples (4× interpolated, ITU-R BS.1770). A converter, a codec or a sample-rate change rebuilds the waveform between the samples – an inter-sample over then clips there even though no sample reached the ceiling. Watch the inter-sample overs counter while the loudest part plays.",
     "TRUE PEAK: kék = a mintacsúcsok, zöld / piros = a mintavételek közötti valódi csúcs (4× interpolálva, ITU-R BS.1770). A D/A-átalakító, a kódoló vagy a mintavételezésváltás újraépíti a hullámot a minták között – egy mintavételek közötti túllövés ott torzít, pedig egy minta sem érte el a plafont. A leghangosabb rész alatt figyeld a számlálót.");
 );
 
 // ---- bit meter (master)
-v_by = 604; v_bx = 14;
-flook_text(); gfx_setfont(1, "Flow Panel", g_S * (13), 'b'); gfx_x = g_S * (v_bx); gfx_y = g_S * (v_by + 6); flook_draw("BITS");
-v_cw = (1000 - 270) / 64; v_n = 1; v_low = 0;
+v_by = 616; v_bx = 14;
+flook_text(); gfx_setfont(1, "Flow Panel", g_S * (13), 'b'); gfx_x = g_S * (v_bx); gfx_y = g_S * (v_by + 6); adraw("BITS");
+v_cw = (1000 - 270) / 64; well(v_bx + 55, v_by - 4, 64 * v_cw + 63, 34); v_n = 1; v_low = 0;
 loop(64,
   // bit n: word 1 = bits 1 – 24, word 2 = 25 – 48, word 3 = 49 – 64
   v_on = v_n <= 24 ? (bhold >> (24 - v_n)) & 1 : (v_n <= 48 ? (bhold2 >> (48 - v_n)) & 1 : (bhold3 >> (64 - v_n)) & 1);
@@ -1350,15 +1368,15 @@ loop(64,
 );
 v_fx = v_bx + 64 + 64 * v_cw;
 fhold ? odd_col() : flook_dark(); gfx_rect(g_S * (v_fx), g_S * (v_by), g_S * (50), g_S * (26), 1);
-fhold ? gfx_set(1, 1, 1, 1) : flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13), 'b'); vtext(v_fx + 25, v_by + 7, "< 64");
+fhold ? flook_text() : flook_dim(); gfx_setfont(2, "Flow Panel", g_S * (13), 'b'); vtext(v_fx + 25, v_by + 7, "< 64");
 flook_text(); gfx_setfont(2, "Flow Panel", g_S * (13)); gfx_x = g_S * (v_fx + 62); gfx_y = g_S * (v_by + 4);
-bhold == 0 && bhold2 == 0 && bhold3 == 0 && !fhold ? flook_draw("digital silence") : flook_draw(sprintf(#flook_ps, "bits used: %d%s", v_low, fhold ? " +" : ""));
-gfx_x = g_S * (v_fx + 62); gfx_y = g_S * (v_by + 20); flook_dim(); flook_draw(sprintf(#flook_ps, "peak %.1f dBFS", 20 * log10(max(phold, 0.0000001))));
+bhold == 0 && bhold2 == 0 && bhold3 == 0 && !fhold ? adraw(hl("digital silence", "digitális csend")) : adraw(sprintf(#flook_ps, hl("bits used: %d%s", "használt bitek: %d%s"), v_low, fhold ? " +" : ""));
+gfx_x = g_S * (v_fx + 62); gfx_y = g_S * (v_by + 20); flook_dim(); phold < 0.0000001 ? adraw(phold > 0 ? hl("peak < −140 dBFS", "csúcs < −140 dBFS") : hl("peak –", "csúcs –")) : adraw(sprintf(#flook_ps, hl("peak %.1f dBFS", "csúcs %.1f dBFS"), 20 * log10(phold)));
 tipbox(14, v_by, 972, 44, "Bit meter of the master output, up to 64 bits (1 = the loudest). Digital silence = none; a 16-bit source = 16, a 24-bit file = 24 (green ends there); plug-ins working in 32 / 64-bit float light the orange bits below; noise lights every bit. < 64 = detail even finer than the 64th bit.",
   "A master kimenet bitmérője, 64 bitig (1 = a leghangosabb). Digitális csend = egy sem; 16 bites forrás = 16, 24 bites fájl = 24 (ott ér véget a zöld); a 32 / 64 bites lebegőpontos pluginek a lenti narancs biteket gyújtják; a zaj minden bitet felgyújt. < 64 = a 64. bitnél is finomabb tartalom.");
 
-gfx_setfont(2, "Flow Panel", g_S * (15)); flook_dim(); gfx_x = g_S * (14); gfx_y = g_S * (698);
-tip_on ? ( tip_hu ? flook_draw("Vidd az egeret egy elemre a magyarázathoz.") : flook_draw("Hover over an element for its explanation.");
-) : ( tip_hu ? flook_draw("A magyarázatokhoz kapcsold be a Console HELP gombját.") : flook_draw("Turn on the Console's HELP key for explanations."); );
+gfx_setfont(2, "Flow Panel", g_S * (15)); flook_dim(); gfx_x = g_S * (14); gfx_y = g_S * (694);
+tip_on ? ( tip_hu ? adraw("Vidd az egeret egy elemre a magyarázathoz.") : adraw("Hover over an element for its explanation.");
+) : ( tip_hu ? adraw("A magyarázatokhoz kapcsold be a Console HELP gombját.") : adraw("Turn on the Console's HELP key for explanations."); );
 tip_draw();
 v_lcap = v_cap;

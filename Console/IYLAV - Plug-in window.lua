@@ -341,7 +341,7 @@ local function draw_curve(g)
     col({ 0.05, 0.05, 0.05 }); gfx.circle(X(SIG.now), Y(out), 7.5 * S, 1, 1); col({ 1, 1, 1 }); gfx.circle(X(SIG.now), Y(out), 5.5 * S, 1, 1)
   end
   font(16, true)
-  if T.gr and k ~= "reagate" then col({ 0.05, 0.05, 0.05 }, 0.7); box(x + 6, y + 6, 104, 24); col(LCD); text(string.format("GR %.1f dB", -T.gr), x + 6, y + 9, 1, 104) end
+  if T.gr and k ~= "reagate" then col({ 0.05, 0.05, 0.05 }, 0.7); box(x + 6, y + 6, 104, 24); col(LCD); text(string.format("GR %.1f dB", T.gr < 0.05 and 0 or -T.gr), x + 6, y + 9, 1, 104) end
   if T.code ~= 0 then
     col({ 0.05, 0.05, 0.05 }, 0.7); box(x + w - 110, y + 6, 104, 24); col(LCD); text(SIG.now > -100 and string.format("IN %.1f dB", SIG.now) or "IN  –", x + w - 110, y + 9, 1, 104)
   end
@@ -549,7 +549,7 @@ local function draw_bands(g)
       left = r
     end
   end
-  if T.gr then col(LCD); font(15, true); text(string.format("GR %.1f dB", -T.gr), x + 8, y + 6) end
+  if T.gr then col(LCD); font(15, true); text(string.format("GR %.1f dB", T.gr < 0.05 and 0 or -T.gr), x + 8, y + 6) end
 end
 
 local function item_tip(it)

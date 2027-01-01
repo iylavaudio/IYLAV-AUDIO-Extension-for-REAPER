@@ -175,8 +175,8 @@ function G.open_deesser(tr)
     if d >= 0 and c >= 0 then
       local function gp(i) return (reaper.TrackFX_GetParam(tr, c, i - 1)) end
       reaper.TrackFX_SetEnabled(tr, d, gp(S.ds_in) > 0.5)
-      L.set_named(tr, d, G.own(tr, d) and "^frequency" or "hi.*pass", gp(S.ds_freq), G.DS)
-      L.set_named(tr, d, "^thresh", gp(S.ds_thr), G.DS)
+      L.ds_set(tr, d, "freq", gp(S.ds_freq), G.DS)
+      L.ds_set(tr, d, "thr", gp(S.ds_thr), G.DS)
     end
   end
   L.toggle_window(tr, d)

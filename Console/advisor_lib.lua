@@ -129,7 +129,7 @@ function A.scan(E)
   local lim_is_on = mc >= 0 and P(mt, mc, 19) > 0.5
   if measured and mpk > -0.1 and lim_is_on then
     add(2, "MASTER", string.format("The master peaked at %+.1f dBFS – the LIMITER is on now; play the loudest part again, then RESCAN.", mpk),
-      string.format("A master csúcsa %+.1f dBFS volt – a LIMITER már be van kapcsolva; játszd le újra a leghangosabb részt, majd RESCAN.", mpk),
+      string.format("A master csúcsa %+.1f dBFS volt – a LIMITER már be van kapcsolva; játszd le újra a leghangosabb részt, majd ÚJRA.", mpk),
       nil, clear_peaks, "RESET PEAKS", "CSÚCSOK TÖRLÉSE")
   elseif measured and mpk > -0.1 then
     add(3, "MASTER", string.format("The master clips (peak %+.1f dBFS). Pull the faders down together, or switch the master LIMITER on.", mpk),
@@ -249,7 +249,7 @@ function A.scan(E)
   if content <= 1 then
     local it = add(2, "FINISHED MIX",
       "This project has a single track with audio – it looks like a finished mix. The advisor checks multitrack projects (each channel's settings, levels, masking between channels) and cannot tell the instruments from one stereo file. For a finished mix: the Analyzer (LOUDNESS, TRUE PEAK, LIVE SPECTRUM, STEREO) measures it, and REFERENCE > ADVISOR compares it with a reference track.",
-      "A projektben egyetlen hangot tartalmazó sáv van – ez kész mixnek tűnik. A tanácsadó többsávos projekteket ellenőriz (a csatornák beállításait, szintjeit, a csatornák közti takarást), egyetlen sztereó fájlból nem tudja megállapítani a hangszereket. Kész mixhez: az Analyzer (LOUDNESS, TRUE PEAK, LIVE SPECTRUM, STEREO) megméri, a REFERENCE > ADVISOR pedig egy referenciához hasonlítja.")
+      "A projektben egyetlen hangot tartalmazó sáv van – ez kész mixnek tűnik. A tanácsadó többsávos projekteket ellenőriz (a csatornák beállításait, szintjeit, a csatornák közti takarást), egyetlen sztereó fájlból nem tudja megállapítani a hangszereket. Kész mixhez: az Analyzer (LOUDNESS, TRUE PEAK, LIVE SPECTRUM, STEREO) megméri, a REFERENCE > TANÁCSOK pedig egy referenciához hasonlítja.")
     it.top = 3
     return out, false
   end
@@ -591,12 +591,12 @@ function A.scan(E)
   -- reference: the tonal-balance advisor
   if E.REF and (E.REF.profile or (E.REF.find and E.REF.find())) then
     nav(add(1, "TONE", "A reference is loaded – REFERENCE > ADVISOR compares your tonal balance with it and can apply the EQ moves.",
-      "Van betöltött referencia – a REFERENCE > ADVISOR összeveti vele a hangszínegyensúlyt, és el is végzi az EQ-lépéseket.",
+      "Van betöltött referencia – a REFERENCE > TANÁCSOK összeveti vele a hangszínegyensúlyt, és el is végzi az EQ-lépéseket.",
       nil, function() E.REF.open = true; E.REF.tab = "advisor"; ST.ADV.open = false end, "OPEN", "MEGNYIT"))
   end
   if not measured then
     add(1, "LEVEL", "No playback measured yet – play the loudest part of the song, then RESCAN: the level, clip and calibration checks need it.",
-      "Még nincs mért lejátszás – játszd le a dal leghangosabb részét, majd RESCAN: a szint-, túlvezérlés- és kalibrációs ellenőrzésnek kell.")
+      "Még nincs mért lejátszás – játszd le a dal leghangosabb részét, majd ÚJRA: a szint-, túlvezérlés- és kalibrációs ellenőrzésnek kell.")
   end
   -- ---------------------------------------------------------------- PROJECT PROFILE
   A.character(E, add, seen, pics, tl)

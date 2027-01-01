@@ -226,10 +226,12 @@ local function font(px, bold)
   reaper.JS_GDI_DeleteObject(gdi)
   return f
 end
+local okl, LG = pcall(dofile, dir .. "lang_lib.lua")
 local function measure(px, t) gfx.setfont(1, "Arial", px); return gfx.measurestr(t) end
 local function fill(x, y, w, h, c, a) if w > 0 and h > 0 then reaper.JS_LICE_FillRect(M.bm, math.floor(x), math.floor(y), math.floor(w), math.floor(h), c, a or 1, 0) end end
 local function text(t, x, y, w, h, c, f, px, align)
   f = f or M.font; px = px or M.fs
+  if okl and LG then t = LG.t(t) end                            -- Hungarian (msg_hu.lua)
   reaper.JS_LICE_SetFontColor(f, c)
   local tw, th = measure(px, t)
   local tx = align == "l" and x or (align == "r" and x + w - tw or x + (w - tw) / 2)

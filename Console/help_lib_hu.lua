@@ -58,6 +58,7 @@ H.TIPS = {
   ["KEY:+ MRK"]        = { "MARKER HOZZÁADÁSA", "Markert tesz a kurzorhoz – verze, refrén, javítandó hiba." },
   ["KEY:▸ MRK"]        = { "KÖVETKEZŐ MARKER", "A kurzor utáni markerre ugrik." },
   ["HEAD:"]            = { "", "Kattintás = megnyitja az ablakát." },
+  ["HEAD:AUX SENDS"]   = { "AUX SENDS", "Kattintás = a sáv routingja: küldések, fogadások, kimenetek, csatornák.", "Újabb kattintás = bezárja." },
   ["SEND:NAME"]        = { "", "Kattintás = a busz átnevezése." },
   ["SEND"]             = { "AUX SEND", "A csatorna jelét egy AUX buszra küldi (csoport, zengető, késleltető).", "Zengető / késleltető: kezdd -15 dB körül, és emeld, amíg épp meghallod.", "Dupla kattintás = -10 dB / OFF. Kattintás a névre = a busz átnevezése." },
   ["⋯"]                = { "MINDEN KEZELŐSZERV", "Kinyitja a kártyát az összes kezelőszervvel; újabb kattintásra visszaáll a tömör nézet." },

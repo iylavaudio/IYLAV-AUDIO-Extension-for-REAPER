@@ -70,6 +70,7 @@ out_pin:left
 out_pin:right
 
 @init
+function hl(en, hu) ( gmem[900011] >= 1 ? hu : en; );      // the language of the Console
 slider64 = 1; sliderchange(slider64);         // IYLAV self-test: the code compiled and ran
 gfx_ext_retina = 1;
 ver = 20;
@@ -474,7 +475,7 @@ function draw_ins() local(i, n, y, on, st, d, k, sel) (
     show_txt ? ( gfx_set(0.10, 0.10, 0.11, 0.7); ctext(sx(119), sy(y + 6), "+  PLUGIN"); );
   ) : (
     ins_count() > ins_max() && show_txt ? (
-      sprintf(#im, "+%d more – click the INSERTS label", ins_count() - ins_max());
+      sprintf(#im, hl("+%d more – click the INSERTS label", "+%d további – kattints az INSERTS feliratra"), ins_count() - ins_max());
       gfx_set(0.10, 0.10, 0.11, 0.7); ctext(sx(119), sy(1272), #im);
     );
   );
@@ -491,16 +492,15 @@ cal_done < 0.5 && in_gain != 0 ? ( cal_done = 1; );   // an older project whose 
 // (gmem gb+161…166), with the mean level (gb+167) and the seconds it sounded (gb+168). Since @init runs at every start of
 // playback, the numbers always describe the last playback. The Mix Advisor finds masking and the vocal / backing ratio
 // from them. Own code.
-function svf_set(f) instance(a1, a2, a3, k, ic1, ic2, e) local(g) (
-  g = tan($pi * min(f, srate * 0.45) / srate); k = 1 / 1.4;
-  a1 = 1 / (1 + g * (g + k)); a2 = g * a1; a3 = g * a2; ic1 = ic2 = 0; e = 0;
+// a band-pass as one difference equation: the same filter as the state variable form before (bilinear, Q 1.4), a third of the work.
+// xd = x[n] - x[n-2] is the same for all six bands
+function bp_set(f) instance(b, c1, c2, y1, y2, e) local(g, k, n) (
+  g = tan($pi * min(f, srate * 0.45) / srate); k = 1 / 1.4; n = 1 / (1 + g * (g + k));
+  b = g * k * n; c1 = 2 * (1 - g * g) * n; c2 = -(1 - g * k + g * g) * n; y1 = y2 = 0; e = 0;
 );
-function svf_bp(x) instance(a1, a2, a3, k, ic1, ic2, e) local(v1, v2, v3) (
-  v3 = x - ic2; v1 = a1 * ic1 + a2 * v3; v2 = ic2 + a2 * ic1 + a3 * v3;
-  ic1 = 2 * v1 - ic1; ic2 = 2 * v2 - ic2; v1 *= k; e += v1 * v1;
-);
-mb0.svf_set(63); mb1.svf_set(160); mb2.svf_set(400); mb3.svf_set(1000); mb4.svf_set(2500); mb5.svf_set(6300);
-mb_n = 0; mb_p = 0; mb_on = 0;
+function bp(xd) instance(b, c1, c2, y1, y2, e) local(y) ( y = b * xd + c1 * y1 + c2 * y2; y2 = y1; y1 = y; e += y * y; );
+mb0.bp_set(63); mb1.bp_set(160); mb2.bp_set(400); mb3.bp_set(1000); mb4.bp_set(2500); mb5.bp_set(6300);
+mb_n = 0; mb_p = 0; mb_on = 0; mbx1 = mbx2 = 0;
 ka = 1 - exp(-1 / (srate * 0.3));
 function db(x) ( x > 0.0000001 ? 20*log10(x) : -150; );
 function pdb(x) ( x > 0.00000000001 ? 10*log10(x) : -150; );
@@ -576,8 +576,8 @@ ms_post += ka * ((spl0*spl0 + spl1*spl1) * 0.5 - ms_post);
 a = max(abs(spl0), abs(spl1)); a > pk_post ? pk_post = a;
 ms_post > 0.000001 ? sig_t = min(sig_t + 1 / srate, 10) : sig_t = max(0, sig_t - 1 / srate);
 mb_on && ms_post > 0.000001 ? (
-  a = (spl0 + spl1) * 0.5;
-  mb0.svf_bp(a); mb1.svf_bp(a); mb2.svf_bp(a); mb3.svf_bp(a); mb4.svf_bp(a); mb5.svf_bp(a);
+  a = (spl0 + spl1) * 0.5; mbd = a - mbx2; mbx2 = mbx1; mbx1 = a;
+  mb0.bp(mbd); mb1.bp(mbd); mb2.bp(mbd); mb3.bp(mbd); mb4.bp(mbd); mb5.bp(mbd);
   mb_p += (spl0*spl0 + spl1*spl1) * 0.5; mb_n += 1;
 );
 
@@ -761,30 +761,30 @@ last_cap = cap;
 // ---------- súgó az INPUT állapot-chip fölött ----------
 mx >= 248 && mx <= 306 && my >= 1238 && my <= 1253 && st_in > 1 && auto_learn < 0.5 ? (
   st_in == 2 ? (
-    strcpy(#t1, "INPUT LOW: the channel level is below -30 dBFS RMS.");
-    strcpy(#t2, "Too little level into the comp/EQ and the amp sims.");
-    strcpy(#t3, "Fix: press AUTO GAIN while the part plays, or raise TRIM.");
-    strcpy(#t4, "Recording: raise the gain on the interface / NUX instead.");
+    strcpy(#t1, hl("INPUT LOW: the channel level is below -30 dBFS RMS.", "INPUT LOW: a csatorna szintje -30 dBFS RMS alatt van."));
+    strcpy(#t2, hl("Too little level into the comp/EQ and the amp sims.", "Kevés jel jut a kompresszorba, az EQ-ba és az erősítőpluginekbe."));
+    strcpy(#t3, hl("Fix: press AUTO GAIN while the part plays, or raise TRIM.", "Teendő: lejátszás közben AUTO GAIN, vagy emeld a TRIM-et."));
+    strcpy(#t4, hl("Recording: raise the gain on the interface / NUX instead.", "Felvételnél inkább a hangkártyán emeld a szintet."));
   ) : ( st_in == 3 ? (
-    strcpy(#t1, "INPUT HOT: peaks near 0 dBFS or RMS above -10 dBFS.");
-    strcpy(#t2, "The plugins are overdriven and the channel may clip.");
-    strcpy(#t3, "Fix: press AUTO GAIN or lower TRIM (aim ~ -18 dBFS RMS).");
-    strcpy(#t4, "Recording: lower the interface / NUX output level.");
+    strcpy(#t1, hl("INPUT HOT: peaks near 0 dBFS or RMS above -10 dBFS.", "INPUT HOT: a csúcs 0 dBFS közelében, vagy az RMS -10 dBFS fölött."));
+    strcpy(#t2, hl("The plugins are overdriven and the channel may clip.", "A pluginek túlvezérlődnek, és a csatorna torzíthat."));
+    strcpy(#t3, hl("Fix: press AUTO GAIN or lower TRIM (aim ~ -18 dBFS RMS).", "Teendő: AUTO GAIN, vagy vedd le a TRIM-et (cél: kb. -18 dBFS RMS)."));
+    strcpy(#t4, hl("Recording: lower the interface / NUX output level.", "Felvételnél a hangkártyán vedd lejjebb a szintet."));
   ) : ( st_in == 4 ? (
-    strcpy(#t1, "FADER HIGH: the fader is above +6 dB.");
-    strcpy(#t2, "You are making up for a low input level with the fader.");
-    strcpy(#t3, "Fix: raise TRIM (or AUTO GAIN) so the fader can sit");
-    strcpy(#t4, "near 0 dB, where it has the finest resolution.");
+    strcpy(#t1, hl("FADER HIGH: the fader is above +6 dB.", "FADER HIGH: a fader +6 dB fölött van."));
+    strcpy(#t2, hl("You are making up for a low input level with the fader.", "A kevés bemenő szintet a faderrel pótolod."));
+    strcpy(#t3, hl("Fix: raise TRIM (or AUTO GAIN) so the fader can sit", "Teendő: emeld a TRIM-et (vagy AUTO GAIN), hogy a fader"));
+    strcpy(#t4, hl("near 0 dB, where it has the finest resolution.", "0 dB közelében lehessen, ott a legfinomabb."));
   ) : ( st_in == 5 ? (
-    strcpy(#t1, "FADER LOW: the fader is below -20 dB.");
-    strcpy(#t2, "The channel is driven too hot into the strip.");
-    strcpy(#t3, "Fix: lower TRIM (or AUTO GAIN) and bring the fader");
-    strcpy(#t4, "back towards 0 dB.");
+    strcpy(#t1, hl("FADER LOW: the fader is below -20 dB.", "FADER LOW: a fader -20 dB alatt van."));
+    strcpy(#t2, hl("The channel is driven too hot into the strip.", "Túl nagy jel megy a stripbe."));
+    strcpy(#t3, hl("Fix: lower TRIM (or AUTO GAIN) and bring the fader", "Teendő: vedd le a TRIM-et (vagy AUTO GAIN), és hozd"));
+    strcpy(#t4, hl("back towards 0 dB.", "vissza a fadert 0 dB felé."));
   ) : (
-    strcpy(#t1, "CLIP: the channel output goes above 0 dBFS.");
-    strcpy(#t2, "Floating point will not distort here, but plugins and");
-    strcpy(#t3, "the master bus will be hit too hard.");
-    strcpy(#t4, "Fix: lower the fader or the comp MAKE-UP / TRIM.");
+    strcpy(#t1, hl("CLIP: the channel output goes above 0 dBFS.", "CLIP: a csatorna kimenete 0 dBFS fölé megy."));
+    strcpy(#t2, hl("Floating point will not distort here, but plugins and", "Itt a lebegőpontos jel még nem torzít, de a pluginek"));
+    strcpy(#t3, hl("the master bus will be hit too hard.", "és a masterbusz túl nagy jelet kapnak."));
+    strcpy(#t4, hl("Fix: lower the fader or the comp MAKE-UP / TRIM.", "Teendő: vedd le a fadert, a MAKE-UP-ot vagy a TRIM-et."));
   ))));
   gfx_setfont(2, "Flow Panel", max(7, 9*sc));
   tw0 = 0; i = 0;

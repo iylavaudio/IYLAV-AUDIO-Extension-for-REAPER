@@ -262,8 +262,9 @@ newres ? (
 );
 
 @gfx 700 508
+function hl(en, hu) ( gmem[900011] >= 1 ? hu : en; );      // the language of the Console
 fui_begin(700, 508);
-fui_title("Guitar to MIDI", "play an instrument with your guitar");
+fui_title("Guitar to MIDI", hl("play an instrument with your guitar", "szólaltass meg hangszert a gitároddal"));
 fui_card(14, 40, 200, 110, "NOTE");
 gfx_setfont(2, "Flow Panel", fui_S * 40, 'b'); flook_text(); gfx_x = fui_S * 30; gfx_y = fui_S * 62;
 playing ? (
@@ -272,9 +273,9 @@ playing ? (
   flook_num(floor(note / 12) - 1, 0);
 ) : ( flook_dim(); flook_draw("—"); );
 flook_dim(); gfx_setfont(2, "Flow Panel", fui_S * 12.5); gfx_x = fui_S * 30; gfx_y = fui_S * 118;
-playing ? ( flook_draw(sprintf(#, "note %d   vel %d", note, vel)); );
+playing ? ( flook_draw(sprintf(#, hl("note %d   vel %d", "hang %d   vel %d"), note, vel)); );
 gfx_x = fui_S * 30; gfx_y = fui_S * 132;
-playing && slider2 ? ( flook_draw(sprintf(#, "bend %d cents", (lastbend - 8192) / 8191 * slider3 * 100)); );
+playing && slider2 ? ( flook_draw(sprintf(#, hl("bend %d cents", "hajlítás %d cent"), (lastbend - 8192) / 8191 * slider3 * 100)); );
 fui_card(224, 40, 462, 110, "INPUT");
 // level meter with the threshold mark (orange)
 g2_lv = 20 * log10(envf + 0.000000001); g2_n = max(0, min(1, (g2_lv + 80) / 80));
